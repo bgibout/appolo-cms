@@ -73,7 +73,19 @@ class Modules extends PageDeReglages
             $score = (int) round(((float) $reponse->json('lighthouseResult.categories.performance.score')) * 100);
             Notification::make()->success()->title('Clé acceptée')->body("Vitesse mobile de la page d'accueil : $score/100. Pensez à enregistrer.")->send();
         } else {
-            Notification::make()->danger()->title('Clé refusée ('.$reponse->status().')')->body((string) ($reponse->json('error.message') ?? 'Réponse inattendue de Google.'))->send();
+            // La raison précise est dans error.details[].reason (google.rpc.ErrorInfo) : on la traduit en réglage à corriger.
+            $info = collect((array) $reponse->json('error.details'))->firstWhere('reason');
+            $raison = (string) ($info['reason'] ?? '');
+            $conseil = [
+                'API_KEY_HTTP_REFERRER_BLOCKED' => 'La clé est limitée à des sites Web : un appel du serveur n\'en vient pas. Restriction d\'application : « Adresses IP » (adresse du serveur) ou « Aucun ».',
+                'API_KEY_IP_ADDRESS_BLOCKED' => 'L\'adresse IP du serveur n\'est pas dans la liste autorisée de la clé (voir le message de Google ci-dessous pour l\'adresse vue).',
+                'API_KEY_SERVICE_BLOCKED' => 'La restriction d\'API de la clé n\'inclut pas « PageSpeed Insights API ».',
+                'SERVICE_DISABLED' => 'L\'API PageSpeed Insights n\'est pas activée dans le projet Google Cloud qui porte cette clé.',
+                'API_KEY_INVALID' => 'Clé inconnue de Google : vérifiez la copie.',
+            ][$raison] ?? null;
+            $corps = trim(($conseil ? $conseil."\n\n" : '').'Google : '.($reponse->json('error.message') ?? 'réponse inattendue')
+                .($raison ? " ($raison".(($info['metadata']['consumer'] ?? null) ? ', '.$info['metadata']['consumer'] : '').')' : ''));
+            Notification::make()->danger()->title('Clé refusée ('.$reponse->status().')')->body($corps)->persistent()->send();
         }
     }
 }
