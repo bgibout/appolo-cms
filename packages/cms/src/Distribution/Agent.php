@@ -69,8 +69,11 @@ class Agent
         $de = Version::actuelle();
         $fiche = $this->depot->fiche($version);
         $vers = Version::normaliser($fiche['version']);
+        if ($de && version_compare($vers, $de, '<')) {
+            throw new RuntimeException("Ce site est en version $de : la version $vers est plus ancienne. Pour revenir en arrière : cms:mettre-a-jour --retour.");
+        }
         if (! Version::nature($de, $vers)) {
-            throw new RuntimeException("Ce site est déjà en version $de : rien à installer (version demandée : $vers).");
+            throw new RuntimeException("Ce site est déjà en version $de : rien à installer.");
         }
         if (filled($fiche['php'] ?? null) && version_compare(PHP_VERSION, (string) $fiche['php'], '<')) {
             throw new RuntimeException("La version $vers demande PHP {$fiche['php']} ou plus ; ce site tourne sous PHP ".PHP_VERSION.'.');
