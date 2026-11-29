@@ -691,6 +691,21 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .reals-all { margin: 26px 0 0; }
 .reals-all a { color: var(--brand-text); font-weight: 600; text-decoration: none; }
 
-/* Guides et réalisations : colonne de lecture centrée (en-tête, textes), visuels, cartes et tableaux sur toute la largeur. */
-.lecture .bloc-texte .prose, .lecture .guide-head .prose, .lecture .guide-cover, .lecture .real-titre, .lecture .real-meta { margin-inline: auto; }
-.lecture .real-titre, .lecture .real-meta, .lecture .bloc-texte .prose:not(.encadre) { max-width: 760px; }
+/* Guides et réalisations : en-tête et textes sur toute la largeur ; les premiers textes à gauche d'un encadré
+   « En bref » qui reste visible au défilement. */
+.real-titre, .real-head .lede, .guide-head .lede { max-width: none; }
+.guide-cover { max-width: none; }
+.lecture .bloc-texte .prose:not(.encadre) { max-width: none; }
+.lecture-grille { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start; }
+.lecture-textes > .sec { padding-block: 0; }
+.lecture-textes > .sec + .sec { margin-top: 44px; }
+.lecture-textes .in { max-width: none; padding-inline: 0; }
+.en-bref { position: sticky; top: 96px; padding: 24px; border: 1px solid var(--line); border-radius: var(--r); background: var(--tint); }
+.en-bref-titre { font: 800 13px/1.3 var(--f-label, var(--f-body)); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 16px; }
+.en-bref-liste { display: grid; gap: 16px; margin: 0; }
+.en-bref-liste dt, .en-bref-sous { font-family: var(--f-label); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.en-bref-liste dd { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.en-bref-liste a { color: var(--brand-text); text-decoration: none; }
+.en-bref-sous { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.en-bref .real-outils, .en-bref .real-equipe { margin-top: 10px; }
+@media (max-width: 960px) { .lecture-grille { grid-template-columns: minmax(0, 1fr); gap: 32px; } .en-bref { position: static; } }

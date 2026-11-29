@@ -51,6 +51,30 @@ class RealisationsTest extends TestCase
             ->assertSee('<link rel="canonical" href="'.url('/realisations/aquitaine-isol').'">', false);
     }
 
+    public function test_textes_du_debut_a_cote_de_l_encadre_en_bref_puis_pleine_largeur(): void
+    {
+        $this->realisation(['blocks' => [
+            ['type' => 'texte', 'data' => ['titre' => 'Le client', 'contenu' => '<p>Un.</p>']],
+            ['type' => 'texte', 'data' => ['titre' => 'L\'enjeu', 'contenu' => '<p>Deux.</p>']],
+            ['type' => 'texte', 'data' => ['titre' => 'Le résultat', 'contenu' => '<p>Trois.</p>']],
+        ]]);
+
+        $html = $this->get('/realisations/aquitaine-isol')->assertOk()->getContent();
+        $zone = substr($html, strpos($html, 'lecture-grille'), strpos($html, '</aside>') - strpos($html, 'lecture-grille'));
+        $this->assertStringContainsString('Le client', $zone);
+        $this->assertStringContainsString('L&#039;enjeu', $zone);
+        $this->assertStringNotContainsString('Le résultat', $zone);
+        $this->assertStringContainsString('<dt>Client</dt><dd>Aquitaine Isol</dd>', $zone);
+        $this->assertStringContainsString('<b>Bernard</b>', $zone);
+        $this->assertStringNotContainsString('class="real-meta"', $html);
+        $this->assertStringNotContainsString('class="in real-fiche"', $html);
+
+        // Sans texte au début (projet en vitrine), la fiche reste sous le chapô et l'équipe en bas de page.
+        $this->realisation(['slug' => 'vitrine', 'blocks' => []]);
+        $this->get('/realisations/vitrine')->assertOk()->assertSee('class="real-meta"', false)
+            ->assertSee('class="in real-fiche"', false)->assertDontSee('lecture-grille');
+    }
+
     public function test_liste_filtrable_par_service_mises_en_avant_d_abord(): void
     {
         $this->realisation();

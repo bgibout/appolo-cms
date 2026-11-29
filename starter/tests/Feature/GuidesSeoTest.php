@@ -51,6 +51,21 @@ class GuidesSeoTest extends TestCase
         $this->get('/guides')->assertOk()->assertSee('Taux de fréquence : calcul');
     }
 
+    public function test_reperes_du_guide_dans_l_encadre_en_bref(): void
+    {
+        $this->guide();
+
+        $html = $this->get('/guides/taux-de-frequence')->assertOk()->getContent();
+        $zone = substr($html, strpos($html, 'lecture-grille'), strpos($html, '</aside>') - strpos($html, 'lecture-grille'));
+        $this->assertStringContainsString('La formule', $zone);
+        $this->assertStringContainsString('<dt>Lecture</dt>', $zone);
+        $this->assertStringNotContainsString('class="guide-meta"', $html);
+
+        // Sans texte au début, les repères restent sous le chapô.
+        $this->guide(['slug' => 'sans-texte', 'blocks' => []]);
+        $this->get('/guides/sans-texte')->assertOk()->assertSee('class="guide-meta"', false)->assertDontSee('lecture-grille');
+    }
+
     public function test_brouillon_et_programme_invisibles_sauf_apercu(): void
     {
         $brouillon = $this->guide(['status' => 'brouillon']);
