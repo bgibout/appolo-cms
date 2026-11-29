@@ -20,7 +20,7 @@
  * un, puis dire ce qui reste à régler dans CloudPanel. Il refuse de tourner si un site est déjà installé.
  */
 
-const CMS_CLE_PUBLIQUE = 'EsaAZnubV4mGLaI0kI7LyDEKn/nk9V+Yi9nyR2/5KGo=';
+const CMS_CLE_PUBLIQUE = 'uV12c/kpCSXnm/D/QJ31i9qWGYW4dNa34ZZNcb//apI=';
 const CMS_SOURCE = 'https://api.github.com/repos/bgibout/appolo-cms/releases';
 const CMS_PHP_MINIMUM = '8.4.0';
 const CMS_EXTENSIONS = ['pdo_sqlite', 'intl', 'zip', 'sodium', 'mbstring', 'fileinfo', 'zlib', 'phar'];
