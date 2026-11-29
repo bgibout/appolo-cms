@@ -6,6 +6,7 @@ use Appolo\Cms\Console\Commands\Administrateur;
 use Appolo\Cms\Console\Commands\AnnulerImport;
 use Appolo\Cms\Console\Commands\Assets;
 use Appolo\Cms\Console\Commands\AuditSeo;
+use Appolo\Cms\Console\Commands\Convertir;
 use Appolo\Cms\Console\Commands\Exporter;
 use Appolo\Cms\Console\Commands\Importer;
 use Appolo\Cms\Console\Commands\MettreAJour;
@@ -57,7 +58,7 @@ class CmsServiceProvider extends ServiceProvider
         RateLimiter::for('diagnostics', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Assets::class, AuditSeo::class, RenvoyerDemandes::class, Visuels::class, Exporter::class, Importer::class, AnnulerImport::class, MettreAJour::class, Administrateur::class]);
+            $this->commands([Assets::class, AuditSeo::class, RenvoyerDemandes::class, Visuels::class, Exporter::class, Importer::class, AnnulerImport::class, MettreAJour::class, Administrateur::class, Convertir::class]);
             $this->publishes([$root.'/config/cms.php' => config_path('cms.php')], 'cms-config');
         }
 
