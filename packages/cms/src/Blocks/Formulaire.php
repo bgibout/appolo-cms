@@ -1,0 +1,165 @@
+<?php
+
+namespace Appolo\Cms\Blocks;
+
+use Appolo\Cms\Models\Page;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+/**
+ * Formulaire de demande de démo ou de devis, envoyé vers APPOLO Gestion (DemandeController).
+ * Champs fixes : prénom, nom, e-mail, téléphone, structure, fonction, message, consentement. Le reste de la
+ * structure se règle dans le bloc : textes, étapes affichées à côté, intitulé de la structure, téléphone
+ * obligatoire ou non, et champs complémentaires (texte, liste, nombre, mois, date, zone de texte), enregistrés
+ * dans `demandes.details` sous leur libellé.
+ */
+class Formulaire extends Block
+{
+    public const TYPES_CHAMP = ['texte' => 'Texte court', 'zone' => 'Texte long', 'liste' => 'Liste de choix', 'nombre' => 'Nombre', 'mois' => 'Mois', 'date' => 'Date', 'case' => 'Case à cocher'];
+
+    public static function name(): string
+    {
+        return 'formulaire';
+    }
+
+    public static function label(): string
+    {
+        return 'Formulaire';
+    }
+
+    public static function icon(): string
+    {
+        return 'heroicon-o-envelope';
+    }
+
+    public static function fields(): array
+    {
+        return [
+            Fields::row([Select::make('type')->label('Formulaire')->options(['demo' => 'Demande de démo', 'devis' => 'Demande de devis'])->required()->default('demo')->selectablePlaceholder(false), Select::make('page_merci')->label('Page de remerciement')->options(fn () => Page::query()->orderBy('path')->pluck('path', 'id')->all())->searchable()]),
+            TextInput::make('titre')->label('Titre')->maxLength(140),
+            Textarea::make('texte')->label('Texte d\'accompagnement')->rows(2)->maxLength(400),
+            Fields::row([
+                TextInput::make('etapes_titre')->label('Titre au-dessus des étapes')->maxLength(80)->placeholder('Pendant la démo'),
+                TextInput::make('texte_merci')->label('Message après l\'envoi')->maxLength(200)->placeholder('Nous vous rappelons sous un jour ouvré.'),
+            ]),
+            Repeater::make('etapes')->label('Étapes affichées à côté du formulaire')->simple(TextInput::make('texte')->required()->maxLength(160))
+                ->defaultItems(0)->maxItems(4)->addActionLabel('Ajouter une étape'),
+            Section::make('Structure du formulaire')->compact()->collapsed()->schema([
+                Fields::row([
+                    TextInput::make('libelle_societe')->label('Intitulé du champ « Structure »')->maxLength(60)->placeholder('Structure'),
+                    TextInput::make('exemple_societe')->label('Exemple dans le champ')->maxLength(80)->placeholder('Commerce, mairie, association…'),
+                ]),
+                Fields::row([
+                    Toggle::make('telephone_obligatoire')->label('Téléphone obligatoire')->default(true),
+                    TextInput::make('libelle_message')->label('Intitulé du message')->maxLength(60)->placeholder('Votre projet (facultatif)'),
+                ]),
+                Repeater::make('champs')->label('Champs complémentaires')->defaultItems(0)->maxItems(8)->reorderable()->collapsible()
+                    ->itemLabel(fn (array $state) => filled($state['libelle'] ?? null) ? $state['libelle'] : null)
+                    ->addActionLabel('Ajouter un champ')
+                    ->schema([
+                        Fields::row([
+                            TextInput::make('libelle')->label('Libellé')->required()->maxLength(80),
+                            Select::make('type')->label('Type')->options(self::TYPES_CHAMP)->default('texte')->required()->live()->selectablePlaceholder(false),
+                            Toggle::make('obligatoire')->label('Obligatoire')->inline(false),
+                        ], 3),
+                        TagsInput::make('choix')->label('Choix proposés')->placeholder('Ajouter un choix')->visible(fn ($get) => $get('type') === 'liste')->required(fn ($get) => $get('type') === 'liste'),
+                        Fields::row([
+                            TextInput::make('aide')->label('Aide sous le champ')->maxLength(160),
+                            Toggle::make('pleine_largeur')->label('Pleine largeur')->inline(false),
+                        ]),
+                    ]),
+            ]),
+        ];
+    }
+
+    public static function sample(): array
+    {
+        return ['type' => 'demo', 'page_merci' => null, 'titre' => 'Demander une démo', 'texte' => '30 minutes en visio, avec des exemples de votre secteur.',
+            'etapes_titre' => 'Pendant la démo', 'etapes' => ['Nous partons de votre besoin.', 'Nous vous montrons l\'outil en situation.', 'Nous répondons à vos questions.'],
+            'telephone_obligatoire' => true, 'champs' => [['libelle' => 'Secteur', 'type' => 'liste', 'obligatoire' => false, 'choix' => ['Commerce', 'Collectivité', 'Autre']]]];
+    }
+
+    /**
+     * Champs complémentaires valides du bloc, avec un nom de champ stable dérivé du libellé (« extra_secteur »).
+     *
+     * @return list<array{nom: string, libelle: string, type: string, obligatoire: bool, choix: list<string>, aide: ?string, pleine_largeur: bool}>
+     */
+    public static function extraFields(array $data): array
+    {
+        $fields = [];
+        foreach ((array) ($data['champs'] ?? []) as $champ) {
+            $libelle = trim((string) ($champ['libelle'] ?? ''));
+            $type = array_key_exists($champ['type'] ?? '', self::TYPES_CHAMP) ? $champ['type'] : 'texte';
+            if ($libelle === '') {
+                continue;
+            }
+            $nom = 'extra_'.Str::slug($libelle, '_');
+            if (collect($fields)->contains('nom', $nom)) {
+                $nom .= '_'.(count($fields) + 1);
+            }
+            $fields[] = [
+                'nom' => $nom,
+                'libelle' => $libelle,
+                'type' => $type,
+                'obligatoire' => (bool) ($champ['obligatoire'] ?? false),
+                'choix' => array_values(array_filter(array_map('strval', (array) ($champ['choix'] ?? [])), 'filled')),
+                'aide' => $champ['aide'] ?? null,
+                'pleine_largeur' => (bool) ($champ['pleine_largeur'] ?? false) || $type === 'zone',
+            ];
+        }
+
+        return $fields;
+    }
+
+    /** @return array<string, list<mixed>> Règles de validation des champs complémentaires. */
+    public static function extraRules(array $data): array
+    {
+        $rules = [];
+        foreach (self::extraFields($data) as $f) {
+            $rules[$f['nom']] = [$f['obligatoire'] ? 'required' : 'nullable', ...match ($f['type']) {
+                'zone' => ['string', 'max:5000'],
+                'liste' => [Rule::in($f['choix'])],
+                'nombre' => ['numeric', 'min:0', 'max:1000000'],
+                'mois' => ['date_format:Y-m'],
+                'date' => ['date_format:Y-m-d'],
+                'case' => $f['obligatoire'] ? ['accepted'] : ['boolean'],
+                default => ['string', 'max:255'],
+            }];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * Valeurs saisies, rangées sous leur libellé (« Secteur » => « Commerce »), pour la demande.
+     *
+     * @return array<string, string>
+     */
+    public static function extraValues(array $data, array $input): array
+    {
+        $values = [];
+        foreach (self::extraFields($data) as $f) {
+            $value = $input[$f['nom']] ?? null;
+            if ($f['type'] === 'case') {
+                $value = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'Oui' : null;
+            } elseif ($f['type'] === 'mois' && preg_match('/^(\d{4})-(\d{2})$/', (string) $value, $m)) {
+                $value = Carbon::create((int) $m[1], (int) $m[2], 1)->locale('fr')->translatedFormat('F Y');
+            } elseif ($f['type'] === 'date' && filled($value)) {
+                $value = Carbon::parse($value)->format('d/m/Y');
+            }
+            if (filled($value)) {
+                $values[$f['libelle']] = (string) $value;
+            }
+        }
+
+        return $values;
+    }
+}

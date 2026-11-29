@@ -1,0 +1,412 @@
+<title>Cadrage APPOLO CMS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Mise en page : note technique sur une colonne de lecture, sommaire collant à gauche sur grand écran. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#17202b; --muted:#5a6676; --line:#dde2e9;
+  --accent:#1f5fbf; --accent-soft:#e6eefb; --ok:#1d7a4f; --ok-soft:#e3f3ea; --warn:#9a5b00; --warn-soft:#fbf0dc;
+  --code-bg:#eef1f5;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --surface:#18202a; --fg:#e6ebf1; --muted:#9aa7b7; --line:#2a3542;
+  --accent:#7fb0ff; --accent-soft:#1d2c44; --ok:#6fd3a0; --ok-soft:#173326; --warn:#f0bd6a; --warn-soft:#3a2c14;
+  --code-bg:#1f2935; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --surface:#18202a; --fg:#e6ebf1; --muted:#9aa7b7; --line:#2a3542;
+  --accent:#7fb0ff; --accent-soft:#1d2c44; --ok:#6fd3a0; --ok-soft:#173326; --warn:#f0bd6a; --warn-soft:#3a2c14;
+  --code-bg:#1f2935; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;padding-block:40px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;font-size:14px}
+nav.toc p{font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+nav.toc a{color:var(--muted);text-decoration:none}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent)}
+main{min-width:0}
+header.top{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:8px}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:700 clamp(30px,5vw,44px)/1.1 var(--display);margin:0 0 14px;text-wrap:balance;letter-spacing:-.01em}
+.lede{font-size:18px;color:var(--muted);max-width:66ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:600}
+section{padding-top:40px}
+h2{font:600 26px/1.2 var(--display);margin:0 0 16px;text-wrap:balance;scroll-margin-top:24px}
+h3{font:600 18px/1.3 var(--body);margin:28px 0 10px}
+p,li{max-width:70ch}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:6px}
+code{font:14px/1.4 var(--mono);background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{font:13.5px/1.55 var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:0 0 16px}
+pre code{background:none;padding:0}
+.tbl{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+.pill{display:inline-block;font:600 12px/1 var(--body);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.info{background:var(--accent-soft);color:var(--accent)}
+.note{border:1px solid var(--line);border-left:3px solid var(--warn);background:var(--surface);padding:14px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
+.note p:last-child{margin:0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:8px 0 20px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.step b{display:block;font:600 15px/1.3 var(--body);margin-bottom:6px}
+.step span{font-size:14px;color:var(--muted);line-height:1.5}
+.step .n{font:500 12px/1 var(--mono);color:var(--accent);margin-bottom:8px;display:block}
+.lots{display:grid;gap:12px}
+.lot{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 16px}
+.lot .id{font:600 20px/1 var(--display);color:var(--accent);grid-row:span 3}
+.lot h3{margin:0;font-size:16px}
+.lot p{margin:0;font-size:14.5px;color:var(--muted);max-width:none}
+.lot p.done{color:var(--fg)}
+.lot p.done::before{content:"Terminé quand : ";font-weight:600}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;margin:0 0 18px}
+.diagram svg{display:block;min-width:720px;width:100%;height:auto}
+.diagram text{font-family:var(--body);fill:var(--fg)}
+.diagram .sub{fill:var(--muted);font-size:11px}
+.diagram .box{fill:var(--bg);stroke:var(--line)}
+.diagram .box.acc{fill:var(--accent-soft);stroke:var(--accent)}
+.diagram .arrow{stroke:var(--muted);fill:none;stroke-width:1.4}
+.diagram .lbl{fill:var(--accent);font-size:11px;font-family:var(--mono)}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{display:none}}
+@media (max-width:520px){td:first-child{white-space:normal}.lot{grid-template-columns:minmax(0,1fr)}.lot .id{grid-row:auto}}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Sommaire">
+  <p>Sommaire</p>
+  <ol>
+    <li><a href="#objet">1. Objet et périmètre</a></li>
+    <li><a href="#decisions">2. Décisions</a></li>
+    <li><a href="#architecture">3. Architecture</a></li>
+    <li><a href="#paquet">4. Le paquet appolo/cms</a></li>
+    <li><a href="#blocs">5. Bibliothèque de blocs</a></li>
+    <li><a href="#apercu">6. Aperçu en direct</a></li>
+    <li><a href="#paquet-site">7. Paquet de site</a></li>
+    <li><a href="#installation">8. Installation d'un site</a></li>
+    <li><a href="#maj">9. Mises à jour</a></li>
+    <li><a href="#console">10. Module Sites</a></li>
+    <li><a href="#securite">11. Sécurité</a></li>
+    <li><a href="#migration">12. Migration des sites</a></li>
+    <li><a href="#lots">13. Lots</a></li>
+    <li><a href="#ouverts">14. Points ouverts</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <p class="eyebrow">Note de cadrage · v1.2</p>
+  <h1>APPOLO CMS</h1>
+  <p class="lede">L'éditeur de pages à blocs créé pour IrisPlay et recopié dans Concours en ligne et OSCAR devient un produit à part. Il aura une seule bibliothèque de blocs, un aperçu en direct, un format d'import/export, une installation en une commande et des mises à jour pilotées depuis backup.appolo.fr.</p>
+  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 fait</span></div>
+</header>
+
+<section id="objet">
+<h2>1. Objet et périmètre</h2>
+<p>Aujourd'hui, trois copies du même éditeur vivent chacune leur vie. Concours en ligne a déjà modifié 9 des 23 blocs d'IrisPlay (Hero, Texte, Appel à l'action…). OSCAR a 16 blocs, dont plusieurs sous d'autres noms (Cartes, Entête, Alternance, Colonnes, Liens vers des pages). Pour corriger un défaut ou ajouter un bloc, il faut donc reprendre chaque site un par un.</p>
+<div class="tbl"><table>
+<thead><tr><th>Site</th><th>Aujourd'hui</th><th>Avec APPOLO CMS</th></tr></thead>
+<tbody>
+<tr><td>www.irisplay.fr</td><td>irisv2-site, 23 blocs, FrankenPHP</td><td>Installation standard (pilote)</td></tr>
+<tr><td>www.concours-en-ligne.fr</td><td>copie divergente, 23 blocs, ISPConfig sur groot</td><td>Installation standard</td></tr>
+<tr><td>www.demande-a-oscar.fr</td><td>copie ancienne, 16 blocs, ISPConfig</td><td>Installation standard, blocs convertis</td></tr>
+<tr><td>www.mon-ge.fr</td><td>pages vitrine en Blade dans l'appli Mon-GE</td><td>Installation à part sur son vhost, 301 depuis l'appli</td></tr>
+<tr><td>www.portail.pro</td><td>pages d'accueil en Blade dans l'appli</td><td>Installation à part sur son vhost, 301 depuis l'appli</td></tr>
+<tr><td>Popoton</td><td>pas de site (supprimé le 28/11 au profit de l'appli)</td><td>Nouveau site sur un CMS vierge, par l'installateur</td></tr>
+</tbody></table></div>
+<div class="note"><p><b>Hors périmètre.</b> Les sites créés par les applis pour leurs propres clients (GELPYVAG dans Mon-GE, les associations dans portail.pro) restent gérés par leur appli. Le CMS n'a donc pas de mode multi-sites, et rien du CMS n'entre dans le code de Mon-GE ni dans celui de portail.pro.</p></div>
+</section>
+
+<section id="decisions">
+<h2>2. Décisions du 29/11/2026</h2>
+<div class="tbl"><table>
+<thead><tr><th>Sujet</th><th>Décision</th></tr></thead>
+<tbody>
+<tr><td>Forme</td><td>Un paquet Composer <code>appolo/cms</code> et une <b>appli de départ</b> prête à l'emploi (Laravel, le paquet et <code>vendor</code> compris), publiée en archive signée à chaque version.</td></tr>
+<tr><td>Sites actuels</td><td>IrisPlay, Concours et OSCAR deviennent des <b>installations standard</b> : appli de départ, thème et contenu importé. Leurs dépôts actuels sont archivés.</td></tr>
+<tr><td>Installation</td><td>Une ligne <code>curl … | bash</code> ou un fichier <code>installer.php</code> à déposer sur le vhost. Les deux sont générés par la console, avec un jeton.</td></tr>
+<tr><td>Mises à jour</td><td>Le site télécharge lui-même l'archive signée, sur ordre signé de la console. Il revient seul en arrière en cas d'échec. La console n'a jamais d'accès SSH en écriture.</td></tr>
+<tr><td>Politique</td><td>Les correctifs (<code>1.4.x</code>) s'installent seuls la nuit. Les autres versions attendent un clic : un site témoin d'abord, puis les autres un par un, avec arrêt au premier échec.</td></tr>
+<tr><td>Console</td><td>Un module « Sites » dans backup.appolo.fr, qui sert aussi les archives.</td></tr>
+<tr><td>Blocs</td><td>Tous dans le paquet, en CSS à jetons de thème. Chaque installation coche ceux qu'elle propose.</td></tr>
+<tr><td>Aperçu</td><td>Aperçu réel de chaque bloc et page entière à côté, en direct.</td></tr>
+<tr><td>Import/export</td><td>Le paquet de site contient le contenu et le thème, sans secrets. Chaque import passe d'abord par une simulation qui montre les différences.</td></tr>
+<tr><td>Base</td><td>SQLite seulement.</td></tr>
+<tr><td>Ordre</td><td>IrisPlay, Concours, OSCAR, puis Mon-GE, portail.pro et Popoton.</td></tr>
+</tbody></table></div>
+<p>Cette décision fait du CMS la seule exception à la règle « projets indépendants » : le reste du code de chaque projet ne se partage toujours pas.</p>
+</section>
+
+<section id="architecture">
+<h2>3. Architecture</h2>
+<div class="diagram" role="img" aria-label="Le dépôt appolo-cms produit une archive signée, servie par backup.appolo.fr ; les sites s'installent et se mettent à jour en la téléchargeant.">
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+  <rect class="box" x="10" y="30" width="200" height="100" rx="8"/>
+  <text x="26" y="58" font-weight="600" font-size="14">AppoloDev/appolo-cms</text>
+  <text class="sub" x="26" y="80">packages/cms · starter</text>
+  <text class="sub" x="26" y="96">installer · docs</text>
+  <text class="sub" x="26" y="112">tests sur chaque commit</text>
+
+  <rect class="box acc" x="280" y="30" width="200" height="100" rx="8"/>
+  <text x="296" y="58" font-weight="600" font-size="14">backup.appolo.fr</text>
+  <text class="sub" x="296" y="80">module Sites</text>
+  <text class="sub" x="296" y="96">archives signées · versions</text>
+  <text class="sub" x="296" y="112">ordres signés · sauvegardes</text>
+
+  <rect class="box" x="550" y="10" width="200" height="56" rx="8"/>
+  <text x="566" y="34" font-weight="600" font-size="13">www.irisplay.fr</text>
+  <text class="sub" x="566" y="52">cms 1.4.2 · SQLite</text>
+  <rect class="box" x="550" y="78" width="200" height="56" rx="8"/>
+  <text x="566" y="102" font-weight="600" font-size="13">www.concours-en-ligne.fr</text>
+  <text class="sub" x="566" y="120">cms 1.4.2 · SQLite</text>
+  <rect class="box" x="550" y="146" width="200" height="56" rx="8"/>
+  <text x="566" y="170" font-weight="600" font-size="13">www.demande-a-oscar.fr…</text>
+  <text class="sub" x="566" y="188">et les autres installations</text>
+
+  <path class="arrow" d="M210 80H276" marker-end="url(#ar)"/>
+  <text class="lbl" x="216" y="72">tag v1.4.2</text>
+  <path class="arrow" d="M480 60C515 60 515 38 546 38" marker-end="url(#ar)"/>
+  <path class="arrow" d="M480 80H546" marker-end="url(#ar)" transform="translate(0,26)"/>
+  <path class="arrow" d="M480 100C515 100 515 174 546 174" marker-end="url(#ar)"/>
+  <text class="lbl" x="486" y="150">ordre signé</text>
+  <path class="arrow" d="M650 202V246H380V134" marker-end="url(#ar)" stroke-dasharray="4 4"/>
+  <text class="lbl" x="400" y="240">le site télécharge l'archive, vérifie la signature, rend compte</text>
+
+  <rect class="box" x="10" y="200" width="200" height="80" rx="8"/>
+  <text x="26" y="226" font-weight="600" font-size="13">Poste local</text>
+  <text class="sub" x="26" y="246">maquette montée dans le CMS</text>
+  <text class="sub" x="26" y="262">export → site.cmspack.zip</text>
+  <path class="arrow" d="M210 240C260 240 260 160 300 134" marker-end="url(#ar)"/>
+  <text class="lbl" x="220" y="196">import</text>
+</svg>
+</div>
+<p>Le dépôt contient quatre parties :</p>
+<pre><code>appolo-cms/
+  packages/cms/      paquet appolo/cms : moteur, admin Filament, blocs, thème, import/export, agent de mise à jour
+  starter/           appli de départ : Laravel 13 minimal qui ne fait que charger le paquet
+  installer/         installer.sh et installer.php
+  docs/              édition, blocs, format du paquet de site, installation, exploitation</code></pre>
+<p>À chaque version taguée, la CI fait trois choses. Elle passe les tests du paquet et de l'appli de départ. Elle construit l'archive <code>appolo-cms-1.4.2.tar.gz</code> (appli de départ, <code>vendor</code> sans les paquets de développement, ressources compilées). Elle la signe, puis la dépose dans la console.</p>
+</section>
+
+<section id="paquet">
+<h2>4. Le paquet appolo/cms</h2>
+<p>Le paquet reprend le socle d'irisv2-site, le plus complet des trois, et y ajoute tout ce qui est commun aux sites marketing :</p>
+<ul>
+  <li><b>Contenu</b> : pages en blocs (brouillon, publiée, programmée), page parente, révisions, duplication, adresse modifiable avec 301 automatique, page d'accueil unique.</li>
+  <li><b>Guides</b> : catégories, FAQ balisée et bloc « Derniers guides ».</li>
+  <li><b>Médiathèque</b> : conversion WebP, dossiers, nettoyage des SVG, usages d'un média, visuels à adresse constante (ce que fait aujourd'hui <code>site:visuels</code>).</li>
+  <li><b>Navigation</b> : menus à emplacements, redirections, sitemap, robots, JSON-LD (Organization avec sameAs, FAQPage, Article), audit SEO (<code>cms:audit-seo</code>).</li>
+  <li><b>Formulaires</b> : démo, devis et contact, avec des champs réglables par site. Envoi vers APPOLO Gestion (HMAC, source et sujet propres à l'installation), secours par e-mail, relance tous les quarts d'heure, filtres anti-robots.</li>
+  <li><b>Admin</b> : extension Filament, rôles administrateur et rédacteur, réglages du site, comptes par invitation.</li>
+  <li><b>Thème</b> : jetons (couleurs claires et sombres, polices, rayons, ombres), logo, favicon, gabarits d'en-tête et de pied réglables, et une feuille propre au site pour ce que les jetons ne couvrent pas.</li>
+  <li><b>Exploitation</b> : import/export, agent de mise à jour, route de santé, commande <code>cms:etat</code> lue par la console.</li>
+</ul>
+<p>L'appli de départ ne contient aucun code propre à un site. Tout ce qui distingue IrisPlay d'OSCAR est du contenu ou du thème, et passe donc par le paquet de site.</p>
+<h3>Versions</h3>
+<p>La numérotation suit <code>majeure.mineure.correctif</code>. Un correctif ne change ni le schéma ni les champs d'un bloc. Une version mineure peut ajouter des migrations et des blocs, et convertit d'elle-même les données existantes. Une version majeure peut casser la compatibilité, par exemple un passage à Filament 6 ou à Laravel 14. Chaque version a son journal des changements en français, affiché dans la console.</p>
+</section>
+
+<section id="blocs">
+<h2>5. Bibliothèque de blocs</h2>
+<p>On passe de 23 + 23 + 16 blocs à une bibliothèque d'environ 25 blocs. Chacun a une classe (champs, exemple, version de son schéma), un gabarit Blade et un CSS qui n'utilise que les jetons du thème. Il s'affiche ainsi aux couleurs de n'importe quel site. Dans ses réglages, chaque installation coche les blocs proposés à ses rédacteurs.</p>
+<div class="tbl"><table>
+<thead><tr><th>Bloc commun</th><th>Fusionne</th></tr></thead>
+<tbody>
+<tr><td>Hero</td><td>Hero d'IrisPlay, de Concours et d'OSCAR ; Entête d'OSCAR (visuel « aucun »)</td></tr>
+<tr><td>Texte</td><td>Texte des trois sites ; encadré de Mon-GE (style « encadré »)</td></tr>
+<tr><td>Texte + visuel</td><td>Texte + visuel des trois sites ; Rangées texte et capture d'OSCAR (mode « rangées alternées »)</td></tr>
+<tr><td>Colonnes</td><td>Colonnes d'OSCAR</td></tr>
+<tr><td>Grille de cartes</td><td>Grille de fonctions (IrisPlay, Concours) ; Cartes d'OSCAR</td></tr>
+<tr><td>Liens vers des pages</td><td>Cartes secteurs (IrisPlay, Concours) ; Liens vers des pages d'OSCAR</td></tr>
+<tr><td>Étapes, Réassurance, Chiffres</td><td>IrisPlay et Concours ; Chiffres de Mon-GE</td></tr>
+<tr><td>Capture annotée, Vidéo</td><td>IrisPlay et Concours</td></tr>
+<tr><td>Galerie</td><td>Galerie des trois sites ; Mur d'écrans d'IrisPlay (mode « cadres d'appareils » : écran, téléphone, navigateur)</td></tr>
+<tr><td>Grille tarifaire, Options et modules, Tableau comparatif</td><td>IrisPlay, Concours et OSCAR</td></tr>
+<tr><td>FAQ, Témoignage, Logos</td><td>Les trois sites ; mode « partenaires » pour les logos</td></tr>
+<tr><td>Appel à l'action</td><td>Les trois sites ; bouton seul de Mon-GE</td></tr>
+<tr><td>Formulaire, Derniers guides, Équipe, Coordonnées</td><td>Les trois sites</td></tr>
+</tbody></table></div>
+<p>Quand deux versions d'un bloc ont divergé, le bloc commun prend l'union des champs, et chaque site est converti à la migration. Le détail champ par champ se fait au lot L2 et donnera lieu à une page de démonstration qui montre chaque bloc dans chaque variante.</p>
+<h3>Ajouter un bloc</h3>
+<p>On n'écrit plus un bloc dans un site : il entre dans le paquet. Il sort dans la version mineure suivante et devient disponible sur toutes les installations, décoché par défaut. Un bloc qui change ses champs monte la version de son schéma et fournit son convertisseur. Les anciennes révisions et les paquets de site plus anciens restent ainsi lisibles.</p>
+</section>
+
+<section id="apercu">
+<h2>6. Aperçu en direct</h2>
+<div class="flow">
+  <div class="step"><span class="n">dans la liste</span><b>Aperçu de chaque bloc</b><span>Chaque bloc replié s'affiche tel qu'il sera publié, avec le CSS du site, dans une iframe isolée de l'admin. Un clic ouvre son formulaire.</span></div>
+  <div class="step"><span class="n">pendant la saisie</span><b>Mise à jour en direct</b><span>L'aperçu du bloc se redessine environ une demi-seconde après la dernière frappe, sans enregistrer la page.</span></div>
+  <div class="step"><span class="n">côte à côte</span><b>Page entière</b><span>Le bouton « Aperçu côte à côte » ouvre la page complète à droite, qui défile jusqu'au bloc en cours et le signale par un liseré. Bascule ordinateur, tablette et téléphone.</span></div>
+</div>
+<p>Filament 5 sait déjà remplacer un bloc replié par son aperçu (<code>Builder::blockPreviews()</code>, vérifié dans le code). Le paquet y branche le rendu réel : le même gabarit que la page publique, dans une iframe qui charge la feuille du thème. Le rendu se fait côté serveur, à partir de l'état non enregistré du formulaire. L'aperçu signé d'une heure, à envoyer pour validation, est gardé.</p>
+</section>
+
+<section id="paquet-site">
+<h2>7. Paquet de site (import/export)</h2>
+<p>Un paquet de site est un fichier <code>.cmspack.zip</code> au format <code>appolo-cms/1</code>. Il sert dans quatre cas :</p>
+<ul>
+  <li>monter une maquette en local, puis la mettre en production ;</li>
+  <li>migrer les sites actuels ;</li>
+  <li>dupliquer un site ;</li>
+  <li>livrer une refonte sur un site déjà en ligne.</li>
+</ul>
+<pre><code>site.cmspack.zip
+  manifest.json      format, version du CMS, blocs utilisés avec la version de leur schéma, empreintes des fichiers
+  pages/*.json       une page par fichier : adresse, statut, SEO, blocs
+  guides/*.json
+  menus.json  redirections.json  reglages.json  formulaires.json
+  theme/             jetons.json, polices, logo, favicon, site.css
+  medias/            fichiers et medias.json (dossier, texte alternatif, adresse constante)</code></pre>
+<p><b>Jamais dans le paquet</b> : les comptes, les demandes reçues, les révisions, ni les secrets (SMTP, secret Gestion, clés). Ils restent propres à chaque installation.</p>
+<h3>Import</h3>
+<div class="tbl"><table>
+<thead><tr><th>Mode</th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td>Installation</td><td>Sur un CMS vierge : tout est créé. C'est le mode utilisé par l'installateur.</td></tr>
+<tr><td>Mise à jour</td><td>Choix page par page : remplacer, ajouter seulement si la page est nouvelle, ou ignorer. Mêmes choix pour les menus, les redirections, le thème et les réglages.</td></tr>
+<tr><td>Remplacement</td><td>Le contenu du site est remplacé par celui du paquet. Les pages absentes du paquet passent en brouillon et ne sont jamais effacées.</td></tr>
+</tbody></table></div>
+<p>Chaque import commence par une <b>simulation</b>. Elle montre les pages créées, modifiées ou inchangées avec leurs différences bloc par bloc, les médias ajoutés, les redirections, et les blocs que la version du CMS ne connaît pas (ces derniers bloquent l'import). Rien ne s'applique avant le clic « Importer ». Toute page remplacée garde sa version précédente dans ses révisions, et l'import entier peut être annulé depuis son journal.</p>
+<p>On peut importer depuis l'admin (« Outils › Importer un paquet de site ») ou en ligne de commande, avec <code>php artisan cms:exporter</code> et <code>php artisan cms:importer site.cmspack.zip --simuler</code>. L'installateur accepte aussi un paquet de site.</p>
+<h3>Où l'import s'exécute</h3>
+<p>Un import se fait <b>toujours sur le site</b>, par l'unique moteur du paquet. La console ne l'applique jamais elle-même : elle sert de relais.</p>
+<div class="tbl"><table>
+<thead><tr><th>Depuis</th><th>Déroulement</th></tr></thead>
+<tbody>
+<tr><td>Admin du site</td><td>Usage normal : on choisit le fichier, on regarde la simulation, puis on clique sur « Importer ».</td></tr>
+<tr><td>Console</td><td>Pratique pour mettre en production une maquette montée en local. On dépose le paquet sur la fiche du site, et la console envoie un ordre signé. Le site télécharge le paquet, prépare la simulation et la console affiche « Simulation prête » avec un lien vers l'admin du site, où l'on valide. Le résultat revient dans l'historique de la fiche.</td></tr>
+<tr><td>Ligne de commande et installateur</td><td>Même moteur, pour un CMS vierge ou pour un essai en local.</td></tr>
+</tbody></table></div>
+<p>Pourquoi ce choix :</p>
+<ul>
+  <li>Seul le site connaît sa version du CMS, ses blocs, leurs convertisseurs, ses médias et ses révisions.</li>
+  <li>La simulation se calcule à partir du contenu réel du site, au moment de l'import.</li>
+  <li>Il n'y a qu'un seul moteur à tester et à maintenir.</li>
+  <li>La console n'a pas besoin de suivre le format interne de chaque version du CMS. Elle garde son principe : elle donne des ordres signés et n'écrit jamais dans un site.</li>
+</ul>
+<p>L'export fonctionne de la même façon : le site fabrique le paquet, et la console peut le demander puis le conserver.</p>
+</section>
+
+<section id="installation">
+<h2>8. Installation d'un nouveau site</h2>
+<p>Dans la console : « Sites › Nouveau site ». On saisit le domaine, l'e-mail de l'administrateur et, si besoin, un paquet de site à importer. La console donne ensuite un jeton valable 24 h et à usage unique, et deux façons d'installer :</p>
+<h3>Ligne de commande</h3>
+<p>À lancer avec l'utilisateur du vhost, dans le dossier du site :</p>
+<pre><code>curl -fsSL https://backup.appolo.fr/sites/installer/&lt;jeton&gt; | bash</code></pre>
+<h3>Script PHP</h3>
+<p>On dépose <code>installer.php</code>, téléchargé depuis la console avec le jeton inscrit dedans, à la racine web du vhost, puis on ouvre <code>https://domaine/installer.php</code>. Un assistant en quatre écrans (prérequis, domaine, administrateur, contenu) fait le même travail que la ligne de commande, puis le fichier s'efface.</p>
+<h3>Ce que fait l'installateur</h3>
+<ol>
+  <li>Il vérifie les prérequis : PHP 8.4, extensions (pdo_sqlite, intl, gd ou imagick, zip, sodium), droits d'écriture et place disponible.</li>
+  <li>Il télécharge l'archive de la dernière version stable et vérifie sa signature.</li>
+  <li>Il la déploie dans <code>releases/1.4.2</code>, avec <code>current</code> qui pointe dessus, et place <code>storage</code> et la base SQLite dans <code>shared/</code>.</li>
+  <li>Il écrit le <code>.env</code> (clé d'application, adresse, <code>DB_CONNECTION=sqlite</code>), lance les migrations et crée l'administrateur, qui reçoit une invitation par e-mail.</li>
+  <li>Il importe le paquet de site s'il y en a un.</li>
+  <li>Il enregistre le site auprès de la console, qui lui remet son secret, puis ajoute la sonde web et propose la sauvegarde de la machine.</li>
+  <li>Il affiche ce qui reste à faire selon l'hébergement : racine web, tâche cron du planificateur, certificat.</li>
+</ol>
+<p>Tous les sites passent sur un nouvel hébergement <b>CloudPanel</b> (Nginx), avec des réglages et des procédures identiques. L'installateur vise donc CloudPanel : le « Root Directory » du site pointe sur <code>current/public</code>, et la version de PHP, la tâche cron et le certificat suivent la même procédure partout.</p>
+</section>
+
+<section id="maj">
+<h2>9. Mises à jour</h2>
+<div class="flow">
+  <div class="step"><span class="n">1 · ordre</span><b>La console signe un ordre</b><span>Version cible, empreinte de l'archive, échéance. Envoyé sur la route privée du site.</span></div>
+  <div class="step"><span class="n">2 · préparation</span><b>Le site télécharge</b><span>Il vérifie la signature et l'empreinte, et décompresse dans <code>releases/1.5.0</code> sans toucher au site en ligne.</span></div>
+  <div class="step"><span class="n">3 · bascule</span><b>Sauvegarde puis bascule</b><span>Copie de la base (<code>VACUUM INTO</code>), maintenance de quelques secondes, migrations, puis <code>current</code> pointe sur la nouvelle version.</span></div>
+  <div class="step"><span class="n">4 · contrôle</span><b>Vérification</b><span>Route de santé, accueil, admin, une page de chaque bloc. En cas d'échec, l'ancienne version et la copie de la base sont remises, sans intervention.</span></div>
+  <div class="step"><span class="n">5 · compte rendu</span><b>Rapport à la console</b><span>Version, durée, résultat et journal. Une alerte par e-mail part en cas d'échec ou de retour arrière.</span></div>
+</div>
+<p>Le travail tourne dans une tâche du site (planificateur), pas dans la requête de la console : un serveur lent ne coupe donc rien. Chaque site garde ses trois dernières versions. « Revenir à la version précédente » reste possible depuis la console pendant 7 jours, base comprise, si aucun contenu n'a changé depuis. Sinon, on revient au code seul.</p>
+<h3>Politique</h3>
+<ul>
+  <li><b>Correctifs</b> : installés seuls entre 3 h et 5 h, sur tous les sites, l'un après l'autre. Au premier échec, la tournée s'arrête et une alerte part.</li>
+  <li><b>Versions mineures et majeures</b> : au clic. La console propose d'abord le site témoin (IrisPlay, réglable), puis « Mettre à jour tous les sites », un par un, avec arrêt au premier échec.</li>
+  <li>Un site peut être <b>épinglé</b> sur une version (pas de correctifs automatiques), avec un motif obligatoire.</li>
+</ul>
+</section>
+
+<section id="console">
+<h2>10. Module « Sites » de backup.appolo.fr</h2>
+<p>Le moteur est rangé dans <code>app/Sites</code>, séparé de la sauvegarde, mais il réutilise ce que la console sait déjà faire : machines, sondes web, alertes, comptes et sauvegardes.</p>
+<ul>
+  <li><b>Sites</b> : une liste en onglets (à jour, correctif en attente, mise à jour disponible, en échec, injoignable, épinglé). Chaque site affiche sa version, PHP, sa dernière mise à jour, ses blocs utilisés, sa machine et sa sonde web.</li>
+  <li><b>Fiche du site</b> : historique des mises à jour avec leur journal, « Mettre à jour », « Revenir à la version précédente », « Épingler », « Exporter le contenu » (paquet de site fabriqué par le site, puis conservé), « Envoyer un paquet de site » (le site prépare la simulation, la validation se fait dans son admin), et contrôle d'état à la demande.</li>
+  <li><b>Versions</b> : liste des versions publiées par la CI, journal des changements, sites sur chaque version, tournée de mise à jour avec suivi en direct.</li>
+  <li><b>Nouveau site</b> : jeton, ligne de commande ou <code>installer.php</code>, page d'attente qui se met à jour seule (même principe que la commande d'inventaire).</li>
+  <li><b>Blocs</b> : quels blocs chaque site utilise. Cela sert à savoir qui est touché avant de modifier un bloc.</li>
+</ul>
+</section>
+
+<section id="securite">
+<h2>11. Sécurité</h2>
+<ul>
+  <li><b>Archives</b> : signées en Ed25519 (sodium) par la CI. La clé publique est inscrite dans le paquet et dans l'installateur. Un site refuse toute archive non signée ou plus ancienne que la sienne, sauf retour arrière demandé.</li>
+  <li><b>Ordres</b> : chaque site a son propre secret, remis à l'enregistrement. Un ordre est signé, daté et à usage unique, et le site refuse les ordres expirés ou rejoués. La route d'ordres ne fait que mettre une tâche en file : elle n'exécute rien de ce qu'elle reçoit.</li>
+  <li><b>Pas d'accès aux serveurs</b> : la console n'a aucun droit SSH en écriture. Le compte <code>sauvegarde</code> reste limité à rsync.</li>
+  <li><b>Installateur</b> : jeton de 24 h à usage unique. <code>installer.php</code> s'efface en fin d'installation et refuse de tourner si un site est déjà installé.</li>
+  <li><b>Paquets de site</b> : les chemins de l'archive sont contrôlés (aucun fichier hors du dossier prévu), les SVG sont nettoyés, et la feuille du thème est filtrée (pas d'<code>@import</code> externe ni d'<code>expression</code>). Aucun code PHP n'est accepté.</li>
+</ul>
+</section>
+
+<section id="migration">
+<h2>12. Migration des sites existants</h2>
+<p>Chaque site suit la même procédure, sans coupure ni changement d'adresse :</p>
+<ol>
+  <li>On exporte le site actuel en paquet de site, avec un convertisseur propre à chaque ancien code : IrisPlay et Concours d'abord, OSCAR ensuite, puisque ses blocs portent d'autres noms.</li>
+  <li>On l'importe dans une installation locale, puis on compare des captures de chaque page avant et après. Les écarts se corrigent dans le convertisseur ou dans le thème.</li>
+  <li>On installe le CMS sur le même vhost, à côté du site actuel, et on y importe le paquet.</li>
+  <li>On bascule la racine web. L'ancien dossier est gardé 30 jours pour un retour arrière.</li>
+  <li>On contrôle : mêmes adresses, mêmes 301, médias à la même adresse, audit SEO à 0 erreur, formulaires reçus dans Gestion.</li>
+  <li>On archive l'ancien dépôt sur GitHub, en lecture seule.</li>
+</ol>
+<p>Pour Mon-GE et portail.pro, les pages vitrine écrites en Blade sont ressaisies en blocs dans une maquette locale, puis livrées par paquet sur une nouvelle installation (www.mon-ge.fr, www.portail.pro). L'appli redirige ensuite ses anciennes pages en 301. Sur mon-ge.fr, la racine ne doit jamais renvoyer vers une page de connexion, à cause du classement Safe Browsing du 20/11.</p>
+</section>
+
+<section id="lots">
+<h2>13. Lots</h2>
+<div class="lots">
+  <div class="lot"><span class="id">L1</span><h3>Socle du paquet et appli de départ</h3><p>Moteur d'irisv2-site extrait dans <code>packages/cms</code> : modèles, migrations, extension Filament, rendu, médiathèque, menus, redirections, révisions, SEO. Appli de départ, CI.</p><p class="done">l'appli de départ sert un site sans aucun code propre, et les tests repris d'irisv2-site passent.</p></div>
+  <div class="lot"><span class="id">L2</span><h3>Bibliothèque de blocs et thème à jetons</h3><p>Fusion champ par champ, CSS à jetons, catalogue coché par installation, versions de schéma et convertisseurs, page de démonstration.</p><p class="done">chaque bloc s'affiche correctement avec les thèmes IrisPlay, Concours et OSCAR, en clair et en sombre.</p></div>
+  <div class="lot"><span class="id">L3</span><h3>Aperçu en direct</h3><p>Aperçu de chaque bloc dans l'éditeur, page entière côte à côte, trois largeurs.</p><p class="done">une saisie se voit dans l'aperçu en moins d'une seconde, sans enregistrer.</p></div>
+  <div class="lot"><span class="id">L4</span><h3>Fonctions communes</h3><p>Formulaires réglables, envoi vers Gestion, anti-spam, guides, audit SEO, visuels à adresse constante.</p><p class="done">une demande de démo arrive dans le Gestion local avec la source de l'installation.</p></div>
+  <div class="lot"><span class="id">L5</span><h3>Paquet de site</h3><p>Format <code>appolo-cms/1</code>, export, import en trois modes, simulation et différences, annulation, commandes et écrans.</p><p class="done">un aller-retour export → import sur un CMS vierge redonne un site identique, captures à l'appui.</p></div>
+  <div class="lot"><span class="id">L6</span><h3>Distribution, installateur et agent de mise à jour</h3><p>Archive signée par la CI, <code>installer.sh</code>, <code>installer.php</code>, dossiers <code>releases/</code>, <code>shared/</code> et <code>current</code>, mise à jour avec retour arrière automatique.</p><p class="done">installation et mise à jour réussies sur le nouvel hébergement CloudPanel, dont un retour arrière provoqué.</p></div>
+  <div class="lot"><span class="id">L7</span><h3>Module Sites de la console</h3><p>Enregistrement, liste et fiches, versions, nouveau site, ordres signés, politique des correctifs, site témoin, alertes.</p><p class="done">une version passe du tag à tous les sites de test depuis la console, sans connexion SSH.</p></div>
+  <div class="lot"><span class="id">L8</span><h3>Migration d'IrisPlay (pilote)</h3><p>Convertisseur, comparaison des captures, installation à côté, bascule.</p><p class="done">www.irisplay.fr tourne sur APPOLO CMS, et irisv2-site est archivé.</p></div>
+  <div class="lot"><span class="id">L9</span><h3>Concours en ligne, puis OSCAR</h3><p>Même procédure ; pour OSCAR, conversion des blocs Cartes, Entête, Alternance, Colonnes et Liens vers des pages.</p><p class="done">les deux sites sont migrés et leurs anciens dépôts archivés.</p></div>
+  <div class="lot"><span class="id">L10</span><h3>Sites marketing de Mon-GE et portail.pro, puis Popoton</h3><p>Maquettes locales montées dans le CMS, paquets livrés par l'installateur, 301 depuis les applis.</p><p class="done">les trois sites sont en ligne et gérés depuis la console.</p></div>
+</div>
+</section>
+
+<section id="ouverts">
+<h2>14. Points ouverts</h2>
+<div class="tbl"><table>
+<thead><tr><th>Point</th><th>À trancher</th><th>État</th></tr></thead>
+<tbody>
+<tr><td>Dépôt</td><td>Créé sur github.com/bgibout/appolo-cms.</td><td><span class="pill ok">fait</span></td></tr>
+<tr><td>Site témoin</td><td>IrisPlay proposé pour essayer d'abord chaque version mineure ou majeure.</td><td><span class="pill info">proposé</span></td></tr>
+<tr><td>Hébergement</td><td>Tous les sites passent sur un nouvel hébergement CloudPanel, avec des réglages et des procédures harmonisés. La racine web de chaque site (« Root Directory ») pointe sur <code>current/public</code>.</td><td><span class="pill ok">décidé</span></td></tr>
+<tr><td>Clé de signature</td><td>Clé privée gardée dans un secret GitHub de l'environnement « release », copie chiffrée hors ligne. Procédure de remplacement à écrire.</td><td><span class="pill info">L6</span></td></tr>
+<tr><td>Mises à jour de Filament et Laravel</td><td>Toujours dans une version majeure du CMS, jamais dans un correctif.</td><td><span class="pill ok">retenu</span></td></tr>
+<tr><td>Écarts de rendu</td><td>Tolérance de la comparaison avant/après (petites différences de typographie admises ou non).</td><td><span class="pill info">L8</span></td></tr>
+</tbody></table></div>
+</section>
+
+<footer>APPOLO · note de cadrage APPOLO CMS v1 · 29/11/2026 · source : /Users/bgibout/Claude/appolo-cms/docs/cadrage-appolo-cms.html</footer>
+</main>
+</div>

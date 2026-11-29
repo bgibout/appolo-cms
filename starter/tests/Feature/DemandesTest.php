@@ -1,0 +1,195 @@
+<?php
+
+namespace Tests\Feature;
+
+use Appolo\Cms\Mail\DemandeRecue;
+use Appolo\Cms\Models\Demande;
+use Appolo\Cms\Models\Page;
+use Appolo\Cms\Support\AntiSpam;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+/** Formulaires de démo et de devis : enregistrement, anti-spam, envoi signé vers APPOLO Gestion, secours par e-mail. */
+class DemandesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+        config(['cms.gestion.url' => 'https://gestion.test/prospects/appolo', 'cms.gestion.secret' => 'secret-de-test', 'cms.gestion.source' => 'exemple.fr', 'cms.demandes_destinataires' => ['equipe@appolo.test']]);
+        Mail::fake();
+
+        $demo = Page::create(['title' => 'Démo', 'slug' => 'demo', 'status' => 'publiee', 'published_at' => now(),
+            'blocks' => [['type' => 'formulaire', 'data' => self::DEMO]]]);
+        Page::create(['title' => 'Merci', 'slug' => 'merci', 'parent_id' => $demo->id, 'status' => 'publiee', 'published_at' => now(), 'blocks' => []]);
+        Page::create(['title' => 'Devis', 'slug' => 'devis', 'status' => 'publiee', 'published_at' => now(),
+            'blocks' => [['type' => 'formulaire', 'data' => self::DEVIS]]]);
+    }
+
+    /** Démo : étapes et champs complémentaires réglés dans le bloc. */
+    private const DEMO = ['type' => 'demo', 'etapes_titre' => 'Pendant la démo', 'etapes' => ['On crée une campagne.', 'On regarde les statistiques.'],
+        'champs' => [
+            ['libelle' => 'Secteur', 'type' => 'liste', 'obligatoire' => false, 'choix' => ['Commerces et unions commerciales', 'Collectivité']],
+            ['libelle' => 'Jeu envisagé', 'type' => 'liste', 'obligatoire' => true, 'choix' => ['Jeu à gratter', 'Roulette']],
+        ], 'options' => []];
+
+    /** Devis : téléphone facultatif, structure renommée, nombre, mois et case à cocher. */
+    private const DEVIS = ['type' => 'devis', 'telephone_obligatoire' => false, 'libelle_societe' => 'Votre commune',
+        'champs' => [
+            ['libelle' => 'Campagnes prévues par an', 'type' => 'nombre', 'obligatoire' => true],
+            ['libelle' => 'Premier jeu', 'type' => 'mois', 'obligatoire' => false],
+            ['libelle' => 'Déjà client', 'type' => 'case', 'obligatoire' => false],
+        ], 'options' => []];
+
+    /** Champs d'un envoi depuis le bloc de rang 0 de la page donnée. */
+    private function depuis(string $path): array
+    {
+        return ['page' => Page::where('path', $path)->value('id'), 'bloc' => 0];
+    }
+
+    private function demo(array $champs = []): array
+    {
+        return $champs + [
+            'prenom' => 'Camille', 'nom' => 'Martin', 'email' => 'camille@union-orthez.test', 'telephone' => '05 47 00 00 00',
+            'societe' => 'Union commerciale d\'Orthez', 'extra_secteur' => 'Commerces et unions commerciales', 'extra_jeu_envisage' => 'Jeu à gratter',
+            'message' => 'Jeu de Noël pour 30 commerces du centre-ville.', 'consentement' => '1', 'origine' => 'http://localhost/tarifs', 'bouton' => 'Demander une démo · /tarifs',
+            'jeton' => AntiSpam::jeton(now()->subSeconds(30)->timestamp),
+        ] + $this->depuis('/demo');
+    }
+
+    public function test_le_formulaire_s_affiche_avec_son_anti_spam(): void
+    {
+        $this->get('/demo')->assertOk()->assertSee('action="'.route('demandes.store', 'demo').'"', false)
+            ->assertSee('name="site_web"', false)->assertSee('name="jeton"', false)->assertDontSee('disabled title=', false)
+            ->assertSee('name="extra_jeu_envisage"', false)->assertSee('<option value="Roulette"', false)->assertSee('Pendant la démo')
+            ->assertSee('On regarde les statistiques.')->assertSee('name="bloc" value="0"', false);
+        $this->get('/devis')->assertOk()->assertSee('name="extra_campagnes_prevues_par_an"', false)->assertSee('type="month"', false)
+            ->assertSee('Votre commune')->assertSee('Téléphone (facultatif)')->assertDontSee('name="extra_jeu_envisage"', false);
+    }
+
+    public function test_une_demande_de_demo_part_dans_gestion_signee(): void
+    {
+        Http::fake(['gestion.test/*' => Http::response(['id' => 42, 'status' => 'created'], 201)]);
+
+        $this->from('/demo')->post('/formulaires/demo', $this->demo())->assertRedirect('/demo/merci');
+
+        $demande = Demande::sole();
+        $this->assertSame(['envoyee', 42, '/demo', '/tarifs'], [$demande->gestion_status, $demande->gestion_opportunity_id, $demande->page_source, $demande->origine]);
+        Http::assertSent(function (ClientRequest $request) {
+            $time = $request->header('X-Appolo-Timestamp')[0];
+            $body = json_decode($request->body(), true);
+
+            return $request->header('X-Appolo-Signature')[0] === 'sha256='.hash_hmac('sha256', $time.'.'.$request->body(), 'secret-de-test')
+                && $body['source'] === 'exemple.fr' && $body['subject'] === 'Démo Exemple' && $body['name'] === 'Camille Martin'
+                && $body['company'] === 'Union commerciale d\'Orthez' && str_contains($body['message'], 'Jeu envisagé : Jeu à gratter')
+                && str_contains($body['message'], 'Secteur : Commerces et unions commerciales') && str_contains($body['message'], 'Demande de démo Exemple.')
+                && str_contains($body['message'], 'Bouton cliqué : Demander une démo · /tarifs') && str_contains($body['message'], '30 commerces');
+        });
+        Mail::assertNothingSent();
+    }
+
+    public function test_demande_de_devis_et_confirmation_sur_place_sans_page_merci(): void
+    {
+        Http::fake(['gestion.test/*' => Http::response(['id' => 7], 201)]);
+
+        $this->from('/devis')->post('/formulaires/devis', $this->demo(['telephone' => null, 'extra_campagnes_prevues_par_an' => 6, 'extra_premier_jeu' => '2027-03', 'extra_deja_client' => '1'] + $this->depuis('/devis')))
+            ->assertRedirect('/devis#formulaire')->assertSessionHas('demande_envoyee', 'devis');
+
+        // Seuls les champs du bloc Devis sont gardés : ceux de la démo, envoyés en trop, sont ignorés.
+        $this->assertSame(['Campagnes prévues par an' => '6', 'Premier jeu' => 'mars 2027', 'Déjà client' => 'Oui'], Demande::sole()->details);
+        Http::assertSent(fn (ClientRequest $r) => json_decode($r->body(), true)['subject'] === 'Devis Exemple'
+            && str_contains(json_decode($r->body(), true)['message'], 'Campagnes prévues par an : 6')
+            && str_contains(json_decode($r->body(), true)['message'], 'Premier jeu : mars 2027'));
+        $this->get('/devis')->assertSee('votre demande est bien reçue');
+    }
+
+    public function test_champs_obligatoires(): void
+    {
+        $this->from('/demo')->post('/formulaires/demo', $this->demo(['telephone' => '', 'consentement' => null, 'email' => 'pas-un-email']))
+            ->assertRedirect('/demo')->assertSessionHasErrors(['telephone', 'consentement', 'email']);
+        $this->from('/demo')->post('/formulaires/demo', $this->demo(['extra_jeu_envisage' => 'Morpion', 'extra_secteur' => 'Autre chose']))
+            ->assertSessionHasErrors(['extra_jeu_envisage', 'extra_secteur']);
+        $this->from('/devis')->post('/formulaires/devis', $this->demo(['extra_premier_jeu' => 'mars', 'extra_campagnes_prevues_par_an' => null] + $this->depuis('/devis')))
+            ->assertSessionHasErrors(['extra_premier_jeu', 'extra_campagnes_prevues_par_an'])->assertSessionDoesntHaveErrors('telephone');
+        $this->assertSame(0, Demande::count());
+    }
+
+    public function test_robots_ecartes_sans_enregistrement(): void
+    {
+        Http::fake();
+        Log::spy();
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $sans = $this->demo();
+        unset($sans['jeton']);
+
+        foreach ([
+            'champ-piege' => $this->demo(['site_web' => 'http://spam.test']),
+            'jeton-absent' => $sans,
+            'trop-rapide' => $this->demo(['jeton' => AntiSpam::jeton(now()->subSecond()->timestamp)]),
+            'alphabet' => $this->demo(['message' => 'Привет, лучшие цены']),
+            'liens' => $this->demo(['nom' => 'https://spam.test']),
+        ] + ['falsifie' => $this->demo(['jeton' => 'invalide']), 'trois-liens' => $this->demo(['message' => 'http://a.test www.b.test https://c.test'])] as $cas => $donnees) {
+            $this->from('/demo')->post('/formulaires/demo', $donnees)->assertRedirect('/demo/merci');
+        }
+
+        $this->assertSame(0, Demande::count());
+        Http::assertNothingSent();
+        Log::shouldHaveReceived('info')->times(7)->withArgs(fn ($message, $contexte) => str_contains($message, 'écarté comme indésirable')
+            && array_keys($contexte) === ['motif'] && in_array($contexte['motif'], ['champ-piege', 'jeton-absent', 'trop-rapide', 'alphabet', 'liens'], true));
+    }
+
+    public function test_un_message_francais_avec_accents_et_un_lien_passe(): void
+    {
+        Http::fake(['gestion.test/*' => Http::response(['id' => 3], 201)]);
+
+        $this->from('/demo')->post('/formulaires/demo', $this->demo(['prenom' => 'Hélène', 'nom' => 'Lefèvre-Çağan',
+            'message' => 'Bonjour, nous préparons la braderie d\'été ; notre site : https://www.union-orthez.test. Merci !']))->assertRedirect('/demo/merci');
+
+        $this->assertSame('Hélène', Demande::sole()->prenom);
+    }
+
+    public function test_gestion_en_echec_e_mail_de_secours_puis_renvoi(): void
+    {
+        Http::fakeSequence('gestion.test/*')->push('Erreur', 500)->push(['id' => 9], 201);
+
+        $this->from('/demo')->post('/formulaires/demo', $this->demo())->assertRedirect('/demo/merci');
+
+        $demande = Demande::sole();
+        $this->assertSame('echec', $demande->gestion_status);
+        Mail::assertSent(DemandeRecue::class, fn (DemandeRecue $m) => $m->hasTo('equipe@appolo.test') && $m->hasReplyTo('camille@union-orthez.test'));
+
+        $this->travel(2)->minutes();
+        $this->artisan('cms:renvoyer-demandes')->expectsOutputToContain('1 demande(s) envoyée(s) sur 1')->assertSuccessful();
+        $this->assertSame(['envoyee', 9, 2], [$demande->fresh()->gestion_status, $demande->fresh()->gestion_opportunity_id, $demande->fresh()->gestion_attempts]);
+    }
+
+    public function test_gestion_non_configure_e_mail_de_secours(): void
+    {
+        config(['cms.gestion.url' => null]);
+        Http::fake();
+
+        $this->from('/demo')->post('/formulaires/demo', $this->demo());
+
+        $this->assertSame('non-configure', Demande::sole()->gestion_status);
+        Mail::assertSent(DemandeRecue::class);
+        Http::assertNothingSent();
+    }
+
+    public function test_demandes_de_plus_de_trois_ans_supprimees(): void
+    {
+        Http::fake(['gestion.test/*' => Http::response(['id' => 1], 201)]);
+        $this->from('/demo')->post('/formulaires/demo', $this->demo());
+        Demande::query()->update(['created_at' => now()->subYears(3)->subDay()]);
+
+        $this->artisan('model:prune', ['--model' => [Demande::class]])->assertSuccessful();
+        $this->assertSame(0, Demande::count());
+    }
+}

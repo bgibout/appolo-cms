@@ -1,0 +1,19 @@
+# Environnement local d'APPOLO CMS (appli de départ + paquet, montés ensemble pour le dépôt « path » de Composer).
+# Site : http://localhost:8020 · admin : http://localhost:8020/admin · e-mails : http://localhost:8040 (Mailpit)
+name: appolo-cms
+services:
+  app:
+    build: docker
+    image: appolo-cms-php
+    working_dir: /app/starter
+    volumes:
+      - .:/app
+    ports:
+      - "8020:8000"
+    command: php -d upload_max_filesize=64M -d post_max_size=70M artisan serve --host=0.0.0.0 --port=8000
+    depends_on:
+      - mail
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "8040:8025"

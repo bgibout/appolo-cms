@@ -1,0 +1,29 @@
+{
+    "name": "appolo/cms",
+    "description": "APPOLO CMS : pages en blocs, guides, médiathèque, menus, formulaires vers APPOLO Gestion, admin Filament.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "ext-gd": "*",
+        "ext-intl": "*",
+        "filament/filament": "^5.9",
+        "laravel/framework": "^13.17"
+    },
+    "autoload": {
+        "psr-4": {
+            "Appolo\\Cms\\": "src/",
+            "Appolo\\Cms\\Database\\Factories\\": "database/factories/",
+            "Appolo\\Cms\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Appolo\\Cms\\CmsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

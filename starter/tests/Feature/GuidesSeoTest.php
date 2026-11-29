@@ -1,0 +1,120 @@
+<?php
+
+namespace Tests\Feature;
+
+use Appolo\Cms\Models\Guide;
+use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
+use Tests\TestCase;
+
+/** Rubrique Guides, plan du site, robots.txt et données structurées. */
+class GuidesSeoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    private function guide(array $attrs = []): Guide
+    {
+        return Guide::create($attrs + [
+            'title' => 'Taux de fréquence : calcul', 'slug' => 'taux-de-frequence', 'categorie' => 'regles', 'status' => 'publiee',
+            'chapo' => 'Le TF compte les accidents avec arrêt par million d\'heures travaillées.',
+            'blocks' => [['type' => 'texte', 'data' => ['titre' => 'La formule', 'contenu' => '<p>TF = accidents × 1 000 000 / heures.</p>', 'options' => []]]],
+            'faq' => [['question' => 'Les trajets comptent-ils ?', 'reponse' => 'En général non.']],
+        ]);
+    }
+
+    public function test_guide_publie_avec_un_seul_h1_faq_et_article(): void
+    {
+        $guide = $this->guide();
+
+        $html = $this->get('/guides/taux-de-frequence')->assertOk()
+            ->assertSee('Le TF compte les accidents')->assertSee('La formule')->assertSee('Les trajets comptent-ils ?')
+            ->assertSee('"@type":"Article"', false)->assertSee('"@type":"FAQPage"', false)->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('Demander une démo')->getContent();
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertNotNull($guide->published_at);
+        $this->get('/guides')->assertOk()->assertSee('Taux de fréquence : calcul');
+    }
+
+    public function test_brouillon_et_programme_invisibles_sauf_apercu(): void
+    {
+        $brouillon = $this->guide(['status' => 'brouillon']);
+        $this->guide(['slug' => 'plus-tard', 'title' => 'Plus tard', 'status' => 'programmee', 'published_at' => now()->addDay()]);
+
+        $this->get('/guides/taux-de-frequence')->assertNotFound();
+        $this->get('/guides/plus-tard')->assertNotFound();
+        $this->get('/guides')->assertDontSee('Plus tard');
+        $this->get(URL::temporarySignedRoute('guides.preview', now()->addHour(), $brouillon))->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+        $this->travel(2)->days();
+        $this->get('/guides/plus-tard')->assertOk();
+    }
+
+    public function test_filtre_par_categorie_non_indexe(): void
+    {
+        $this->guide();
+        $this->guide(['slug' => 'menu-ecran', 'title' => 'Menu sur écran', 'categorie' => 'idees']);
+
+        $this->get('/guides?categorie=idees')->assertOk()->assertSee('Menu sur écran')->assertDontSee('Taux de fréquence : calcul')
+            ->assertSee('<meta name="robots" content="noindex">', false)->assertSee('<link rel="canonical" href="'.url('/guides').'">', false);
+    }
+
+    public function test_bloc_derniers_guides_par_categorie(): void
+    {
+        $this->guide();
+        Page::create(['title' => 'Industrie', 'slug' => 'industrie', 'status' => 'publiee', 'published_at' => now(), 'blocks' => [
+            ['type' => 'derniers_guides', 'data' => ['titre' => 'À lire', 'nombre' => 2, 'categorie' => 'regles', 'options' => []]],
+        ]]);
+        Page::create(['title' => 'Commerce', 'slug' => 'commerce', 'status' => 'publiee', 'published_at' => now(), 'blocks' => [
+            ['type' => 'derniers_guides', 'data' => ['titre' => 'À lire', 'nombre' => 2, 'categorie' => 'idees', 'options' => []]],
+        ]]);
+
+        $this->get('/industrie')->assertSee('Taux de fréquence : calcul');
+        $this->get('/commerce')->assertDontSee('À lire');
+    }
+
+    public function test_plan_du_site_et_robots(): void
+    {
+        $this->guide();
+        Page::create(['title' => 'Accueil', 'is_home' => true, 'status' => 'publiee', 'published_at' => now(), 'blocks' => []]);
+        Page::create(['title' => 'Merci', 'slug' => 'merci', 'status' => 'publiee', 'published_at' => now(), 'blocks' => [], 'seo' => ['noindex' => true]]);
+        Page::create(['title' => 'Brouillon', 'slug' => 'brouillon', 'status' => 'brouillon', 'blocks' => []]);
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')->getContent();
+        $this->assertStringContainsString('<loc>'.url('/').'</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.url('/guides/taux-de-frequence').'</loc>', $xml);
+        $this->assertStringNotContainsString('/merci', $xml);
+        $this->assertStringNotContainsString('/brouillon', $xml);
+
+        $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /');
+        $this->app['env'] = 'production';
+        $this->get('/robots.txt')->assertSee('Sitemap: '.url('/sitemap.xml'))->assertSee('Disallow: /admin');
+    }
+
+    public function test_donnees_structurees_de_l_accueil(): void
+    {
+        Page::create(['title' => 'Accueil', 'is_home' => true, 'status' => 'publiee', 'published_at' => now(), 'blocks' => []]);
+
+        $this->get('/')->assertSee('"@type":"LocalBusiness"', false)->assertSee('"@type":"SoftwareApplication"', false)
+            ->assertSee('"valueAddedTaxIncluded":false', false)->assertSee('"postalCode":"64170"', false)
+            ->assertDontSee('fonts.bunny.net');
+    }
+
+    public function test_admin_des_guides(): void
+    {
+        $guide = $this->guide();
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/admin/guides')->assertOk()->assertSee('Taux de fréquence : calcul');
+        $this->get('/admin/guides/create')->assertOk();
+        $this->get("/admin/guides/{$guide->id}/edit")->assertOk();
+    }
+}

@@ -1,0 +1,103 @@
+<?php
+
+namespace Appolo\Cms\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+
+/** Réglages du site (coordonnées, réseaux, mesure d'audience, liens vers l'appli), en clé/valeur. */
+class Setting extends Model
+{
+    protected $primaryKey = 'key';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $fillable = ['key', 'value'];
+
+    protected function casts(): array
+    {
+        return ['value' => 'json'];
+    }
+
+    /** Valeurs par défaut, reprises tant qu'un réglage n'a pas été enregistré. */
+    public const DEFAULTS = [
+        // Identité du site : nom affiché (onglet, partage, données structurées), logos et icône (médiathèque).
+        'nom_site' => 'Mon site',
+        'accroche' => null,
+        'logo_media' => null,
+        'logo_negatif_media' => null,
+        'icone_media' => null,
+        'raison_sociale' => 'APPOLO',
+        'adresse' => '151 rue du Poumet, 64170 Artix',
+        'telephone' => '05 47 92 89 02',
+        'email' => 'bernard@appolo.fr',
+        'carte_url' => null,
+        'linkedin' => null,
+        'facebook' => null,
+        'instagram' => null,
+        'youtube' => null,
+        // Fiche Google Business d'APPOLO (lien stable par identifiant Knowledge Graph), reliée au site par sameAs.
+        'google_business' => 'https://www.google.com/search?kgmid=/g/1tc_gl7y',
+        'mesure_audience' => null,
+        // Appli présentée par le site (lien « Se connecter » des menus), facultative.
+        'app_nom' => null,
+        'app_url' => null,
+        'connexion_url' => null,
+        // Logiciel présenté (données structurées SoftwareApplication), produit seulement si la description est remplie.
+        'logiciel_description' => null,
+        'offre_prix' => null,
+        'offre_description' => null,
+        // Guides : catégories, auteur par défaut, titre de la rubrique, appel à l'action sous chaque guide.
+        'guides_titre' => 'Guides',
+        'guides_intro' => null,
+        'guides_categories' => [['cle' => 'conseils', 'libelle' => 'Conseils']],
+        'guides_auteur' => null,
+        'guides_appel' => null,
+        'image_partage_media' => null,
+        'media_max_mo' => 20,
+    ];
+
+    /** Nom du site, repris partout (titre des pages, partage, e-mails, admin). */
+    public static function siteName(): string
+    {
+        return (string) (self::get('nom_site') ?: 'Mon site');
+    }
+
+    /**
+     * Appel à l'action affiché sous les guides (Réglages › Guides), au format du bloc « Appel à l'action ».
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function guidesAppel(): ?array
+    {
+        $appel = self::get('guides_appel');
+
+        return is_array($appel) && filled($appel['titre'] ?? null) ? $appel : null;
+    }
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        $all = Cache::rememberForever('settings', fn () => self::query()->pluck('value', 'key')->all());
+
+        return $all[$key] ?? $default ?? self::DEFAULTS[$key] ?? null;
+    }
+
+    /** @param array<string, mixed> $values */
+    public static function put(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            self::updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+        Cache::forget('settings');
+    }
+
+    /** @return array<string, mixed> */
+    public static function values(): array
+    {
+        $saved = self::query()->pluck('value', 'key')->all();
+
+        return array_merge(self::DEFAULTS, array_intersect_key($saved, self::DEFAULTS));
+    }
+}

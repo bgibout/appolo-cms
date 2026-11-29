@@ -1,0 +1,52 @@
+# APPOLO CMS
+
+Le CMS commun des sites marketing d'APPOLO : pages en blocs, guides, médiathèque, menus, redirections, formulaires vers APPOLO Gestion, admin Filament. Il remplace les copies de l'éditeur faites dans les sites d'IrisPlay, de Concours en ligne et d'OSCAR. Note de cadrage : `docs/cadrage-appolo-cms.html`.
+
+## Contenu du dépôt
+
+| Dossier | Rôle |
+|---|---|
+| `packages/cms` | Paquet `appolo/cms` : tout le code du site (moteur, blocs, admin, vues, feuille de style, migrations, commandes). |
+| `starter` | Appli de départ : Laravel 13 et le paquet, **sans code propre au site**. C'est elle qui est installée sur chaque vhost. |
+| `docs` | Cadrage, guide d'édition. |
+| `docker`, `compose.yaml` | Environnement local. |
+
+Un site ne diffère d'un autre que par son contenu, ses réglages (Admin › Réglages) et, à partir du lot L2, son thème.
+
+## En local
+
+```bash
+docker compose up -d app
+docker compose exec app composer setup          # première fois : .env, clé, base SQLite, menus, lien storage
+docker compose exec app php artisan db:seed --class='Appolo\Cms\Database\Seeders\DemoSeeder'   # page « Démonstration des blocs »
+docker compose exec app php artisan make:filament-user
+```
+
+Site : http://localhost:8020 · admin : http://localhost:8020/admin · e-mails : http://localhost:8040 (Mailpit).
+
+Le paquet est relié à l'appli de départ par un dépôt Composer de type `path` (lien symbolique) : une modification dans `packages/cms` se voit tout de suite. Après un changement de `packages/cms/resources/dist`, relancer `php artisan cms:assets` (copie dans `public/vendor/cms`).
+
+## Tests et style
+
+```bash
+docker compose exec app php artisan test
+docker compose exec app vendor/bin/pint ../packages/cms tests
+```
+
+Les tests sont dans `starter/tests` : ils exercent le paquet dans une vraie appli.
+
+## Commandes du paquet
+
+| Commande | Rôle |
+|---|---|
+| `cms:assets` | Copie la feuille de style, les polices et les scripts du site dans `public/vendor/cms` (lancée après `composer install`). |
+| `cms:audit-seo` | Contrôle des pages publiées (titres, descriptions, H1, images). |
+| `cms:renvoyer-demandes` | Renvoie vers Gestion les demandes en attente (planifiée tous les quarts d'heure). |
+
+## Configuration (`.env`)
+
+`CANONICAL_HOST` (production : hôte unique, 301 du reste), `GESTION_LEADS_URL`, `GESTION_LEADS_SECRET`, `GESTION_LEADS_SOURCE` (sinon le domaine du site), `DEMANDES_DESTINATAIRES` (e-mail de secours), `CMS_ADMIN_COLOR`.
+
+## Lots
+
+L1 socle (fait), L2 blocs fusionnés et thème à jetons, L3 aperçu en direct, L4 fonctions communes, L5 paquet de site, L6 distribution et installateur, L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.

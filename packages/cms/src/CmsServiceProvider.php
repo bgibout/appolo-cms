@@ -1,0 +1,61 @@
+<?php
+
+namespace Appolo\Cms;
+
+use Appolo\Cms\Console\Commands\Assets;
+use Appolo\Cms\Console\Commands\AuditSeo;
+use Appolo\Cms\Console\Commands\RenvoyerDemandes;
+use Appolo\Cms\Filament\CmsPanelProvider;
+use Appolo\Cms\Http\Middleware\CanonicalHost;
+use Appolo\Cms\Models\Demande;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Point d'entrée d'APPOLO CMS : configuration, migrations, vues (cms::), composants anonymes, routes du site
+ * public (après celles de l'appli, la dernière étant le « fallback » des pages), admin Filament, commandes
+ * et tâches planifiées. L'appli de départ n'a rien d'autre à déclarer.
+ */
+class CmsServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../config/cms.php', 'cms');
+        $this->app->register(CmsPanelProvider::class);
+    }
+
+    public function boot(): void
+    {
+        $root = dirname(__DIR__);
+
+        $this->loadMigrationsFrom($root.'/database/migrations');
+        $this->loadViewsFrom($root.'/resources/views', 'cms');
+        Blade::anonymousComponentPath($root.'/resources/views/components');
+        View::prependNamespace('errors', $root.'/resources/views/errors');
+
+        // Les routes du paquet passent après celles de l'appli : la dernière est le « fallback » des pages.
+        $this->app->booted(fn () => $this->app['router']->middleware('web')->group($root.'/routes/web.php'));
+
+        $this->app->make(Kernel::class)->prependMiddleware(CanonicalHost::class);
+
+        // Formulaires de démo et de devis : 5 envois par heure et par adresse IP.
+        RateLimiter::for('demandes', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([Assets::class, AuditSeo::class, RenvoyerDemandes::class]);
+            $this->publishes([$root.'/config/cms.php' => config_path('cms.php')], 'cms-config');
+        }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('cms:renvoyer-demandes')->everyFifteenMinutes()->withoutOverlapping();
+            // Demandes de plus de trois ans supprimées (page Confidentialité).
+            $schedule->command('model:prune', ['--model' => [Demande::class]])->daily();
+        });
+    }
+}

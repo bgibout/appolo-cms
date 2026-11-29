@@ -1,0 +1,117 @@
+<?php
+
+namespace Appolo\Cms\Filament\Pages;
+
+use Appolo\Cms\Blocks\Fields;
+use Appolo\Cms\Models\Setting;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+
+/** Réglages du site : identité, coordonnées, réseaux sociaux, mesure d'audience, liens vers l'appli, médiathèque. Réservé aux administrateurs. */
+class Reglages extends Page
+{
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Administration';
+
+    protected static ?string $title = 'Réglages du site';
+
+    protected static ?string $navigationLabel = 'Réglages';
+
+    protected static ?string $slug = 'reglages';
+
+    /** @var array<string, mixed> */
+    public ?array $data = [];
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
+    public function mount(): void
+    {
+        $this->form->fill(Setting::values());
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->statePath('data')->components([
+            Section::make('Identité du site')->columns(2)->description('Nom affiché dans l\'onglet, les partages, les e-mails et l\'admin ; logos de l\'en-tête et du pied de page.')->schema([
+                TextInput::make('nom_site')->label('Nom du site')->required()->maxLength(80),
+                TextInput::make('accroche')->label('Accroche du pied de page')->maxLength(160),
+                Fields::media('logo_media', 'Logo (fond clair)'),
+                Fields::media('logo_negatif_media', 'Logo négatif (fond sombre)'),
+                Fields::media('icone_media', 'Icône d\'onglet (carrée, 192 px au moins)'),
+            ]),
+            Section::make('Coordonnées')->columns(2)->description('Reprises par le bloc « Coordonnées » et le pied de page.')->schema([
+                TextInput::make('raison_sociale')->label('Raison sociale')->required()->maxLength(120),
+                TextInput::make('adresse')->label('Adresse')->required()->maxLength(255),
+                TextInput::make('telephone')->label('Téléphone')->tel()->maxLength(30),
+                TextInput::make('email')->label('E-mail')->email()->maxLength(190),
+                TextInput::make('carte_url')->label('Lien vers la carte')->url()->maxLength(500)->columnSpanFull(),
+            ]),
+            Section::make('Réseaux sociaux')->columns(2)->schema([
+                TextInput::make('linkedin')->label('LinkedIn')->url()->maxLength(255),
+                TextInput::make('facebook')->label('Facebook')->url()->maxLength(255),
+                TextInput::make('instagram')->label('Instagram')->url()->maxLength(255),
+                TextInput::make('youtube')->label('YouTube')->url()->maxLength(255),
+                TextInput::make('google_business')->label('Fiche Google Business')->url()->maxLength(255),
+            ]),
+            Section::make('Appli présentée')->columns(3)->description('Facultatif : l\'appli que le site présente (lien de connexion des menus, données structurées).')->schema([
+                TextInput::make('app_nom')->label('Nom de l\'appli')->maxLength(80),
+                TextInput::make('app_url')->label('Adresse de l\'appli')->url()->maxLength(255),
+                TextInput::make('connexion_url')->label('Page de connexion')->url()->maxLength(255),
+                Textarea::make('logiciel_description')->label('Description du logiciel pour Google')->rows(2)->maxLength(300)->columnSpanFull()
+                    ->helperText('Vide : pas de données structurées « logiciel ».'),
+                TextInput::make('offre_prix')->label('Prix de départ (€ HT par mois)')->maxLength(10),
+                TextInput::make('offre_description')->label('Précision sur le prix')->maxLength(200)->columnSpan(2),
+            ]),
+            Section::make('Guides')->columns(2)->collapsed()->schema([
+                TextInput::make('guides_titre')->label('Titre de la rubrique')->required()->maxLength(80),
+                TextInput::make('guides_auteur')->label('Auteur par défaut')->maxLength(120)->placeholder(fn () => 'L\'équipe '.Setting::siteName()),
+                Textarea::make('guides_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300)->columnSpanFull(),
+                Repeater::make('guides_categories')->label('Catégories')->columns(2)->columnSpanFull()->minItems(1)->addActionLabel('Ajouter une catégorie')->schema([
+                    TextInput::make('cle')->label('Clé')->required()->maxLength(30)->rule('regex:/^[a-z0-9-]+$/')->helperText('Dans l\'adresse : /guides?categorie=…'),
+                    TextInput::make('libelle')->label('Libellé')->required()->maxLength(60),
+                ]),
+                Group::make()->statePath('guides_appel')->columnSpanFull()->schema([
+                    TextInput::make('titre')->label('Appel à l\'action sous les guides : titre')->maxLength(140)->helperText('Vide : pas d\'appel à l\'action.'),
+                    Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300),
+                    Fields::buttons(),
+                ]),
+            ]),
+            Section::make('Référencement et mesure')->columns(2)->schema([
+                Fields::media('image_partage_media', 'Image de partage par défaut (1200 × 630)'),
+                TextInput::make('media_max_mo')->label('Poids maximal d\'un fichier (Mo)')->numeric()->minValue(1)->maxValue(60)->required(),
+                Textarea::make('mesure_audience')->label('Balise de mesure d\'audience')->rows(4)->columnSpanFull()
+                    ->helperText('Collée telle quelle dans l\'en-tête des pages, en production seulement. Outil sans cookie conseillé (pas de bandeau à afficher).'),
+            ]),
+        ]);
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            Form::make([EmbeddedSchema::make('form')])->id('form')->livewireSubmitHandler('save')
+                ->footer([Actions::make([Action::make('save')->label('Enregistrer')->submit('save')])]),
+        ]);
+    }
+
+    public function save(): void
+    {
+        Setting::put($this->form->getState());
+        Notification::make()->success()->title('Réglages enregistrés')->send();
+    }
+}
