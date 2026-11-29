@@ -42,12 +42,19 @@ Les tests sont dans `starter/tests` : ils exercent le paquet dans une vraie appl
 | `cms:assets` | Copie la feuille de style, les polices et les scripts du site dans `public/vendor/cms` (lancée après `composer install`). |
 | `cms:audit-seo` | Contrôle des pages publiées (titres, descriptions, H1, images). |
 | `cms:renvoyer-demandes` | Renvoie vers Gestion les demandes en attente (planifiée tous les quarts d'heure). |
+| `cms:exporter {fichier?}` | Écrit le paquet de site (`.cmspack.zip`, format `appolo-cms/1`) ; par défaut dans `storage/app/private/paquets`. |
+| `cms:importer {fichier} --mode= --simuler` | Simule puis importe un paquet (`installation`, `mise-a-jour`, `remplacement` ; `--choix=remplacer` pour tout remplacer, `--oui` sans question). |
+| `cms:annuler-import {id?}` | Annule le dernier import appliqué. |
 | `cms:visuels {dossier}` | Remplace les médias par les fichiers fournis de même nom, à la même adresse (`--tout`, `--simulation`). |
 
 ## Configuration (`.env`)
 
 `CANONICAL_HOST` (production : hôte unique, 301 du reste), `GESTION_LEADS_URL`, `GESTION_LEADS_SECRET`, `GESTION_LEADS_SOURCE` (sinon le domaine du site), `DEMANDES_DESTINATAIRES` (e-mail de secours), `CMS_ADMIN_COLOR`.
 
+## Paquets de site
+
+Les paquets (`*.cmspack.zip`) et toute donnée propre à un site ne vont jamais dans git : ils passent par backup.appolo.fr ou par l'admin du site concerné (Outils › Paquet de site). Voir `docs/EDITION.md`.
+
 ## Lots
 
-L1 socle (fait), L2 blocs fusionnés et thème à jetons (fait), L3 aperçu en direct, L4 fonctions communes, L5 paquet de site, L6 distribution et installateur, L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.
+L1 socle, L2 blocs fusionnés et thème à jetons, L3 aperçu en direct, L4 fonctions communes, L5 paquet de site (faits), L6 distribution et installateur, L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.

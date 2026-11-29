@@ -107,10 +107,10 @@ a{color:var(--accent)}
 
 <main>
 <header class="top">
-  <p class="eyebrow">Note de cadrage · v1.5</p>
+  <p class="eyebrow">Note de cadrage · v1.6</p>
   <h1>APPOLO CMS</h1>
   <p class="lede">L'éditeur de pages à blocs créé pour IrisPlay et recopié dans Concours en ligne et OSCAR devient un produit à part. Il aura une seule bibliothèque de blocs, un aperçu en direct, un format d'import/export, une installation en une commande et des mises à jour pilotées depuis backup.appolo.fr.</p>
-  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 à L4 faits</span></div>
+  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 à L5 faits</span></div>
 </header>
 
 <section id="objet">
@@ -288,12 +288,17 @@ a{color:var(--accent)}
   <li>livrer une refonte sur un site déjà en ligne.</li>
 </ul>
 <pre><code>site.cmspack.zip
-  manifest.json      format, version du CMS, blocs utilisés avec la version de leur schéma, empreintes des fichiers
-  pages/*.json       une page par fichier : adresse, statut, SEO, blocs
-  guides/*.json
-  menus.json  redirections.json  reglages.json  formulaires.json
-  theme/             jetons.json, polices, logo, favicon, site.css
-  medias/            fichiers et medias.json (dossier, texte alternatif, adresse constante)</code></pre>
+  manifest.json      format, site d'origine, blocs utilisés avec la version de leur schéma, prérequis, empreintes des fichiers
+  pages/*.json       une page par fichier : adresse, page parente, statut, SEO, blocs
+  guides/*.json  realisations/*.json
+  menus.json  redirections.json  reglages.json
+  theme/jetons.json  préréglage, couleurs, polices, arrondis
+  medias/            fichiers et medias.json (dossier, texte alternatif, crédit, point focal, adresse constante)</code></pre>
+<p>Les références entre contenus voyagent sous une forme portable (<code>page:/tarifs</code>, <code>media:{uuid}</code>, <code>realisation:{slug}</code>) et retrouvent leur identifiant sur le site qui reçoit. La structure des formulaires voyage dans leurs blocs, et le logo, l'icône et l'image de partage sont des médias référencés par les réglages : <code>formulaires.json</code> et <code>site.css</code> n'ont pas lieu d'être.</p>
+<h3>Prérequis</h3>
+<p>Le manifeste dit ce que le paquet exige du CMS qui le reçoit : version minimale d'<code>appolo/cms</code>, extensions Composer qui fournissent ses blocs (et quel bloc vient de quelle extension), blocs et version de leur schéma, modules utilisés (Réalisations, Guides), préréglage de thème, version de PHP du site d'origine. Avant tout import, la simulation ouvre sur ce tableau : ce qui est présent, ce qui s'active à l'import (un module éteint), et ce qu'il faut installer d'abord, avec la commande Composer à lancer sur le serveur. Tant qu'il manque du code, l'import est bloqué. L'agent de mise à jour du lot L6 lira la même liste pour proposer l'installation lui-même.</p>
+<h3>Transport</h3>
+<p>Un paquet passe par backup.appolo.fr ou en direct par l'admin du site concerné. <b>Jamais par git</b> : le dépôt ne reçoit que le code du CMS, sans aucune donnée propre à un site.</p>
 <p><b>Jamais dans le paquet</b> : les comptes, les demandes reçues, les révisions, ni les secrets (SMTP, secret Gestion, clés). Ils restent propres à chaque installation.</p>
 <h3>Import</h3>
 <div class="tbl"><table>
@@ -304,7 +309,7 @@ a{color:var(--accent)}
 <tr><td>Remplacement</td><td>Le contenu du site est remplacé par celui du paquet. Les pages absentes du paquet passent en brouillon et ne sont jamais effacées.</td></tr>
 </tbody></table></div>
 <p>Chaque import commence par une <b>simulation</b>. Elle montre les pages créées, modifiées ou inchangées avec leurs différences bloc par bloc, les médias ajoutés, les redirections, et les blocs que la version du CMS ne connaît pas (ces derniers bloquent l'import). Rien ne s'applique avant le clic « Importer ». Toute page remplacée garde sa version précédente dans ses révisions, et l'import entier peut être annulé depuis son journal.</p>
-<p>On peut importer depuis l'admin (« Outils › Importer un paquet de site ») ou en ligne de commande, avec <code>php artisan cms:exporter</code> et <code>php artisan cms:importer site.cmspack.zip --simuler</code>. L'installateur accepte aussi un paquet de site.</p>
+<p>On peut importer depuis l'admin (« Outils › Paquet de site », bouton « Importer un paquet ») ou en ligne de commande, avec <code>php artisan cms:exporter</code> et <code>php artisan cms:importer site.cmspack.zip --simuler</code>. L'installateur accepte aussi un paquet de site.</p>
 <h3>Où l'import s'exécute</h3>
 <p>Un import se fait <b>toujours sur le site</b>, par l'unique moteur du paquet. La console ne l'applique jamais elle-même : elle sert de relais.</p>
 <div class="tbl"><table>
@@ -322,6 +327,8 @@ a{color:var(--accent)}
   <li>La console n'a pas besoin de suivre le format interne de chaque version du CMS. Elle garde son principe : elle donne des ordres signés et n'écrit jamais dans un site.</li>
 </ul>
 <p>L'export fonctionne de la même façon : le site fabrique le paquet, et la console peut le demander puis le conserver.</p>
+<p><b>Fait au lot L5 (29/11/2026).</b> Le moteur tient dans <code>Paquet\</code> : <code>Exporteur</code>, <code>Paquet</code> (lecture et contrôle de chaque fichier par son empreinte), <code>Prerequis</code>, <code>Simulation</code>, <code>Importeur</code> et <code>PaquetDeSite</code> (préparer, importer, annuler), avec un journal par import. L'admin a son écran « Outils › Paquet de site » : export en un clic, import avec choix du mode, page de simulation (prérequis, résumé, différences bloc par bloc, choix par contenu en mise à jour), bouton « Importer », puis « Annuler cet import ». Les commandes <code>cms:exporter</code>, <code>cms:importer</code> et <code>cms:annuler-import</code> utilisent le même moteur. L'import garde l'adresse des médias et la date de modification de chaque contenu ; l'annulation remet aussi les fichiers des médias remplacés.</p>
+<p>Critère de fin : le site local a été exporté puis importé dans un second CMS vierge lancé à côté. Les pages, les réalisations, le plan du site et une page 404 sont identiques octet pour octet ; l'annulation a ramené le CMS vierge à zéro page, et un nouvel import a redonné le même site. Un test automatique refait l'aller-retour avec des médias, des pages imbriquées, un guide, des redirections et des références entre contenus. Huit tests couvrent le lot. Au passage, deux défauts ont été corrigés : <code>@context</code> du JSON-LD était lu par Blade comme une directive, et le plan du site plantait quand aucune page n'était indexable.</p>
 </section>
 
 <section id="installation">
@@ -407,7 +414,7 @@ a{color:var(--accent)}
   <div class="lot"><span class="id">L2</span><h3>Bibliothèque de blocs et thème à jetons <span class="pill ok">fait</span></h3><p>Fusion champ par champ, CSS à jetons, catalogue coché par installation, versions de schéma et convertisseurs, page de démonstration.</p><p class="done">chaque bloc s'affiche correctement avec les thèmes IrisPlay, Concours et OSCAR, en clair et en sombre.</p></div>
   <div class="lot"><span class="id">L3</span><h3>Aperçu en direct <span class="pill ok">fait</span></h3><p>Aperçu de chaque bloc dans l'éditeur, page entière côte à côte, trois largeurs.</p><p class="done">une saisie se voit dans l'aperçu en moins d'une seconde, sans enregistrer.</p></div>
   <div class="lot"><span class="id">L4</span><h3>Fonctions communes <span class="pill ok">fait</span></h3><p>Formulaires réglables (démo, devis, contact), envoi vers Gestion, anti-spam, guides, réalisations, audit SEO, visuels à adresse constante.</p><p class="done">une demande de démo arrive dans le Gestion local avec la source de l'installation.</p></div>
-  <div class="lot"><span class="id">L5</span><h3>Paquet de site</h3><p>Format <code>appolo-cms/1</code>, export, import en trois modes, simulation et différences, annulation, commandes et écrans.</p><p class="done">un aller-retour export → import sur un CMS vierge redonne un site identique, captures à l'appui.</p></div>
+  <div class="lot"><span class="id">L5</span><h3>Paquet de site <span class="pill ok">fait</span></h3><p>Format <code>appolo-cms/1</code>, export, import en trois modes, prérequis, simulation et différences, annulation, commandes et écrans.</p><p class="done">un aller-retour export → import sur un CMS vierge redonne un site identique, captures à l'appui.</p></div>
   <div class="lot"><span class="id">L6</span><h3>Distribution, installateur et agent de mise à jour</h3><p>Archive signée par la CI, <code>installer.sh</code>, <code>installer.php</code>, dossiers <code>releases/</code>, <code>shared/</code> et <code>current</code>, mise à jour avec retour arrière automatique.</p><p class="done">installation et mise à jour réussies sur le nouvel hébergement CloudPanel, dont un retour arrière provoqué.</p></div>
   <div class="lot"><span class="id">L7</span><h3>Module Sites de la console</h3><p>Enregistrement, liste et fiches, versions, nouveau site, ordres signés, politique des correctifs, site témoin, alertes.</p><p class="done">une version passe du tag à tous les sites de test depuis la console, sans connexion SSH.</p></div>
   <div class="lot"><span class="id">L8</span><h3>Migration d'IrisPlay (pilote)</h3><p>Convertisseur, comparaison des captures, installation à côté, bascule.</p><p class="done">www.irisplay.fr tourne sur APPOLO CMS, et irisv2-site est archivé.</p></div>

@@ -40,6 +40,12 @@ class GuidesSeoTest extends TestCase
             ->assertSee('"@type":"Article"', false)->assertSee('"@type":"FAQPage"', false)->assertSee('"@type":"BreadcrumbList"', false)
             ->assertSee('Demander une démo')->getContent();
         $this->assertSame(1, substr_count($html, '<h1'));
+        // Chaque bloc de données structurées est un JSON valide avec son « @context » (et non une directive Blade compilée).
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $jsons);
+        $this->assertNotEmpty($jsons[1]);
+        foreach ($jsons[1] as $json) {
+            $this->assertSame('https://schema.org', json_decode($json, true, flags: JSON_THROW_ON_ERROR)['@context']);
+        }
         $this->assertNotNull($guide->published_at);
         $this->get('/guides')->assertOk()->assertSee('Taux de fréquence : calcul');
     }

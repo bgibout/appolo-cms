@@ -98,6 +98,23 @@ Six emplacements fixes : menu principal, bouton d'action de l'en-tête, trois co
 - Redirections 301 ou 302 éditables, avec compteur de visites. Celles créées par un changement d'adresse portent la note « Changement d'adresse de la page ».
 - Réglages : coordonnées, réseaux sociaux, liens vers l'appli, image de partage par défaut, poids maximal des médias, balise de mesure d'audience (ajoutée en production seulement).
 
+## Paquet de site
+
+Admin › Outils › **Paquet de site** (administrateurs). Un paquet (`.cmspack.zip`, format `appolo-cms/1`) emporte les pages, guides, réalisations, menus, redirections, réglages, le thème et les médias (fichiers compris, même adresse). Jamais les comptes, les demandes reçues, les révisions ni les secrets. Les paquets passent par backup.appolo.fr ou en direct par l'admin du site concerné, **jamais par git**.
+
+- **Exporter le site** télécharge le paquet du site.
+- **Importer un paquet** : choisir le fichier et le mode, puis lire la simulation. Rien n'est appliqué avant « Importer ».
+  - *Installation* : CMS vierge ; les pages de démonstration sont retirées.
+  - *Mise à jour* : pour chaque page, guide, réalisation, et pour les médias, menus, redirections, réglages, thème : remplacer, ajouter si nouveau (par défaut), ou ignorer.
+  - *Remplacement* : le site prend le contenu du paquet ; les pages absentes du paquet passent en brouillon, jamais effacées.
+- **Prérequis** : le paquet dit ce qu'il exige (version du CMS, extensions qui fournissent ses blocs, blocs et version de leur schéma, modules, préréglage de thème, PHP). La simulation les vérifie : un module éteint (Réalisations) est activé par l'import ; du code manquant (CMS trop ancien, extension absente, bloc inconnu) bloque l'import et la page donne la commande à lancer sur le serveur.
+- **Simulation** : contenus nouveaux, modifiés (champs et blocs qui changent, bloc par bloc), identiques, absents du paquet ; références introuvables. Elle est recalculée au moment d'importer.
+- **Annuler cet import** : le dernier import appliqué s'annule en entier (contenus créés supprimés, modifiés remis, fichiers de médias remplacés remis, réglages rétablis). Une page remplacée garde aussi sa version précédente dans ses révisions.
+
+Ligne de commande : `cms:exporter`, `cms:importer paquet.cmspack.zip --simuler`, `cms:annuler-import`.
+
+Pour un développeur : un champ de bloc qui renvoie à une page ou une réalisation se déclare dans `references()` du bloc (voir `CartesSecteurs`, `Formulaire`), sinon l'import le laisserait pointer vers l'identifiant du site d'origine.
+
 ## Recopier l'interface dans un autre site
 
 Fichiers à reprendre : `app/Blocks`, `app/Models/{Page,PageRevision,Menu,Media,MediaFolder,Redirect,Setting}.php`, `app/Support`, `app/Filament`, `app/Http/Controllers/PageController.php`, la migration `create_contenus_tables`, le champ `role` des comptes, `resources/views/{blocks,components,partials,layouts,page.blade.php}`, et les tests. Adapter ensuite les couleurs (`public/css/site.css`, panneau Filament), le logo, les réglages par défaut (`Setting::DEFAULTS`) et la liste des blocs utiles au site.

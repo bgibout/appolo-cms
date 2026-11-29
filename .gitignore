@@ -1,3 +1,9 @@
 .DS_Store
 /.idea
 /.vscode
+
+# Données des sites : jamais dans git (seul le code du CMS y va).
+*.cmspack.zip
+paquets/
+cms-visuels.json
+*.sqlite

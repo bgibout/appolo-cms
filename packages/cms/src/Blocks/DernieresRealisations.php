@@ -44,6 +44,11 @@ class DernieresRealisations extends Block
         ];
     }
 
+    public static function references(): array
+    {
+        return ['choix' => 'realisation'];
+    }
+
     public static function sample(): array
     {
         return ['titre' => 'Nos réalisations', 'nombre' => 3, 'service' => null, 'lien_liste' => true, 'choix' => []];

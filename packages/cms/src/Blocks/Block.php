@@ -33,6 +33,18 @@ abstract class Block
     /** @return array<string, mixed> */
     abstract public static function sample(): array;
 
+    /**
+     * Champs du bloc qui désignent un autre contenu par son identifiant, avec le type désigné (« page » ou
+     * « realisation »). Le paquet de site les traduit en références portables (adresse, slug). Les médias n'ont pas
+     * à être déclarés : toute clé « media », « medias » ou « …_media » est reconnue.
+     *
+     * @return array<string, string>
+     */
+    public static function references(): array
+    {
+        return [];
+    }
+
     /** Autres exemples, un par variante (mise en page, style…), montrés par la page de démonstration. */
     public static function variants(): array
     {

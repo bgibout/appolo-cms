@@ -56,6 +56,11 @@ class GrilleFonctions extends Block
         ];
     }
 
+    public static function references(): array
+    {
+        return ['liens' => 'page'];
+    }
+
     public static function sample(): array
     {
         return ['surtitre' => 'Piloter', 'titre' => 'Une équipe, une médiathèque, un thème.', 'intro' => null, 'cartes' => [['icone' => 'equipe', 'titre' => 'Membres illimités', 'texte' => 'Gestionnaires et utilisateurs.', 'lien' => null], ['icone' => 'image', 'titre' => 'Médiathèque', 'texte' => '500 Mo par écran.', 'lien' => null], ['icone' => 'palette', 'titre' => 'Thème', 'texte' => 'Vos polices et vos couleurs.', 'lien' => null]]];

@@ -36,7 +36,7 @@ class CmsPanelProvider extends PanelProvider
             ->passwordReset()
             ->brandName(fn () => rescue(fn () => Setting::siteName(), 'APPOLO CMS', report: false).' · site')
             ->colors(['primary' => Color::hex((string) config('cms.admin_color', '#1f5fbf'))])
-            ->navigationGroups(['Contenus', 'Administration'])
+            ->navigationGroups(['Contenus', 'Outils', 'Administration'])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: $dir.'/Filament/Resources', for: 'Appolo\\Cms\\Filament\\Resources')
             ->discoverPages(in: $dir.'/Filament/Pages', for: 'Appolo\\Cms\\Filament\\Pages')

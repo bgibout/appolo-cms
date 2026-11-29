@@ -15,7 +15,8 @@ class SitemapController
 {
     public function sitemap(): Response
     {
-        $urls = Page::published()->orderBy('path')->get()
+        // toBase() : sans page indexable, map() garderait une collection Eloquent, qui refuse ensuite les tableaux.
+        $urls = Page::published()->orderBy('path')->get()->toBase()
             ->reject(fn (Page $p) => $p->seo('noindex') || filled($p->seo('canonical')))
             ->map(fn (Page $p) => ['loc' => url($p->path), 'lastmod' => $p->updated_at]);
 

@@ -95,6 +95,9 @@ class RealisationsTest extends TestCase
         $this->assertLessThan(strpos($choix, 'Un site pour Aquitaine Isol'), strpos($choix, 'Popoton'), 'le choix garde son ordre');
 
         $this->get('/sitemap.xml')->assertSee(url('/realisations'), false)->assertSee(url('/realisations/popoton'), false);
+        // Aucune page indexable (site en démonstration, par exemple) : le plan du site reste valide.
+        Page::query()->update(['seo' => ['noindex' => true]]);
+        $this->get('/sitemap.xml')->assertOk()->assertSee(url('/realisations/popoton'), false)->assertDontSee(url('/agence'), false);
         $this->artisan('cms:audit-seo')->expectsOutputToContain('/realisations/popoton');
     }
 

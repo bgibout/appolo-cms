@@ -10,4 +10,6 @@ Lire `README.md` et la note de cadrage `docs/cadrage-appolo-cms.html` avant de r
 - CSS : uniquement les jetons du thème (`Support\Theme`, préréglages APPOLO, IrisPlay, OSCAR), jamais une couleur en dur. Vérifier chaque variante avec `?theme=…&mode=sombre` connecté à l'admin.
 - Hébergement cible : CloudPanel (Nginx, Root Directory sur `current/public`), mêmes réglages et procédures pour tous les sites.
 - Aperçu en direct de l'éditeur (`Support\Apercu`, trait `ApercuEnDirect`, vues `admin/apercu-*`) : un gabarit de bloc doit s'afficher sans JavaScript (iframe sans scripts). Tests dans `ApercuTest`.
+- Paquet de site (`Paquet\*`, `cms:exporter`, `cms:importer`) : tout champ de bloc qui renvoie à une page ou une réalisation se déclare dans `references()` du bloc, sinon l'import pointe vers le mauvais contenu. Tests dans `PaquetTest`.
+- Git ne reçoit que le code du CMS : jamais un paquet (`*.cmspack.zip`), une base, des médias, des textes ou réglages propres à un site. Les paquets passent par backup.appolo.fr ou en direct par l'admin du site concerné (Outils › Paquet de site).
 - Interface, textes et commentaires en français.

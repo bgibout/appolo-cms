@@ -87,6 +87,11 @@ class Formulaire extends Block
         ];
     }
 
+    public static function references(): array
+    {
+        return ['page_merci' => 'page'];
+    }
+
     public static function sample(): array
     {
         return ['type' => 'demo', 'page_merci' => null, 'titre' => 'Demander une démo', 'texte' => '30 minutes en visio, avec des exemples de votre secteur.',

@@ -50,6 +50,11 @@ class CartesSecteurs extends Block
         ];
     }
 
+    public static function references(): array
+    {
+        return ['pages' => 'page', 'parent' => 'page'];
+    }
+
     public static function sample(): array
     {
         return ['surtitre' => 'Secteurs', 'titre' => 'Des écrans utiles, quel que soit votre métier.', 'pages' => []];

@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="{{ \Appolo\Cms\Support\Assets::url('css/site.css') }}">
     <style id="cms-theme">{!! \Appolo\Cms\Support\Theme::css($theme) !!}</style>
     @foreach ($jsonLd ?? [] as $node)
-    <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org'] + $node, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    <script type="application/ld+json">{!! json_encode(['@'.'context' => 'https://schema.org'] + $node, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endforeach
     @if (app()->isProduction() && filled($audience = \Appolo\Cms\Models\Setting::get('mesure_audience'))){!! $audience !!}@endif
 </head>
