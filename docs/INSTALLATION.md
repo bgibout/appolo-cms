@@ -41,6 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/bgibout/appolo-cms/main/installer/i
    - Site › Paramètres : **Root Directory** sur `current/public` ;
    - Site › Vhost : `$document_root` → `$realpath_root` dans `SCRIPT_FILENAME` (sans quoi PHP-FPM peut servir l'ancienne version jusqu'à deux minutes après une bascule) ;
    - Site › Tâches cron : `* * * * * php8.4 …/current/artisan schedule:run` ;
+   - si ces deux réglages sont faits à la main dans le fichier nginx plutôt que dans l'interface, les reporter aussi dans la base de CloudPanel (`site.root_directory` et `site.vhost_template`), sinon la prochaine modification du vhost dans l'interface les efface ;
    - certificat Let's Encrypt une fois le DNS en place, puis réglages `MAIL_*` et Gestion dans `shared/.env`.
 
 Sans SSH : déposer `installer.php` dans `current/public/` et l'ouvrir dans le navigateur. Il demande le code écrit dans `INSTALLATION-CODE.txt` à la racine du site (preuve d'accès au serveur), suit les mêmes étapes en quatre écrans et s'efface à la fin.

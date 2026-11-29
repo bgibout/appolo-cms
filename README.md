@@ -63,4 +63,4 @@ Les paquets (`*.cmspack.zip`) et toute donnée propre à un site ne vont jamais 
 
 ## Lots
 
-L1 socle, L2 blocs fusionnés et thème à jetons, L3 aperçu en direct, L4 fonctions communes, L5 paquet de site (faits), L6 distribution et installateur (code fait, essai sur le serveur à venir), L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.
+L1 socle, L2 blocs fusionnés et thème à jetons, L3 aperçu en direct, L4 fonctions communes, L5 paquet de site, L6 distribution et installateur (faits), L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.
