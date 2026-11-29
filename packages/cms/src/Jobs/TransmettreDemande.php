@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Jobs;
 
+use Appolo\Cms\Gestion\EnvoiAppli;
 use Appolo\Cms\Gestion\GestionLeads;
 use Appolo\Cms\Mail\DemandeRecue;
 use Appolo\Cms\Models\Demande;
@@ -12,9 +13,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Transmet une demande après la réponse au visiteur : d'abord à APPOLO Gestion, qui crée l'opportunité
- * et prévient l'équipe ; l'e-mail de secours ne part que si Gestion n'est pas configuré ou n'a pas pris
- * la demande, pour qu'aucune demande ne se perde. Les envois refusés repartent avec site:renvoyer-demandes.
+ * Transmet une demande après la réponse au visiteur : à l'application reliée si le site en a une (destination
+ * « appli »), et à APPOLO Gestion, qui crée l'opportunité et prévient l'équipe. L'e-mail de secours ne part que si
+ * aucune des deux n'a pris la demande, pour qu'aucune demande ne se perde. Les envois refusés repartent avec
+ * cms:renvoyer-demandes.
  */
 class TransmettreDemande implements ShouldQueue
 {
@@ -22,9 +24,11 @@ class TransmettreDemande implements ShouldQueue
 
     public function __construct(public Demande $demande) {}
 
-    public function handle(GestionLeads $gestion): void
+    public function handle(GestionLeads $gestion, EnvoiAppli $appli): void
     {
-        if ($gestion->push($this->demande)) {
+        $prise = $appli->push($this->demande);
+        $prise = $gestion->push($this->demande) || $prise;
+        if ($prise) {
             return;
         }
 

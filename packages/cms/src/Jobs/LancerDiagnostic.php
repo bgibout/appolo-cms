@@ -3,7 +3,6 @@
 namespace Appolo\Cms\Jobs;
 
 use Appolo\Cms\Diagnostic\Analyse;
-use Appolo\Cms\Gestion\GestionLeads;
 use Appolo\Cms\Mail\RapportDiagnostic;
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Diagnostic;
@@ -62,6 +61,6 @@ class LancerDiagnostic implements ShouldQueue
         ]);
         $d->forceFill(['demande_id' => $demande->id])->save();
 
-        (new TransmettreDemande($demande))->handle(app(GestionLeads::class));
+        app()->call([new TransmettreDemande($demande), 'handle']);
     }
 }

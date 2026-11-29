@@ -9,7 +9,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
 
-/** Configuration › Formulaires et liaisons : APPOLO Gestion et destinataires des demandes par e-mail. */
+/** Configuration › Formulaires et liaisons : APPOLO Gestion, application reliée et destinataires des demandes par e-mail. */
 class Liaisons extends PageDeReglages
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
@@ -33,10 +33,20 @@ class Liaisons extends PageDeReglages
                         ->placeholder(fn () => (string) parse_url((string) config('app.url'), PHP_URL_HOST))
                         ->helperText('Vide : le domaine du site.'),
                 ]),
+            Section::make('Application reliée')->columns(2)
+                ->description('Facultatif : chaque demande part aussi, en JSON signé, vers une adresse de l\'application que présente le site (ex. le suivi des prospects de portail.pro). Même signature que pour Gestion ; l\'appli répond 2xx quand elle a pris la demande. Notice pour l\'appli : docs/formulaires-appli.md du dépôt du CMS.')
+                ->schema([
+                    TextInput::make('appli_url')->label('Adresse de réception')->url()->maxLength(255)->columnSpanFull()
+                        ->rule('starts_with:https://')->validationMessages(['starts_with' => 'Une adresse en https:// : la demande contient des données personnelles.'])
+                        ->placeholder('https://app.exemple.fr/integrations/demandes'),
+                    ...self::champSecret('appli_secret', 'Secret partagé', 'Le même que dans l\'application.'),
+                    TextInput::make('appli_nom')->label('Nom affiché')->maxLength(60)->placeholder('Application reliée')
+                        ->helperText('Repris dans la liste des demandes (ex. « Portail »).'),
+                ]),
             Section::make('E-mails des demandes')->schema([
                 TextInput::make('demandes_destinataires')->label('Destinataires')->maxLength(500)
                     ->placeholder(fn () => implode(', ', Integrations::destinataires()))
-                    ->helperText('Adresses séparées par des virgules : chaque demande leur est envoyée, que Gestion la reçoive ou non. Vide : l\'e-mail des coordonnées.')
+                    ->helperText('Adresses séparées par des virgules : copie de secours, envoyée quand ni Gestion ni l\'application reliée n\'ont pris la demande (ou quand aucune n\'est réglée). Vide : l\'e-mail des coordonnées.')
                     ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
                         foreach (array_filter(array_map('trim', explode(',', (string) $value)), 'filled') as $adresse) {
                             if (! filter_var($adresse, FILTER_VALIDATE_EMAIL)) {

@@ -8,17 +8,17 @@ use Illuminate\Support\Facades\Crypt;
 
 /**
  * Liaisons du site, réglées en admin (Configuration › Formulaires et liaisons, Configuration › Modules) : APPOLO
- * Gestion, destinataires des demandes, clé PageSpeed, délai de rappel du diagnostic. Le réglage de l'admin l'emporte ;
+ * Gestion, application reliée, destinataires des demandes, clé PageSpeed, délai de rappel du diagnostic. Le réglage de l'admin l'emporte ;
  * vide, on reprend l'ancienne valeur du fichier .env (config/cms.php) s'il y en a une. Les secrets sont chiffrés en
  * base (clé de l'application) et ne sont jamais réaffichés. Rien de tout cela ne part dans un paquet de site.
  */
 class Integrations
 {
     /** Réglages propres à l'installation, jamais exportés. */
-    public const CLES = ['gestion_url', 'gestion_secret', 'gestion_source', 'demandes_destinataires', 'pagespeed_key'];
+    public const CLES = ['gestion_url', 'gestion_secret', 'gestion_source', 'demandes_destinataires', 'pagespeed_key', 'appli_nom', 'appli_url', 'appli_secret'];
 
     /** Réglages secrets : chiffrés, jamais réaffichés dans l'admin. */
-    public const SECRETS = ['gestion_secret', 'pagespeed_key'];
+    public const SECRETS = ['gestion_secret', 'pagespeed_key', 'appli_secret'];
 
     public static function gestionUrl(): ?string
     {
@@ -34,6 +34,22 @@ class Integrations
     public static function gestionSource(): string
     {
         return self::texte('gestion_source') ?? (string) (config('cms.gestion.source') ?: parse_url((string) config('app.url'), PHP_URL_HOST));
+    }
+
+    /** Application reliée (destination « appli » des formulaires) : adresse de réception, secret, nom affiché. */
+    public static function appliUrl(): ?string
+    {
+        return self::texte('appli_url');
+    }
+
+    public static function appliSecret(): ?string
+    {
+        return self::secret('appli_secret');
+    }
+
+    public static function appliNom(): string
+    {
+        return self::texte('appli_nom') ?? 'Application reliée';
     }
 
     /** @return list<string> destinataires des demandes par e-mail (copie de secours de Gestion) */

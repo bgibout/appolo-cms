@@ -26,11 +26,13 @@ class Demande extends Model
 
     public const GESTION = ['envoyee' => 'Dans Gestion', 'echec' => 'En attente (échec)', 'non-configure' => 'Gestion non configuré'];
 
+    public const APPLI = ['envoyee' => 'Reçue', 'echec' => 'En attente (échec)'];
+
     protected $guarded = ['id', 'statut', 'notes', 'gestion_status', 'gestion_attempts', 'gestion_error', 'gestion_opportunity_id', 'gestion_sent_at'];
 
     protected function casts(): array
     {
-        return ['details' => 'array', 'gestion_attempts' => 'integer', 'gestion_sent_at' => 'datetime'];
+        return ['details' => 'array', 'gestion_attempts' => 'integer', 'gestion_sent_at' => 'datetime', 'appli_attempts' => 'integer', 'appli_sent_at' => 'datetime'];
     }
 
     public function prunable(): Builder

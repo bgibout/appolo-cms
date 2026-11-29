@@ -73,6 +73,9 @@ class Setting extends Model
         // Formulaires et liaisons (Support\Integrations) : APPOLO Gestion, destinataires des demandes (séparés par des
         // virgules). Les secrets (gestion_secret, pagespeed_key) sont chiffrés à part, hors de ce tableau.
         'gestion_url' => null,
+        // Application reliée (destination « appli » des formulaires, ex. portail.pro) : nom affiché et adresse ; secret à part.
+        'appli_nom' => null,
+        'appli_url' => null,
         'gestion_source' => null,
         'demandes_destinataires' => null,
         // Module Diagnostic offert (Support\Modules) : activé ou non, délai de rappel annoncé, diagnostics par e-mail et par jour.

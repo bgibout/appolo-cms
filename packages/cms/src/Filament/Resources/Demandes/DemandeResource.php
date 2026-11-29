@@ -3,8 +3,10 @@
 namespace Appolo\Cms\Filament\Resources\Demandes;
 
 use Appolo\Cms\Filament\Resources\Demandes\Pages\ManageDemandes;
+use Appolo\Cms\Gestion\EnvoiAppli;
 use Appolo\Cms\Gestion\GestionLeads;
 use Appolo\Cms\Models\Demande;
+use Appolo\Cms\Support\Integrations;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -89,6 +91,15 @@ class DemandeResource extends Resource
                 TextEntry::make('gestion_sent_at')->label('Envoyée le')->dateTime('d/m/Y à H:i')->placeholder('—'),
                 TextEntry::make('gestion_error')->label('Dernière erreur')->placeholder('—')->columnSpanFull(),
             ]),
+            Section::make(fn () => Integrations::appliNom())->columns(2)
+                ->visible(fn (Demande $r) => $r->appli_status !== null || app(EnvoiAppli::class)->configured())
+                ->schema([
+                    TextEntry::make('appli_status')->label('Envoi')->formatStateUsing(fn ($state) => Demande::APPLI[$state] ?? $state)->badge()->placeholder('Pas envoyée'),
+                    TextEntry::make('appli_reference')->label('Référence dans l\'appli')->placeholder('—'),
+                    TextEntry::make('appli_attempts')->label('Essais'),
+                    TextEntry::make('appli_sent_at')->label('Envoyée le')->dateTime('d/m/Y à H:i')->placeholder('—'),
+                    TextEntry::make('appli_error')->label('Dernière erreur')->placeholder('—')->columnSpanFull(),
+                ]),
         ]);
     }
 
@@ -106,6 +117,10 @@ class DemandeResource extends Resource
                     ->color(fn ($state) => match ($state) {
                         'envoyee' => 'success', 'echec' => 'danger', default => 'warning'
                     }),
+                TextColumn::make('appli_status')->label(fn () => Integrations::appliNom())->badge()
+                    ->visible(fn () => app(EnvoiAppli::class)->configured())
+                    ->formatStateUsing(fn ($state) => Demande::APPLI[$state] ?? $state)->placeholder('—')
+                    ->color(fn ($state) => $state === 'envoyee' ? 'success' : 'danger'),
                 TextColumn::make('statut')->label('Statut')->badge()->formatStateUsing(fn ($state) => Demande::STATUTS[$state] ?? $state),
             ])
             ->filters([
@@ -123,6 +138,15 @@ class DemandeResource extends Resource
                         $ok = $gestion->push($r);
                         Notification::make()->title($ok ? 'Demande envoyée dans APPOLO Gestion' : 'Envoi impossible')
                             ->body($ok ? null : ($r->gestion_error ?: 'Gestion n\'est pas configuré.'))
+                            ->{$ok ? 'success' : 'danger'}()->send();
+                    }),
+                Action::make('renvoyerAppli')->label(fn () => 'Renvoyer à '.Integrations::appliNom())->icon(Heroicon::OutlinedArrowPath)
+                    ->visible(fn (Demande $r) => $r->appli_status !== 'envoyee' && app(EnvoiAppli::class)->configured())
+                    ->requiresConfirmation()
+                    ->action(function (Demande $r, EnvoiAppli $appli) {
+                        $ok = $appli->push($r);
+                        Notification::make()->title($ok ? 'Demande reçue par '.Integrations::appliNom() : 'Envoi impossible')
+                            ->body($ok ? null : $r->appli_error)
                             ->{$ok ? 'success' : 'danger'}()->send();
                     }),
                 DeleteAction::make()->label('Supprimer')
