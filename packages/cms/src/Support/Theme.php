@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
  * Thème du site : jetons de couleur (clair et sombre), polices, arrondis et mode d'affichage.
  *
  * La feuille du paquet (site.css) n'emploie que ces jetons. Un préréglage donne toutes les valeurs ; les réglages
- * du site (Réglages › Thème) en remplacent quelques-unes. Quand une couleur de base est remplacée, ses déclinaisons
+ * du site (Configuration › Apparence › Thème) en remplacent quelques-unes. Quand une couleur de base est remplacée, ses déclinaisons
  * (fond léger, texte sur fond clair…) sont recalculées par color-mix, sauf si elles sont réglées elles aussi.
  */
 class Theme

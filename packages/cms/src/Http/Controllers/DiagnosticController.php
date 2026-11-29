@@ -7,6 +7,8 @@ use Appolo\Cms\Jobs\LancerDiagnostic;
 use Appolo\Cms\Models\Diagnostic;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Support\AntiSpam;
+use Appolo\Cms\Support\Integrations;
+use Appolo\Cms\Support\Modules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -23,6 +25,8 @@ class DiagnosticController
 {
     public function store(Request $request): RedirectResponse
     {
+        // Module désactivé (Configuration › Modules) : l'adresse n'existe pas. Les résultats déjà envoyés restent lisibles.
+        abort_unless(Modules::actif('diagnostic'), 404);
         if ($motif = AntiSpam::motif($request)) {
             Log::info('Diagnostic écarté comme indésirable', ['motif' => $motif]);
 
@@ -49,7 +53,7 @@ class DiagnosticController
         }
 
         $cle = 'diagnostic:'.mb_strtolower($data['email']);
-        if (RateLimiter::tooManyAttempts($cle, max(1, (int) config('cms.diagnostic.par_email')))) {
+        if (RateLimiter::tooManyAttempts($cle, max(1, Integrations::diagnosticsParEmail()))) {
             throw ValidationException::withMessages(['email' => 'Vous avez déjà demandé plusieurs diagnostics aujourd\'hui. Écrivez-nous si vous en voulez un autre.']);
         }
         RateLimiter::hit($cle, 86400);

@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 class Guide extends Model
 {
     /**
-     * Catégories des guides, réglées dans l'admin (Réglages › Guides).
+     * Catégories des guides, réglées dans l'admin (Configuration › Rubriques › Guides).
      *
      * @return array<string, string>
      */

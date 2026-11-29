@@ -1,4 +1,5 @@
-{{-- Diagnostic offert : l'envoi lance l'analyse (DiagnosticController) et mène à la page de résultat. --}}
+{{-- Diagnostic offert : l'envoi lance l'analyse (DiagnosticController) et mène à la page de résultat. Module désactivé : bloc vide. --}}
+@if (\Appolo\Cms\Support\Modules::actif('diagnostic'))
 @php($cible = session('_old_input._formulaire') === 'diagnostic')
 @php($old = fn (string $k, $defaut = null) => $cible ? old($k, $defaut) : $defaut)
 @php($err = fn (string $k) => $cible ? $errors->first($k) : null)
@@ -43,3 +44,4 @@
         <button class="btn p" type="submit">{{ ($data['bouton'] ?? null) ?: 'Lancer le diagnostic' }}</button>
     </form>
 </div>
+@endif

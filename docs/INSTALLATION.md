@@ -68,4 +68,4 @@ Réglages (`shared/.env`) : `CMS_VERSIONS_SOURCE` (dépôt des versions, GitHub 
 
 ## Contenu des sites
 
-Les paquets de site (`*.cmspack.zip`) ne passent jamais par git : par backup.appolo.fr ou par l'admin du site (Outils › Paquet de site). Voir `EDITION.md`.
+Les paquets de site (`*.cmspack.zip`) ne passent jamais par git : par backup.appolo.fr ou par l'admin du site (Administration › Paquet de site). Voir `EDITION.md`.

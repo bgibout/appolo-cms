@@ -4,6 +4,7 @@ namespace Appolo\Cms\Mail;
 
 use Appolo\Cms\Models\Diagnostic;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Integrations;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -20,7 +21,7 @@ class RapportDiagnostic extends Mailable
 
     public function envelope(): Envelope
     {
-        $equipe = config('cms.demandes_destinataires')[0] ?? null;
+        $equipe = Integrations::destinataires()[0] ?? null;
 
         return new Envelope(
             replyTo: $equipe ? [new Address($equipe, Setting::siteName())] : [],

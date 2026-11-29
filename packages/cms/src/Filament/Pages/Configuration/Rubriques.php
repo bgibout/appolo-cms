@@ -1,0 +1,69 @@
+<?php
+
+namespace Appolo\Cms\Filament\Pages\Configuration;
+
+use Appolo\Cms\Blocks\Fields;
+use Appolo\Cms\Models\Realisation;
+use Appolo\Cms\Models\Setting;
+use BackedEnum;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Support\Icons\Heroicon;
+
+/** Configuration › Rubriques : guides, réalisations et appli présentée par le site. */
+class Rubriques extends PageDeReglages
+{
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static ?string $title = 'Rubriques';
+
+    protected static ?string $slug = 'configuration/rubriques';
+
+    protected static ?int $navigationSort = 3;
+
+    protected function sections(): array
+    {
+        return [
+            Section::make('Guides')->columns(2)->schema([
+                TextInput::make('guides_titre')->label('Titre de la rubrique')->required()->maxLength(80),
+                TextInput::make('guides_auteur')->label('Auteur par défaut')->maxLength(120)->placeholder(fn () => 'L\'équipe '.Setting::siteName()),
+                Textarea::make('guides_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300)->columnSpanFull(),
+                Repeater::make('guides_categories')->label('Catégories')->columns(2)->columnSpanFull()->minItems(1)->addActionLabel('Ajouter une catégorie')->schema([
+                    TextInput::make('cle')->label('Clé')->required()->maxLength(30)->rule('regex:/^[a-z0-9-]+$/')->helperText('Dans l\'adresse : /guides?categorie=…'),
+                    TextInput::make('libelle')->label('Libellé')->required()->maxLength(60),
+                ]),
+                Group::make()->statePath('guides_appel')->columnSpanFull()->schema([
+                    TextInput::make('titre')->label('Appel à l\'action sous les guides : titre')->maxLength(140)->helperText('Vide : pas d\'appel à l\'action.'),
+                    Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300),
+                    Fields::buttons(),
+                ]),
+            ]),
+            Section::make('Réalisations')->columns(2)
+                ->description(fn () => 'Portfolio du site : liste /realisations et fiches projet. '.(Realisation::active() ? 'Module activé.' : 'Module désactivé : à activer dans Configuration › Modules.'))->schema([
+                    TextInput::make('realisations_titre')->label('Titre de la rubrique')->required()->maxLength(80),
+                    Textarea::make('realisations_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300),
+                    Repeater::make('realisations_services')->label('Services (filtres de la liste)')->columns(2)->columnSpanFull()->defaultItems(0)->addActionLabel('Ajouter un service')->schema([
+                        TextInput::make('cle')->label('Clé')->required()->maxLength(30)->rule('regex:/^[a-z0-9-]+$/')->helperText('Dans l\'adresse : /realisations?service=…'),
+                        TextInput::make('libelle')->label('Libellé')->required()->maxLength(60),
+                    ]),
+                    Group::make()->statePath('realisations_appel')->columnSpanFull()->schema([
+                        TextInput::make('titre')->label('Appel à l\'action sous les réalisations : titre')->maxLength(140)->helperText('Vide : pas d\'appel à l\'action.'),
+                        Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300),
+                        Fields::buttons(),
+                    ]),
+                ]),
+            Section::make('Appli présentée')->columns(3)->description('Facultatif : l\'appli que le site présente (lien de connexion des menus, données structurées).')->schema([
+                TextInput::make('app_nom')->label('Nom de l\'appli')->maxLength(80),
+                TextInput::make('app_url')->label('Adresse de l\'appli')->url()->maxLength(255),
+                TextInput::make('connexion_url')->label('Page de connexion')->url()->maxLength(255),
+                Textarea::make('logiciel_description')->label('Description du logiciel pour Google')->rows(2)->maxLength(300)->columnSpanFull()
+                    ->helperText('Vide : pas de données structurées « logiciel ».'),
+                TextInput::make('offre_prix')->label('Prix de départ (€ HT par mois)')->maxLength(10),
+                TextInput::make('offre_description')->label('Précision sur le prix')->maxLength(200)->columnSpan(2),
+            ]),
+        ];
+    }
+}

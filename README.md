@@ -11,7 +11,7 @@ Le CMS commun des sites marketing d'APPOLO : pages en blocs, guides, médiathèq
 | `docs` | Cadrage, guide d'édition. |
 | `docker`, `compose.yaml` | Environnement local. |
 
-Un site ne diffère d'un autre que par son contenu, ses réglages (Admin › Réglages) et son thème (préréglage et couleurs, Admin › Réglages › Thème).
+Un site ne diffère d'un autre que par son contenu, ses réglages (Admin › Configuration : Identité et coordonnées, Apparence, Rubriques, Modules, Référencement, Formulaires et liaisons) et son thème (préréglage et couleurs, Configuration › Apparence).
 
 ## En local
 
@@ -51,7 +51,7 @@ Les tests sont dans `starter/tests` : ils exercent le paquet dans une vraie appl
 
 ## Configuration (`.env`)
 
-`CANONICAL_HOST` (production : hôte unique, 301 du reste), `GESTION_LEADS_URL`, `GESTION_LEADS_SECRET`, `GESTION_LEADS_SOURCE` (sinon le domaine du site), `DEMANDES_DESTINATAIRES` (e-mail de secours), `CMS_PAGESPEED_KEY`, `CMS_DIAGNOSTIC_RAPPEL` et `CMS_DIAGNOSTIC_PAR_EMAIL` (diagnostic offert), `CMS_ADMIN_COLOR`.
+`CANONICAL_HOST` (production : hôte unique, 301 du reste), `CMS_ADMIN_COLOR`. APPOLO Gestion (adresse, secret, source), destinataires des demandes, clé PageSpeed et réglages du diagnostic se règlent dans l'admin (Configuration › Formulaires et liaisons, Configuration › Modules), secrets chiffrés en base ; les anciennes variables `GESTION_LEADS_*`, `DEMANDES_DESTINATAIRES` et `CMS_PAGESPEED_KEY` ne servent plus que de repli quand le réglage est vide.
 
 ## Installation en production
 
@@ -59,7 +59,7 @@ Archive signée publiée par la CI à chaque tag `vX.Y.Z`, installateur `install
 
 ## Paquets de site
 
-Les paquets (`*.cmspack.zip`) et toute donnée propre à un site ne vont jamais dans git : ils passent par backup.appolo.fr ou par l'admin du site concerné (Outils › Paquet de site). Voir `docs/EDITION.md`.
+Les paquets (`*.cmspack.zip`) et toute donnée propre à un site ne vont jamais dans git : ils passent par backup.appolo.fr ou par l'admin du site concerné (Administration › Paquet de site). Voir `docs/EDITION.md`.
 
 ## Lots
 

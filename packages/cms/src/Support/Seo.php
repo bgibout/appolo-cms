@@ -39,7 +39,7 @@ class Seo
     }
 
     /**
-     * Le logiciel présenté par le site et son offre (Réglages › Référencement), produit seulement si sa description
+     * Le logiciel présenté par le site et son offre (Configuration › Rubriques › Appli présentée), produit seulement si sa description
      * est remplie. Prix toujours hors taxes.
      */
     public static function software(): ?array

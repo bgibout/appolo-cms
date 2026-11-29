@@ -9,6 +9,7 @@ use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Integrations;
 
 /**
  * Forme portable de chaque contenu, telle qu'elle est écrite dans le paquet. La simulation compare la forme portable
@@ -20,7 +21,8 @@ class Portable
     public const HORS_COMPARAISON = ['modifie_le' => 1];
 
     /** Réglages qui ne voyagent pas : propres à l'installation (le thème a son propre fichier). */
-    public const REGLAGES_EXCLUS = ['theme'];
+    // Thème (transporté à part) et liaisons propres à l'installation (Gestion, destinataires, clés).
+    public const REGLAGES_EXCLUS = ['theme', ...Integrations::CLES];
 
     public static function page(Page $page, References $r): array
     {

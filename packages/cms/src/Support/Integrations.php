@@ -1,0 +1,96 @@
+<?php
+
+namespace Appolo\Cms\Support;
+
+use Appolo\Cms\Models\Setting;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
+
+/**
+ * Liaisons du site, réglées en admin (Configuration › Formulaires et liaisons, Configuration › Modules) : APPOLO
+ * Gestion, destinataires des demandes, clé PageSpeed, délai de rappel du diagnostic. Le réglage de l'admin l'emporte ;
+ * vide, on reprend l'ancienne valeur du fichier .env (config/cms.php) s'il y en a une. Les secrets sont chiffrés en
+ * base (clé de l'application) et ne sont jamais réaffichés. Rien de tout cela ne part dans un paquet de site.
+ */
+class Integrations
+{
+    /** Réglages propres à l'installation, jamais exportés. */
+    public const CLES = ['gestion_url', 'gestion_secret', 'gestion_source', 'demandes_destinataires', 'pagespeed_key'];
+
+    /** Réglages secrets : chiffrés, jamais réaffichés dans l'admin. */
+    public const SECRETS = ['gestion_secret', 'pagespeed_key'];
+
+    public static function gestionUrl(): ?string
+    {
+        return self::texte('gestion_url') ?? (filled($v = config('cms.gestion.url')) ? (string) $v : null);
+    }
+
+    public static function gestionSecret(): ?string
+    {
+        return self::secret('gestion_secret') ?? (filled($v = config('cms.gestion.secret')) ? (string) $v : null);
+    }
+
+    /** Source des demandes dans Gestion : réglée, sinon le domaine du site. */
+    public static function gestionSource(): string
+    {
+        return self::texte('gestion_source') ?? (string) (config('cms.gestion.source') ?: parse_url((string) config('app.url'), PHP_URL_HOST));
+    }
+
+    /** @return list<string> destinataires des demandes par e-mail (copie de secours de Gestion) */
+    public static function destinataires(): array
+    {
+        $liste = array_values(array_filter(array_map('trim', explode(',', (string) Setting::get('demandes_destinataires'))), 'filled'));
+
+        return $liste ?: array_values(array_filter((array) config('cms.demandes_destinataires'), 'filled')) ?: [(string) Setting::get('email')];
+    }
+
+    public static function pageSpeedKey(): ?string
+    {
+        return self::secret('pagespeed_key') ?? (filled($v = config('cms.diagnostic.pagespeed_key')) ? (string) $v : null);
+    }
+
+    /** Délai de rappel annoncé au visiteur après un diagnostic (« sous 48 h ouvrées »). */
+    public static function rappel(): string
+    {
+        return self::texte('diagnostic_rappel') ?? (string) (config('cms.diagnostic.rappel') ?: 'sous 48 h ouvrées');
+    }
+
+    /** Diagnostics par adresse e-mail et par jour. */
+    public static function diagnosticsParEmail(): int
+    {
+        return max(1, (int) (Setting::get('diagnostic_par_email') ?: config('cms.diagnostic.par_email') ?: 3));
+    }
+
+    public static function aSecret(string $cle): bool
+    {
+        return filled(Setting::get($cle));
+    }
+
+    /** Enregistre (chiffré) ou efface un secret. */
+    public static function enregistrerSecret(string $cle, ?string $valeur): void
+    {
+        abort_unless(in_array($cle, self::SECRETS, true), 500);
+        Setting::put([$cle => filled($valeur) ? Crypt::encryptString(trim((string) $valeur)) : null]);
+    }
+
+    private static function secret(string $cle): ?string
+    {
+        $chiffre = Setting::get($cle);
+        if (! is_string($chiffre) || $chiffre === '') {
+            return null;
+        }
+        try {
+            return Crypt::decryptString($chiffre);
+        } catch (DecryptException) {
+            // Clé d'application changée : le secret est illisible, il faut le ressaisir.
+            return null;
+        }
+    }
+
+    private static function texte(string $cle): ?string
+    {
+        $v = Setting::get($cle);
+
+        return is_string($v) && trim($v) !== '' ? trim($v) : null;
+    }
+}

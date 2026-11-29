@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use Appolo\Cms\Filament\Pages\Reglages;
+use Appolo\Cms\Filament\Pages\Configuration\Identite;
 use Appolo\Cms\Filament\Resources\Menus\Pages\EditMenu;
 use Appolo\Cms\Filament\Resources\Pages\Pages\CreatePage;
 use Appolo\Cms\Filament\Resources\Pages\Pages\EditPage;
@@ -31,7 +31,9 @@ class AdminTest extends TestCase
         $page = Page::create(['title' => 'Tarifs', 'slug' => 'tarifs']);
 
         foreach (['/admin', '/admin/pages', '/admin/pages/create', "/admin/pages/{$page->id}/edit", '/admin/menus', '/admin/menus/1/edit',
-            '/admin/medias', '/admin/reglages', '/admin/redirects', '/admin/users', '/admin/demandes'] as $url) {
+            '/admin/medias', '/admin/redirects', '/admin/users', '/admin/demandes', '/admin/paquet-imports',
+            '/admin/configuration/identite', '/admin/configuration/apparence', '/admin/configuration/rubriques', '/admin/configuration/modules',
+            '/admin/configuration/referencement', '/admin/configuration/liaisons', '/admin/administration/fichiers'] as $url) {
             $this->get($url)->assertOk();
         }
     }
@@ -43,7 +45,10 @@ class AdminTest extends TestCase
         $this->get('/admin/pages')->assertOk();
         $this->get('/admin/medias')->assertOk();
         $this->get('/admin/menus')->assertOk();
-        $this->get('/admin/reglages')->assertForbidden();
+        foreach (['identite', 'apparence', 'rubriques', 'modules', 'referencement', 'liaisons'] as $page) {
+            $this->get("/admin/configuration/$page")->assertForbidden();
+        }
+        $this->get('/admin/administration/fichiers')->assertForbidden();
         $this->get('/admin/redirects')->assertForbidden();
         $this->get('/admin/users')->assertForbidden();
         $this->get('/admin/demandes')->assertForbidden();
@@ -122,7 +127,7 @@ class AdminTest extends TestCase
             ->call('save')->assertHasNoFormErrors();
         $this->assertSame($page->id, (int) $menu->fresh()->items[0]['page_id']);
 
-        Livewire::test(Reglages::class)
+        Livewire::test(Identite::class)
             ->fillForm(['telephone' => '05 00 00 00 00'])
             ->call('save')->assertHasNoFormErrors();
         $this->assertSame('05 00 00 00 00', Setting::get('telephone'));

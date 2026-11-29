@@ -43,7 +43,7 @@ use Illuminate\Support\Str;
 /**
  * Réalisations de la rubrique /realisations (portfolio) : fiche projet en blocs, avec client, année, services, équipe,
  * outils, lien vers le projet en ligne, mise en avant, publication programmée et référencement. Visible dans l'admin
- * seulement si la rubrique est activée (Réglages › Réalisations).
+ * seulement si la rubrique est activée (Configuration › Rubriques › Réalisations).
  */
 class RealisationResource extends Resource
 {
@@ -86,7 +86,7 @@ class RealisationResource extends Resource
                         TextInput::make('annee')->label('Année')->numeric()->minValue(1990)->maxValue(2100),
                         TextInput::make('lien')->label('Projet en ligne')->url()->maxLength(255)->placeholder('https://…'),
                         Select::make('services')->label('Services')->multiple()->options(fn () => Realisation::services())->columnSpan(2)
-                            ->helperText('Liste réglée dans Réglages › Réalisations ; sert de filtre dans la liste.'),
+                            ->helperText('Liste réglée dans Configuration › Rubriques › Réalisations ; sert de filtre dans la liste.'),
                         Fields::media('cover_media', 'Image principale'),
                         Textarea::make('chapo')->label('Chapô')->rows(3)->maxLength(400)->columnSpanFull()
                             ->helperText('Le projet en deux ou trois phrases : le besoin du client et ce qui a été fait.'),

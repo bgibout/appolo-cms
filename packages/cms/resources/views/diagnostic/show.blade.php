@@ -21,7 +21,7 @@
                 <div class="diag-attente">
                     <div>
                         <p class="lede">{{ $d->erreur ?: 'L\'analyse n\'a pas pu aller au bout.' }}</p>
-                        <p>Votre demande nous est bien parvenue : nous regardons votre site nous-mêmes et vous recontactons {{ config('cms.diagnostic.rappel') }}.</p>
+                        <p>Votre demande nous est bien parvenue : nous regardons votre site nous-mêmes et vous recontactons {{ \Appolo\Cms\Support\Integrations::rappel() }}.</p>
                         <p><a class="btn s" href="{{ $d->page_source ?: '/' }}">Revenir au formulaire</a></p>
                     </div>
                 </div>
@@ -69,7 +69,7 @@
                 @endunless
 
                 <div class="diag-suite">
-                    <p class="lede">Le rapport détaillé est parti à {{ $d->email }}. Nous vous rappelons {{ config('cms.diagnostic.rappel') }} pour en parler, sans engagement.</p>
+                    <p class="lede">Le rapport détaillé est parti à {{ $d->email }}. Nous vous rappelons {{ \Appolo\Cms\Support\Integrations::rappel() }} pour en parler, sans engagement.</p>
                 </div>
             @endif
         </div>

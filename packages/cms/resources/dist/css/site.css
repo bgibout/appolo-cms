@@ -1,5 +1,5 @@
 /* Feuille commune d'APPOLO CMS. Elle n'emploie que les jetons du thème (--bg, --brand, --accent, --f-display, --r…),
-   déclarés par Theme::css() dans l'en-tête de chaque page selon le préréglage et les Réglages › Thème du site.
+   déclarés par Theme::css() dans l'en-tête de chaque page selon le préréglage et les Configuration › Apparence › Thème du site.
    Thème clair et sombre suivant l'appareil, ou forcé par les réglages. */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }

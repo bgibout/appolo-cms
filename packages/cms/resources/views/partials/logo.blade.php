@@ -1,4 +1,4 @@
-{{-- Logo du site (Réglages › Identité) : version négative sur fond sombre (pied de page, thème sombre), sinon le nom du site. --}}
+{{-- Logo du site (Configuration › Identité) : version négative sur fond sombre (pied de page, thème sombre), sinon le nom du site. --}}
 @php($s = \Appolo\Cms\Models\Setting::class)
 @php($clair = \Appolo\Cms\Models\Media::cached($s::get('logo_media')))
 @php($sombre = \Appolo\Cms\Models\Media::cached($s::get('logo_negatif_media')))

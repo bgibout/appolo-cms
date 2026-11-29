@@ -13,7 +13,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 /**
- * Outils › Paquet de site : exporter le site, importer un paquet (simulation d'abord, rien n'est appliqué avant
+ * Administration › Paquet de site : exporter le site, importer un paquet (simulation d'abord, rien n'est appliqué avant
  * « Importer »), journal des imports et annulation du dernier. Réservé aux administrateurs.
  */
 class PaquetImportResource extends Resource
@@ -22,7 +22,9 @@ class PaquetImportResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Outils';
+    protected static string|\UnitEnum|null $navigationGroup = 'Administration';
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $navigationLabel = 'Paquet de site';
 

@@ -2,13 +2,14 @@
 
 namespace Appolo\Cms\Diagnostic;
 
+use Appolo\Cms\Support\Integrations;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
  * Mesure de vitesse par l'API PageSpeed Insights de Google (Lighthouse), sur mobile et sur ordinateur, en parallèle.
- * Clé facultative (CMS_PAGESPEED_KEY) : sans clé, l'API répond mais avec un quota partagé très bas. Une mesure qui
+ * Clé facultative (Configuration › Modules › Diagnostic offert) : sans clé, l'API répond mais avec un quota partagé très bas. Une mesure qui
  * échoue renvoie null ; le diagnostic se fait alors sans la vitesse mesurée par Google.
  */
 class PageSpeed
@@ -20,7 +21,7 @@ class PageSpeed
     {
         $requete = fn (string $strategie) => array_filter([
             'url' => $url, 'strategy' => $strategie, 'category' => 'performance', 'locale' => 'fr',
-            'key' => config('cms.diagnostic.pagespeed_key'),
+            'key' => Integrations::pageSpeedKey(),
         ]);
         try {
             $reponses = Http::pool(fn (Pool $pool) => [

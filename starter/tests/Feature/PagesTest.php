@@ -8,6 +8,7 @@ use Appolo\Cms\Blocks\Logos;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\PageRevision;
 use Appolo\Cms\Models\Redirect;
+use Appolo\Cms\Models\Setting;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
@@ -140,6 +141,7 @@ class PagesTest extends TestCase
 
     public function test_chaque_bloc_du_catalogue_s_affiche_avec_son_exemple(): void
     {
+        Setting::put(['diagnostic_actif' => true]);
         $blocks = [];
         foreach (Catalogue::BLOCKS as $b) {
             foreach ([$b::sample(), ...$b::variants()] as $data) {

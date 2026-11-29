@@ -34,7 +34,7 @@ La mesure de vitesse de Google n'a pas pu être faite au moment de l'analyse ; n
 @endunless
 <x-mail::button :url="$d->lien()">Voir le rapport en ligne</x-mail::button>
 
-Nous vous rappelons {{ config('cms.diagnostic.rappel') }} pour en parler. Vous pouvez aussi répondre directement à cet e-mail.
+Nous vous rappelons {{ \Appolo\Cms\Support\Integrations::rappel() }} pour en parler. Vous pouvez aussi répondre directement à cet e-mail.
 
 {{ \Appolo\Cms\Models\Setting::siteName() }}
 </x-mail::message>

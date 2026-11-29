@@ -5,6 +5,7 @@ namespace Appolo\Cms\Jobs;
 use Appolo\Cms\Gestion\GestionLeads;
 use Appolo\Cms\Mail\DemandeRecue;
 use Appolo\Cms\Models\Demande;
+use Appolo\Cms\Support\Integrations;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -28,7 +29,7 @@ class TransmettreDemande implements ShouldQueue
         }
 
         try {
-            Mail::to(config('cms.demandes_destinataires'))->send(new DemandeRecue($this->demande));
+            Mail::to(Integrations::destinataires())->send(new DemandeRecue($this->demande));
         } catch (\Throwable $e) {
             // La demande reste enregistrée et visible dans l'admin du site.
             Log::error('E-mail de secours de la demande impossible', ['id' => $this->demande->id, 'erreur' => $e->getMessage()]);

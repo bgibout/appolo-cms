@@ -7,6 +7,7 @@ use Appolo\Cms\Distribution\Version;
 use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Modules;
 use Appolo\Cms\Support\Theme;
 use Composer\InstalledVersions;
 use ReflectionClass;
@@ -21,10 +22,8 @@ class Prerequis
 {
     public const PAQUET_CMS = 'appolo/cms';
 
-    public const MODULES = [
-        'realisations' => ['label' => 'Réalisations (portfolio)', 'reglage' => 'realisations_actives'],
-        'guides' => ['label' => 'Guides', 'reglage' => null],
-    ];
+    /** Modules activables : voir Support\Modules. */
+    public const MODULES = Modules::LISTE;
 
     public const ETATS = [
         'ok' => 'Présent',
@@ -48,6 +47,7 @@ class Prerequis
         $modules = array_keys(array_filter([
             'realisations' => Realisation::query()->exists(),
             'guides' => Guide::query()->exists(),
+            'diagnostic' => array_key_exists('diagnostic', $blocs),
         ]));
         $theme = Setting::query()->where('key', 'theme')->value('value');
 
@@ -105,7 +105,7 @@ class Prerequis
 
                 continue;
             }
-            $actif = $def['reglage'] === null || (bool) Setting::get($def['reglage']);
+            $actif = Modules::actif($module);
             $lignes[] = ['cle' => "module:$module", 'quoi' => 'Module '.$def['label'], 'requis' => 'utilisé', 'ici' => $actif ? 'actif' : 'désactivé',
                 'etat' => $actif ? 'ok' : 'a_activer', 'action' => $actif ? null : 'Le module sera activé par l\'import.'];
         }

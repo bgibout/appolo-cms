@@ -8,6 +8,7 @@ use Appolo\Cms\Mail\RapportDiagnostic;
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Diagnostic;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Support\AntiSpam;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,6 +34,7 @@ class DiagnosticTest extends TestCase
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
         config(['cms.gestion.url' => 'https://gestion.test/prospects/appolo', 'cms.gestion.secret' => 'secret-de-test', 'cms.demandes_destinataires' => ['equipe@appolo.test']]);
+        Setting::put(['diagnostic_actif' => true]);
         Mail::fake();
         AdressePublique::$resolveur = fn (string $hote) => match ($hote) {
             'www.exemple.fr', 'exemple.fr' => ['93.184.216.34'],
@@ -164,7 +166,7 @@ class DiagnosticTest extends TestCase
     public function test_limite_par_e_mail_et_anti_spam(): void
     {
         $this->simuler();
-        config(['cms.diagnostic.par_email' => 2]);
+        Setting::put(['diagnostic_par_email' => 2]);
         $this->withoutMiddleware(ThrottleRequests::class);
         $this->post('/diagnostic-offert', $this->envoi())->assertSessionHasNoErrors();
         $this->post('/diagnostic-offert', $this->envoi(['email' => 'CAMILLE@exemple.test']))->assertSessionHasNoErrors();

@@ -10,12 +10,12 @@ use Illuminate\Support\Collection;
 
 /**
  * Réalisation (projet du portfolio) publiée dans /realisations/{slug}. Rédigée en blocs comme les pages, avec
- * le client, l'année, les services concernés (réglés dans Réglages › Réalisations), l'équipe, les outils et le lien
+ * le client, l'année, les services concernés (réglés dans Configuration › Rubriques › Réalisations), l'équipe, les outils et le lien
  * vers le projet en ligne. La rubrique ne s'affiche que si elle est activée dans les réglages.
  */
 class Realisation extends Model
 {
-    /** Rubrique activée pour cette installation (Réglages › Réalisations). */
+    /** Module activé pour cette installation (Configuration › Modules). */
     public static function active(): bool
     {
         return (bool) Setting::get('realisations_actives');

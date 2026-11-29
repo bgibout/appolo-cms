@@ -70,6 +70,15 @@ class Setting extends Model
         'blocs' => null,
         'image_partage_media' => null,
         'media_max_mo' => 20,
+        // Formulaires et liaisons (Support\Integrations) : APPOLO Gestion, destinataires des demandes (séparés par des
+        // virgules). Les secrets (gestion_secret, pagespeed_key) sont chiffrés à part, hors de ce tableau.
+        'gestion_url' => null,
+        'gestion_source' => null,
+        'demandes_destinataires' => null,
+        // Module Diagnostic offert (Support\Modules) : activé ou non, délai de rappel annoncé, diagnostics par e-mail et par jour.
+        'diagnostic_actif' => false,
+        'diagnostic_rappel' => 'sous 48 h ouvrées',
+        'diagnostic_par_email' => 3,
     ];
 
     /** Nom du site, repris partout (titre des pages, partage, e-mails, admin). */
@@ -79,7 +88,7 @@ class Setting extends Model
     }
 
     /**
-     * Appel à l'action affiché sous les guides (Réglages › Guides), au format du bloc « Appel à l'action ».
+     * Appel à l'action affiché sous les guides (Configuration › Rubriques › Guides), au format du bloc « Appel à l'action ».
      *
      * @return array<string, mixed>|null
      */

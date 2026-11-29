@@ -3,6 +3,7 @@
 namespace Appolo\Cms\Blocks;
 
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Modules;
 
 /** Liste des blocs disponibles dans l'éditeur de pages, dans l'ordre du sélecteur. */
 class Catalogue
@@ -38,7 +39,7 @@ class Catalogue
     ];
 
     /**
-     * Blocs de l'éditeur : ceux que l'installation propose (Réglages › Blocs proposés), plus ceux que le contenu
+     * Blocs de l'éditeur : ceux que l'installation propose (Configuration › Apparence › Blocs proposés), plus ceux que le contenu
      * emploie déjà, pour qu'un bloc décoché reste modifiable là où il sert.
      *
      * @param  array<int, array{type?: string}>|null  $present  blocs du contenu en cours d'édition
@@ -57,8 +58,10 @@ class Catalogue
     {
         $all = array_map(fn (string $block) => $block::name(), self::BLOCKS);
         $chosen = Setting::get('blocs');
+        $proposes = is_array($chosen) ? array_values(array_intersect($all, $chosen)) : $all;
 
-        return is_array($chosen) ? array_values(array_intersect($all, $chosen)) : $all;
+        // Les blocs d'un module désactivé (Configuration › Modules) ne sont pas proposés.
+        return array_values(array_diff($proposes, Modules::blocsInactifs()));
     }
 
     /** @return class-string<Block>|null */

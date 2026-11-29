@@ -62,7 +62,7 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 
 Surtitre, titre et introduction sont disponibles sur la plupart des blocs ; les options d'affichage (fond, espacement, ancre, masquage, dates) sur tous.
 
-**Blocs proposés.** Admin › Réglages › Blocs proposés : les blocs que les rédacteurs peuvent ajouter. Un bloc décoché reste modifiable dans les pages qui l'emploient déjà. Un bloc ajouté par une version suivante du CMS arrive décoché.
+**Blocs proposés.** Admin › Configuration › Apparence › Blocs proposés : les blocs que les rédacteurs peuvent ajouter. Un bloc décoché reste modifiable dans les pages qui l'emploient déjà. Un bloc ajouté par une version suivante du CMS arrive décoché.
 
 ### Ajouter un bloc
 
@@ -100,7 +100,7 @@ Six emplacements fixes : menu principal, bouton d'action de l'en-tête, trois co
 
 ## Paquet de site
 
-Admin › Outils › **Paquet de site** (administrateurs). Un paquet (`.cmspack.zip`, format `appolo-cms/1`) emporte les pages, guides, réalisations, menus, redirections, réglages, le thème et les médias (fichiers compris, même adresse). Jamais les comptes, les demandes reçues, les révisions ni les secrets. Les paquets passent par backup.appolo.fr ou en direct par l'admin du site concerné, **jamais par git**.
+Admin › Administration › **Paquet de site** (administrateurs). Un paquet (`.cmspack.zip`, format `appolo-cms/1`) emporte les pages, guides, réalisations, menus, redirections, réglages, le thème et les médias (fichiers compris, même adresse). Jamais les comptes, les demandes reçues, les révisions ni les secrets. Les paquets passent par backup.appolo.fr ou en direct par l'admin du site concerné, **jamais par git**.
 
 - **Exporter le site** télécharge le paquet du site.
 - **Importer un paquet** : choisir le fichier et le mode, puis lire la simulation. Rien n'est appliqué avant « Importer ».
@@ -132,7 +132,7 @@ Statuts : brouillon, publié, ou programmé à une date. Le bouton « Aperçu »
 
 ## Réalisations
 
-Rubrique de portfolio, à activer dans Admin › Réglages › Réalisations. Désactivée, elle n'apparaît ni sur le site (/realisations répond 404) ni dans l'admin. Les réglages donnent aussi le titre de la rubrique, sa présentation, la liste des **services**, qui servent de filtres (/realisations?service=…), et l'appel à l'action placé sous chaque fiche.
+Rubrique de portfolio, à activer dans Admin › Configuration › Modules. Désactivée, elle n'apparaît ni sur le site (/realisations répond 404) ni dans l'admin. Configuration › Rubriques donne le titre de la rubrique, sa présentation, la liste des **services**, qui servent de filtres (/realisations?service=…), et l'appel à l'action placé sous chaque fiche.
 
 Une réalisation se rédige comme une page (blocs : contexte, points forts, accompagnement…), avec en plus le client, l'année, les services, l'image principale, le lien vers le projet en ligne, le chapô, l'équipe du projet (nom et rôle) et les outils. « Mettre en avant » la place en tête de la liste et du bloc. La fiche est balisée pour Google (CreativeWork) et propose « Autres réalisations », celles qui partagent un service d'abord.
 
@@ -152,11 +152,11 @@ Les réponses aux champs complémentaires sont gardées avec la demande sous leu
 
 ## Identité du site
 
-Admin › Réglages › Identité du site : nom du site (titre des pages, partage, e-mails, admin), accroche du pied de page, logo clair, logo négatif et icône d'onglet, choisis dans la médiathèque. Sans logo, le nom du site s'affiche à sa place. Les sections « Appli présentée » et « Guides » règlent le lien vers l'appli, les données structurées du logiciel, les catégories des guides, leur auteur par défaut et l'appel à l'action placé sous chaque guide.
+Admin › Configuration › Identité et coordonnées : nom du site (titre des pages, partage, e-mails, admin), accroche du pied de page, logo clair, logo négatif et icône d'onglet, choisis dans la médiathèque. Sans logo, le nom du site s'affiche à sa place. Configuration › Rubriques (« Appli présentée », « Guides ») règle le lien vers l'appli, les données structurées du logiciel, les catégories des guides, leur auteur par défaut et l'appel à l'action placé sous chaque guide.
 
 ## Thème
 
-Admin › Réglages › Thème. Un préréglage donne toutes les couleurs, les polices et les arrondis :
+Admin › Configuration › Apparence › Thème. Un préréglage donne toutes les couleurs, les polices et les arrondis :
 
 - **APPOLO** : vert et ambre, d'après Concours en ligne ;
 - **IrisPlay** : bleu ;
@@ -169,3 +169,9 @@ Les réglages peuvent ensuite remplacer huit couleurs, en clair et en sombre : p
 - l'affichage : selon l'appareil, toujours clair ou toujours sombre.
 
 Pour essayer un préréglage sans l'enregistrer, une personne connectée à l'admin ajoute `?theme=oscar` (ou `appolo`, `irisplay`) et `&mode=sombre` à l'adresse d'une page.
+
+## Modules et liaisons
+
+Admin › Configuration › **Modules** : fonctions à activer selon le site. **Réalisations** (portfolio) et **Diagnostic offert** (bloc « Diagnostic offert » : score, trois priorités, rapport par e-mail, demande dans Gestion). Un module désactivé disparaît du site (adresses en 404, bloc vide) et de l'éditeur ; ses contenus et réglages sont gardés. Le diagnostic se règle sur la même page une fois activé : clé PageSpeed Insights (bouton « Tester la clé PageSpeed »), délai de rappel annoncé, diagnostics par e-mail et par jour. Un paquet de site qui emploie un module l'active à l'import.
+
+Admin › Configuration › **Formulaires et liaisons** : adresse et secret d'APPOLO Gestion (Gestion › Réglages › Prospects), source affichée dans Gestion, destinataires des demandes par e-mail. Les secrets ne sont jamais réaffichés : laisser le champ vide garde la valeur enregistrée, une case l'efface. Ces liaisons sont propres à chaque installation et ne partent jamais dans un paquet de site.

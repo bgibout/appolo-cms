@@ -4,20 +4,21 @@ namespace Appolo\Cms\Gestion;
 
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Integrations;
 use Illuminate\Support\Facades\Http;
 
 /**
  * Envoi des demandes du site vers APPOLO Gestion : POST /prospects/{société}, signé en HMAC-SHA256
  * (notice côté Gestion : docs/formulaires-prospects.md). Gestion crée une opportunité « Piste »
  * (responsable des nouvelles demandes) ou ajoute la demande à l'opportunité ouverte de même origine.
- * Gestion n'a pas de notion de produit : la source (GESTION_LEADS_SOURCE, sinon le domaine du site) et le sujet
+ * Gestion n'a pas de notion de produit : la source (Configuration › Formulaires et liaisons, sinon le domaine du site) et le sujet
  * « Démo {nom du site} », « Devis {nom du site} » ou « Contact {nom du site} » permettent de repérer les demandes de chaque site.
  */
 class GestionLeads
 {
     public function configured(): bool
     {
-        return filled(config('cms.gestion.url')) && filled(config('cms.gestion.secret'));
+        return filled(Integrations::gestionUrl()) && filled(Integrations::gestionSecret());
     }
 
     /** Envoie la demande et note le résultat sur elle. Renvoie vrai si Gestion l'a acceptée. */
@@ -38,10 +39,10 @@ class GestionLeads
                 ->withHeaders([
                     'Accept' => 'application/json',
                     'X-Appolo-Timestamp' => $time,
-                    'X-Appolo-Signature' => 'sha256='.hash_hmac('sha256', $time.'.'.$body, (string) config('cms.gestion.secret')),
+                    'X-Appolo-Signature' => 'sha256='.hash_hmac('sha256', $time.'.'.$body, (string) Integrations::gestionSecret()),
                 ])
                 ->withBody($body, 'application/json')
-                ->post((string) config('cms.gestion.url'));
+                ->post((string) Integrations::gestionUrl());
         } catch (\Throwable $e) {
             return $this->fail($demande, 'Gestion injoignable : '.$e->getMessage());
         }
@@ -72,7 +73,7 @@ class GestionLeads
         }
 
         return array_filter([
-            'source' => (string) (config('cms.gestion.source') ?: parse_url((string) config('app.url'), PHP_URL_HOST)),
+            'source' => Integrations::gestionSource(),
             'name' => $demande->nomComplet(),
             'email' => $demande->email,
             'phone' => $demande->telephone,
