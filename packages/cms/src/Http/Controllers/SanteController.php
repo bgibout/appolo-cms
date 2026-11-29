@@ -20,7 +20,8 @@ class SanteController
             'ok' => $base,
             'version' => Version::actuelle(),
             'php' => PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION,
-            'chemin_reel' => str_contains((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/releases/'),
+            // SCRIPT_FILENAME suit $realpath_root ; DOCUMENT_ROOT reste le chemin du lien current même dans ce cas.
+            'chemin_reel' => str_contains((string) ($_SERVER['SCRIPT_FILENAME'] ?? ''), '/releases/'),
         ], $base ? 200 : 503)->header('Cache-Control', 'no-store');
     }
 }
