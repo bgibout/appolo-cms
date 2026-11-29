@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature;
+
+use Appolo\Cms\Blocks\Catalogue;
+use Appolo\Cms\Blocks\Colonnes;
+use Appolo\Cms\Blocks\Hero;
+use Appolo\Cms\Blocks\Schema;
+use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Models\User;
+use Appolo\Cms\Support\Theme;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** Lot L2 : thème à jetons, blocs proposés par installation, versions de schéma, variantes fusionnées. */
+class BlocsThemeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    private function page(array $blocks, array $attributes = []): Page
+    {
+        return Page::create($attributes + ['title' => 'Essai', 'slug' => 'essai', 'status' => 'publiee', 'blocks' => $blocks]);
+    }
+
+    public function test_le_theme_par_defaut_est_insere_dans_chaque_page(): void
+    {
+        $this->page([['type' => 'hero', 'data' => ['titre' => 'Bonjour', 'visuel' => 'aucun']]]);
+
+        $this->get('/essai')->assertOk()
+            ->assertSee('<style id="cms-theme">', false)
+            ->assertSee('--brand: #115c40;', false)
+            ->assertSee('prefers-color-scheme: dark', false)
+            ->assertSee('vendor/cms/fonts/figtree-latin.woff2', false)
+            ->assertDontSee('inter-latin.woff2', false);
+    }
+
+    public function test_preselections_polices_et_couleurs_remplacees(): void
+    {
+        $oscar = Theme::css(Theme::resolve(['preset' => 'oscar']));
+        $this->assertStringContainsString('"Schibsted Grotesk"', $oscar);
+        $this->assertStringContainsString('jetbrains-mono-latin.woff2', $oscar);
+        $this->assertStringContainsString('--accent: #2ed08a;', $oscar);
+
+        $perso = Theme::resolve(['preset' => 'irisplay', 'clair' => ['brand' => '#AA0000', 'accent' => 'rouge'], 'mode' => 'clair', 'police_texte' => 'systeme']);
+        $this->assertSame('#aa0000', $perso['clair']['brand']);
+        $this->assertSame('#0743f7', $perso['clair']['accent'], 'une valeur invalide reprend le préréglage');
+        $this->assertStringStartsWith('color-mix(', $perso['clair']['brand-soft'], 'les déclinaisons suivent la couleur remplacée');
+        $css = Theme::css($perso);
+        $this->assertStringNotContainsString('prefers-color-scheme', $css, 'mode toujours clair');
+        $this->assertStringContainsString('--f-body: system-ui', $css);
+
+        $this->assertSame('appolo', Theme::resolve(['preset' => 'inconnu'])['preset']);
+    }
+
+    public function test_essai_d_un_preselection_par_l_adresse_reserve_aux_personnes_connectees(): void
+    {
+        $this->page([['type' => 'texte', 'data' => ['contenu' => '<p>Texte</p>']]]);
+
+        $this->get('/essai?theme=oscar')->assertDontSee('--accent: #2ed08a;', false);
+        $this->actingAs(User::factory()->create())->get('/essai?theme=oscar&mode=sombre')
+            ->assertSee('--accent: #3edc97;', false)->assertDontSee('prefers-color-scheme', false);
+    }
+
+    public function test_les_reglages_du_theme_s_appliquent(): void
+    {
+        Setting::put(['theme' => ['preset' => 'irisplay', 'clair' => ['brand' => '#123456']]]);
+        $this->page([['type' => 'texte', 'data' => ['contenu' => '<p>Texte</p>']]]);
+
+        $this->get('/essai')->assertSee('--brand: #123456;', false)->assertSee('"Inter"', false);
+    }
+
+    public function test_blocs_proposes_par_installation(): void
+    {
+        $this->assertCount(count(Catalogue::BLOCKS), Catalogue::builderBlocks());
+
+        Setting::put(['blocs' => ['hero', 'texte', 'inconnu']]);
+        $this->assertSame(['hero', 'texte'], Catalogue::enabled());
+        $names = array_map(fn ($b) => $b->getName(), Catalogue::builderBlocks());
+        $this->assertSame(['hero', 'texte'], $names);
+
+        // Un bloc décoché reste modifiable dans le contenu qui l'emploie déjà.
+        $names = array_map(fn ($b) => $b->getName(), Catalogue::builderBlocks([['type' => 'faq'], ['type' => 'hero']]));
+        $this->assertSame(['hero', 'texte', 'faq'], $names);
+    }
+
+    public function test_version_de_schema_et_convertisseur(): void
+    {
+        $page = $this->page([
+            ['type' => 'texte_visuel', 'data' => ['titre' => 'Ancien', 'bouton_libelle' => 'En savoir plus', 'bouton_lien' => '/tarifs']],
+            ['type' => 'bloc_disparu', 'data' => ['titre' => 'Gardé']],
+        ]);
+
+        $blocks = $page->fresh()->blocks;
+        $this->assertSame(2, $blocks[0]['data']['_v']);
+        $this->assertSame([['libelle' => 'En savoir plus', 'lien' => '/tarifs', 'style' => 'secondaire']], $blocks[0]['data']['boutons']);
+        $this->assertArrayNotHasKey('bouton_libelle', $blocks[0]['data']);
+        $this->assertSame(['titre' => 'Gardé'], $blocks[1]['data'], 'un bloc inconnu est gardé tel quel');
+        $this->assertSame(['bloc_disparu' => null, 'texte_visuel' => 2], Schema::manifest($blocks));
+
+        $this->get('/essai')->assertSee('href="/tarifs">En savoir plus</a>', false);
+    }
+
+    public function test_variantes_reprises_d_oscar_et_de_mon_ge(): void
+    {
+        $parent = $this->page([], ['title' => 'Contrôles', 'slug' => 'controles']);
+        Page::create(['title' => 'Extincteurs', 'slug' => 'extincteurs', 'parent_id' => $parent->id, 'status' => 'publiee', 'blocks' => [], 'seo' => ['description' => 'Vérification annuelle.']]);
+        Page::create(['title' => 'Brouillon caché', 'slug' => 'cache', 'parent_id' => $parent->id, 'status' => 'brouillon', 'blocks' => []]);
+
+        $this->page([
+            ['type' => 'hero', 'data' => Hero::variants()[0]],
+            ['type' => 'hero', 'data' => ['titre' => 'Tarifs', 'visuel' => 'aucun', 'ariane' => true, 'etiquette' => 'Début 2027']],
+            ['type' => 'colonnes', 'data' => Colonnes::sample()],
+            ['type' => 'cartes_secteurs', 'data' => ['titre' => 'Nos contrôles', 'style' => 'resumes', 'source' => 'enfants', 'parent' => $parent->id]],
+            ['type' => 'texte', 'data' => ['titre' => 'À savoir', 'style' => 'encadre', 'ton' => 'attention', 'contenu' => '<p>Encadré</p>']],
+            ['type' => 'appel_action', 'data' => ['style' => 'boutons', 'boutons' => [['libelle' => 'Bouton seul', 'lien' => '/demo']]]],
+        ], ['title' => 'Essai', 'slug' => 'essai', 'parent_id' => $parent->id]);
+
+        $this->get('/controles/essai')->assertOk()
+            ->assertSee('<em class="emphase">à l&#039;heure et prouvées</em>', false)
+            ->assertSee('class="carnet"', false)->assertSee('Vérification nacelle (En retard)')
+            ->assertSee('aria-label="Fil d\'Ariane"', false)->assertSee('<span class="etiq">Début 2027</span>', false)
+            ->assertSee('class="tbl-prix"', false)->assertSee('Habilitations')
+            ->assertSee('<b>Extincteurs</b><span>Vérification annuelle.</span>', false)->assertDontSee('Brouillon caché')
+            ->assertSee('prose c encadre ton-attention', false)
+            ->assertSee('<div class="cta-seul">', false);
+    }
+}

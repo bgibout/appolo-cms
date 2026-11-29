@@ -32,6 +32,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /** Guides de la rubrique /guides : rédigés en blocs, avec catégorie, chapô, FAQ, publication programmée et référencement. */
@@ -73,7 +74,7 @@ class GuideResource extends Resource
                             ->helperText('La réponse directe, en deux ou trois phrases : c\'est souvent ce que Google reprend.'),
                     ]),
                     Builder::make('blocks')->label('Blocs')->hiddenLabel()
-                        ->blocks(Catalogue::builderBlocks())
+                        ->blocks(fn (?Model $record) => Catalogue::builderBlocks($record?->blocks))
                         ->blockPickerColumns(3)->blockNumbers(false)
                         ->collapsible()->collapsed(fn (string $operation) => $operation === 'edit')
                         ->cloneable()->reorderableWithDragAndDrop()

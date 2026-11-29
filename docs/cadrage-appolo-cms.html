@@ -107,10 +107,10 @@ a{color:var(--accent)}
 
 <main>
 <header class="top">
-  <p class="eyebrow">Note de cadrage · v1.2</p>
+  <p class="eyebrow">Note de cadrage · v1.3</p>
   <h1>APPOLO CMS</h1>
   <p class="lede">L'éditeur de pages à blocs créé pour IrisPlay et recopié dans Concours en ligne et OSCAR devient un produit à part. Il aura une seule bibliothèque de blocs, un aperçu en direct, un format d'import/export, une installation en une commande et des mises à jour pilotées depuis backup.appolo.fr.</p>
-  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 fait</span></div>
+  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 et L2 faits</span></div>
 </header>
 
 <section id="objet">
@@ -241,6 +241,20 @@ a{color:var(--accent)}
 <tr><td>Formulaire, Derniers guides, Équipe, Coordonnées</td><td>Les trois sites</td></tr>
 </tbody></table></div>
 <p>Quand deux versions d'un bloc ont divergé, le bloc commun prend l'union des champs, et chaque site est converti à la migration. Le détail champ par champ se fait au lot L2 et donnera lieu à une page de démonstration qui montre chaque bloc dans chaque variante.</p>
+<p><b>Fait au lot L2 (29/11/2026).</b> La bibliothèque compte 24 blocs : les 23 de Concours et d'IrisPlay, qui avaient les mêmes, plus Colonnes, repris d'OSCAR. Chaque bloc commun a pris l'union des champs :</p>
+<ul>
+<li>Hero : fin de titre mise en valeur, étiquette, fil d'Ariane et tableau d'exemple d'OSCAR ;</li>
+<li>Texte : encadré de Mon-GE ;</li>
+<li>Texte + visuel : rangées alternées d'OSCAR, note, boutons ;</li>
+<li>Grille de cartes : styles cartes, étapes et profils d'OSCAR, sur 2 à 4 colonnes ;</li>
+<li>Liens vers des pages : sous-pages, résumés et pastilles d'OSCAR ;</li>
+<li>Grille tarifaire : « Sur devis » et accroche ;</li>
+<li>Galerie : cadres d'appareils ;</li>
+<li>Appel à l'action : présentation sobre et boutons seuls ;</li>
+<li>Logos : présentation partenaires.</li>
+</ul>
+<p>Écart avec ce qui était prévu : le Mur d'écrans d'IrisPlay reste un bloc à part, pour ne pas convertir ce site, et la Galerie a reçu les cadres d'appareils. Les données d'OSCAR, dont les blocs de même nom ont d'autres champs, seront traduites par un convertisseur au moment de sa migration (L9).</p>
+<p>Le thème propose trois préréglages (APPOLO, IrisPlay, OSCAR). Huit couleurs se remplacent en clair et en sombre, avec six polices servies par le site, l'arrondi des cartes, la forme des boutons et le mode d'affichage. La page de démonstration montre les 37 variantes, vérifiées avec les trois thèmes en clair et en sombre.</p>
 <h3>Ajouter un bloc</h3>
 <p>On n'écrit plus un bloc dans un site : il entre dans le paquet. Il sort dans la version mineure suivante et devient disponible sur toutes les installations, décoché par défaut. Un bloc qui change ses champs monte la version de son schéma et fournit son convertisseur. Les anciennes révisions et les paquets de site plus anciens restent ainsi lisibles.</p>
 </section>
@@ -380,8 +394,8 @@ a{color:var(--accent)}
 <section id="lots">
 <h2>13. Lots</h2>
 <div class="lots">
-  <div class="lot"><span class="id">L1</span><h3>Socle du paquet et appli de départ</h3><p>Moteur d'irisv2-site extrait dans <code>packages/cms</code> : modèles, migrations, extension Filament, rendu, médiathèque, menus, redirections, révisions, SEO. Appli de départ, CI.</p><p class="done">l'appli de départ sert un site sans aucun code propre, et les tests repris d'irisv2-site passent.</p></div>
-  <div class="lot"><span class="id">L2</span><h3>Bibliothèque de blocs et thème à jetons</h3><p>Fusion champ par champ, CSS à jetons, catalogue coché par installation, versions de schéma et convertisseurs, page de démonstration.</p><p class="done">chaque bloc s'affiche correctement avec les thèmes IrisPlay, Concours et OSCAR, en clair et en sombre.</p></div>
+  <div class="lot"><span class="id">L1</span><h3>Socle du paquet et appli de départ <span class="pill ok">fait</span></h3><p>Moteur d'irisv2-site extrait dans <code>packages/cms</code> : modèles, migrations, extension Filament, rendu, médiathèque, menus, redirections, révisions, SEO. Appli de départ, CI.</p><p class="done">l'appli de départ sert un site sans aucun code propre, et les tests repris d'irisv2-site passent.</p></div>
+  <div class="lot"><span class="id">L2</span><h3>Bibliothèque de blocs et thème à jetons <span class="pill ok">fait</span></h3><p>Fusion champ par champ, CSS à jetons, catalogue coché par installation, versions de schéma et convertisseurs, page de démonstration.</p><p class="done">chaque bloc s'affiche correctement avec les thèmes IrisPlay, Concours et OSCAR, en clair et en sombre.</p></div>
   <div class="lot"><span class="id">L3</span><h3>Aperçu en direct</h3><p>Aperçu de chaque bloc dans l'éditeur, page entière côte à côte, trois largeurs.</p><p class="done">une saisie se voit dans l'aperçu en moins d'une seconde, sans enregistrer.</p></div>
   <div class="lot"><span class="id">L4</span><h3>Fonctions communes</h3><p>Formulaires réglables, envoi vers Gestion, anti-spam, guides, audit SEO, visuels à adresse constante.</p><p class="done">une demande de démo arrive dans le Gestion local avec la source de l'installation.</p></div>
   <div class="lot"><span class="id">L5</span><h3>Paquet de site</h3><p>Format <code>appolo-cms/1</code>, export, import en trois modes, simulation et différences, annulation, commandes et écrans.</p><p class="done">un aller-retour export → import sur un CMS vierge redonne un site identique, captures à l'appui.</p></div>

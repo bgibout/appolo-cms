@@ -1,5 +1,5 @@
 <div class="in">
-    <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :options="$options" />
+    <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :intro="$data['intro'] ?? null" :options="$options" />
     <div class="team">
         @foreach ($data['membres'] ?? [] as $m)
             <div class="member">

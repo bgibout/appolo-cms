@@ -55,6 +55,10 @@ class Setting extends Model
         'guides_categories' => [['cle' => 'conseils', 'libelle' => 'Conseils']],
         'guides_auteur' => null,
         'guides_appel' => null,
+        // Thème (préréglage, mode, couleurs remplacées, polices, arrondis) : voir Support\Theme.
+        'theme' => null,
+        // Blocs proposés aux rédacteurs : liste de noms de blocs, null pour tous.
+        'blocs' => null,
         'image_partage_media' => null,
         'media_max_mo' => 20,
     ];

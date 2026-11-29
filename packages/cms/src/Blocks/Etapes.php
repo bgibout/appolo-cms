@@ -27,7 +27,8 @@ class Etapes extends Block
     public static function fields(): array
     {
         return [
-            TextInput::make('titre')->label('Titre de section')->maxLength(140),
+            Fields::row([TextInput::make('surtitre')->label('Surtitre')->maxLength(80), TextInput::make('titre')->label('Titre de section')->maxLength(140)]),
+            Textarea::make('intro')->label('Introduction')->rows(2)->maxLength(400),
             Repeater::make('etapes')->label('Étapes')->minItems(2)->maxItems(5)->addActionLabel('Ajouter une étape')
                 ->itemLabel(fn (array $state) => $state['titre'] ?? null)->collapsible()
                 ->schema([TextInput::make('titre')->label('Titre')->required()->maxLength(80), Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300), Fields::media()]),

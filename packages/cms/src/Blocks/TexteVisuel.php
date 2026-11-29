@@ -3,9 +3,12 @@
 namespace Appolo\Cms\Blocks;
 
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
 
 /**
  * Titre, texte, liste à puces, étiquettes et bouton à côté d'un visuel : image, capture de l'appli,
@@ -13,6 +16,10 @@ use Filament\Forms\Components\TextInput;
  */
 class TexteVisuel extends Block
 {
+    public const DISPOSITIONS = ['simple' => 'Un texte et un visuel', 'rangees' => 'Rangées alternées (texte et visuel, plusieurs fois)'];
+
+    public const TAILLES = ['grand' => 'Grand', 'moyen' => 'Moyen'];
+
     public const CADRES = ['capture' => 'Capture de l\'appli (bordure et ombre)', 'ecran' => 'Capture dans un cadre (téléphone ou écran)', 'navigateur' => 'Capture dans une fenêtre de navigateur', 'image' => 'Image seule', 'prix' => 'Encadré de prix'];
 
     public static function name(): string
@@ -34,12 +41,31 @@ class TexteVisuel extends Block
     {
         return [
             Fields::row([TextInput::make('surtitre')->label('Surtitre')->maxLength(80), Select::make('cote')->label('Côté du visuel')->options(['droite' => 'À droite', 'gauche' => 'À gauche'])->default('droite')->selectablePlaceholder(false)]),
-            TextInput::make('titre')->label('Titre')->required()->maxLength(140),
+            Select::make('disposition')->label('Disposition')->options(self::DISPOSITIONS)->default('simple')->live()->selectablePlaceholder(false),
+            Fields::row([
+                TextInput::make('titre')->label('Titre')->required(fn ($get) => $get('disposition') !== 'rangees')->maxLength(140),
+                Select::make('taille')->label('Taille du titre')->options(self::TAILLES)->default('grand')->selectablePlaceholder(false),
+            ]),
+            TextInput::make('etiquette')->label('Étiquette au-dessus du titre')->maxLength(60)->placeholder('Début 2027 · sur devis'),
             Textarea::make('texte')->label('Texte')->rows(3)->maxLength(700),
             Repeater::make('puces')->label('Liste à puces')->simple(TextInput::make('texte')->required()->maxLength(200))->defaultItems(0)->addActionLabel('Ajouter une ligne'),
             Repeater::make('etiquettes')->label('Étiquettes')->simple(TextInput::make('texte')->required()->maxLength(40))->defaultItems(0)->addActionLabel('Ajouter une étiquette')
                 ->helperText('Petites pastilles sous le texte (liste de widgets, par exemple).'),
-            Fields::row([TextInput::make('bouton_libelle')->label('Texte du bouton')->maxLength(40), Fields::link('bouton_lien', 'Lien du bouton')]),
+            RichEditor::make('note')->label('Note en petit')->toolbarButtons([['bold', 'italic', 'link']]),
+            Fields::buttons(),
+            Section::make('Rangées')->visible(fn ($get) => $get('disposition') === 'rangees')->compact()->schema([
+                Toggle::make('numeroter')->label('Numéroter les surtitres (« 1 · Recenser »)'),
+                Repeater::make('rangees')->hiddenLabel()->columns(2)->reorderable()->collapsible()->cloneable()->addActionLabel('Ajouter une rangée')
+                    ->itemLabel(fn (array $state) => $state['titre'] ?? null)
+                    ->schema([
+                        TextInput::make('surtitre')->label('Surtitre')->maxLength(80),
+                        TextInput::make('etiquette')->label('Étiquette au-dessus du titre')->maxLength(60),
+                        TextInput::make('titre')->label('Titre')->required()->maxLength(140)->columnSpanFull(),
+                        Textarea::make('texte')->label('Texte')->rows(3)->maxLength(600)->columnSpanFull(),
+                        Fields::media('media', 'Visuel'),
+                        TextInput::make('legende')->label('Légende')->maxLength(160),
+                    ]),
+            ]),
             Select::make('cadre')->label('Visuel')->options(self::CADRES)->default('capture')->live()->selectablePlaceholder(false),
             Fields::row([
                 Fields::media(),
@@ -60,5 +86,37 @@ class TexteVisuel extends Block
     public static function sample(): array
     {
         return ['surtitre' => 'Créer', 'titre' => 'Un éditeur à la souris, à vos couleurs.', 'texte' => 'Composez vos slides sans compétence en design.', 'puces' => ['Format paysage ou portrait', 'Textes, formes, icônes et mises en page prêtes'], 'etiquettes' => ['Horloge', 'Météo'], 'bouton_libelle' => 'Voir les fonctionnalités', 'bouton_lien' => '/fonctionnalites', 'cote' => 'droite', 'cadre' => 'navigateur', 'barre' => 'Hall d\'accueil', 'media' => null];
+    }
+
+    /** v2 : le bouton unique (bouton_libelle, bouton_lien) devient la liste « boutons ». */
+    public static function version(): int
+    {
+        return 2;
+    }
+
+    public static function upgrade(array $data, int $from): array
+    {
+        if ($from === 1) {
+            if (filled($data['bouton_libelle'] ?? null) && filled($data['bouton_lien'] ?? null) && empty($data['boutons'])) {
+                $data['boutons'] = [['libelle' => $data['bouton_libelle'], 'lien' => $data['bouton_lien'], 'style' => 'secondaire']];
+            }
+            unset($data['bouton_libelle'], $data['bouton_lien']);
+        }
+
+        return $data;
+    }
+
+    public static function variants(): array
+    {
+        return [
+            ['surtitre' => 'Avec le logiciel', 'etiquette' => 'Nouveau', 'titre' => 'Une capture à gauche, un titre moyen', 'taille' => 'moyen', 'texte' => 'Côté « gauche », cadre navigateur, note et deux boutons.',
+                'puces' => ['Une fiche par équipement', 'Rappel avant l\'échéance'], 'note' => '<p><em>Données fictives.</em></p>', 'cote' => 'gauche', 'cadre' => 'navigateur', 'barre' => 'app.exemple.fr',
+                'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal'], ['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']]],
+            ['disposition' => 'rangees', 'numeroter' => true, 'cadre' => 'capture', 'rangees' => [
+                ['surtitre' => 'Recenser', 'titre' => 'Recensez votre matériel et vos équipes', 'texte' => 'Par site et par service.'],
+                ['surtitre' => 'Planifier', 'etiquette' => 'Début 2027', 'titre' => 'Chaque échéance a sa date', 'texte' => 'Les rappels partent seuls.'],
+            ]],
+            ['titre' => 'Un prix simple', 'texte' => 'Encadré de prix à droite.', 'cadre' => 'prix', 'prix' => '29 €', 'prix_mention' => 'HT par mois', 'prix_texte' => 'Sans engagement.', 'prix_bouton_libelle' => 'Demander une démo', 'prix_bouton_lien' => '/demo'],
+        ];
     }
 }

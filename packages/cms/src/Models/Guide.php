@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Models;
 
+use Appolo\Cms\Casts\BlocksCast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
@@ -41,7 +42,7 @@ class Guide extends Model
 
     protected function casts(): array
     {
-        return ['blocks' => 'array', 'faq' => 'array', 'seo' => 'array', 'published_at' => 'datetime', 'cover_media' => 'integer'];
+        return ['blocks' => BlocksCast::class, 'faq' => 'array', 'seo' => 'array', 'published_at' => 'datetime', 'cover_media' => 'integer'];
     }
 
     protected static function booted(): void

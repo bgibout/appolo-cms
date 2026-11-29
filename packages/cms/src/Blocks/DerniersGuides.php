@@ -27,6 +27,7 @@ class DerniersGuides extends Block
     public static function fields(): array
     {
         return [
+            TextInput::make('surtitre')->label('Surtitre')->maxLength(80),
             TextInput::make('titre')->label('Titre de section')->default('Nos guides')->maxLength(140),
             Fields::row([TextInput::make('nombre')->label('Nombre de guides')->numeric()->minValue(1)->maxValue(6)->default(3), Select::make('categorie')->label('Catégorie')->options(Guide::categories())->placeholder('Toutes')]),
         ];

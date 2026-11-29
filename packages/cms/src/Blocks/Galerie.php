@@ -4,11 +4,14 @@ namespace Appolo\Cms\Blocks;
 
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 
 /** Images avec légendes, en grille ou en carrousel. */
 class Galerie extends Block
 {
+    public const CADRES = ['aucun' => 'Aucun', 'capture' => 'Capture (bordure et ombre)', 'navigateur' => 'Fenêtre de navigateur', 'ecran' => 'Écran', 'telephone' => 'Téléphone'];
+
     public static function name(): string
     {
         return 'galerie';
@@ -28,6 +31,11 @@ class Galerie extends Block
     {
         return [
             Fields::row([TextInput::make('titre')->label('Titre de section')->maxLength(140), Select::make('disposition')->label('Disposition')->options(['grille' => 'Grille', 'carrousel' => 'Carrousel'])->default('grille')->selectablePlaceholder(false)]),
+            Fields::row([
+                TextInput::make('surtitre')->label('Surtitre')->maxLength(80),
+                Select::make('cadre')->label('Cadre des images')->options(self::CADRES)->default('aucun')->selectablePlaceholder(false),
+            ]),
+            Textarea::make('intro')->label('Introduction')->rows(2)->maxLength(400),
             Repeater::make('images')->label('Images')->minItems(1)->maxItems(24)->grid(2)->addActionLabel('Ajouter une image')
                 ->schema([Fields::media()->required(), TextInput::make('legende')->label('Légende')->maxLength(160)]),
         ];

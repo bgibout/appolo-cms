@@ -24,37 +24,50 @@ Un compte créé avec `php artisan make:filament-user` est administrateur. Les a
 
 ## Catalogue des blocs
 
-| Bloc | Usage |
+Chaque bloc a un exemple et ses variantes sur la page « Démonstration des blocs » (`php artisan db:seed --class='Appolo\Cms\Database\Seeders\DemoSeeder'`).
+
+| Bloc | Usage et variantes |
 |---|---|
-| Hero | Haut de page, titre principal (H1), 2 boutons, visuel image, slide en cadre d'écran ou vidéo |
-| Réassurance | 2 à 4 arguments courts avec icône |
-| Texte | Texte riche : intertitres, listes, liens, tableaux |
-| Texte + visuel | Titre, texte, puces, bouton, image ou slide en cadre d'écran |
-| Étapes | 2 à 5 étapes numérotées |
-| Grille de fonctions | 3 à 12 cartes avec icône |
+| Hero | Haut de page, titre principal (H1) avec fin mise en valeur, étiquette, 2 boutons, arguments ; visuel : aucun (avec fil d'Ariane possible), image légendée, cadre d'écran, téléphones, éditeur diffusé, vidéo, tableau d'exemple (échéances) ; texte à gauche, à droite ou centré |
+| Réassurance | 1 à 6 arguments courts avec icône |
+| Texte | Texte riche ; présentation « encadré » avec un ton (information, réussite, attention, neutre) |
+| Texte + visuel | Étiquette, titre grand ou moyen, texte, puces, étiquettes, note, boutons ; image, capture, cadre d'écran, navigateur ou encadré de prix ; disposition « rangées alternées » (plusieurs textes et visuels, surtitres numérotés) |
+| Colonnes | Une ou deux colonnes : texte, liste cochée, petit tableau de prix, questions, note, boutons, à plat ou en carte |
+| Étapes | 2 à 5 étapes numérotées avec visuel |
+| Grille de cartes | Styles icônes en mosaïque, cartes, étapes numérotées ou profils (qui, question, texte) ; 2, 3 ou 4 colonnes ; étiquette, mention, lien ; visuel, boutons et liens en pastilles sous la grille |
 | Capture annotée | Capture de l'appli avec repères numérotés (positions en %) |
 | Mur d'écrans | 2 à 6 slides dans des cadres d'écran, paysage ou portrait |
-| Cartes secteurs | Cartes vers des pages ; image de partage et description SEO reprises |
+| Liens vers des pages | Pages choisies ou sous-pages d'une page, plus des liens libres ; cartes avec visuel (image de partage), cartes avec résumé (description SEO) ou pastilles |
 | Chiffres clés | 2 à 4 chiffres avec source |
-| Grille tarifaire | Offres, prix HT, liste, bouton, mise en avant |
+| Grille tarifaire | Offres avec accroche, prix HT ou « Sur devis », liste, bouton, mise en avant, note sous la grille |
 | Options et modules | Lignes avec prix ou « Sur devis » |
 | Tableau comparatif | Colonnes et lignes libres ; « oui » s'affiche en coche |
 | FAQ | Questions/réponses avec balisage FAQPage |
 | Témoignage | Citation ; affichée seulement si l'accord du client est coché |
-| Logos clients | Logo (ou nom), lien ; seuls les clients avec accord s'affichent |
-| Appel à l'action | Bandeau titre, texte, 1 ou 2 boutons |
+| Logos clients | Logo (ou nom), lien ; en cartes ou en logos seuls (partenaires) ; seuls les clients avec accord s'affichent |
+| Appel à l'action | Bandeau coloré, présentation sobre centrée, ou boutons seuls |
 | Formulaire | Démo ou devis, envoyé vers APPOLO Gestion ; structure réglable (voir plus bas) |
 | Derniers guides | Derniers guides publiés, d'une catégorie ou de toutes ; rien n'est affiché sans guide en ligne |
 | Équipe | Photo ou initiale, prénom, rôles |
-| Coordonnées | Reprises des réglages |
+| Coordonnées | Reprises des réglages, avec boutons |
 | Vidéo | MP4 muet en boucle, image d'attente |
-| Galerie | Images en grille ou en carrousel |
+| Galerie | Images en grille ou en carrousel, sans cadre ou en capture, navigateur, écran ou téléphone |
+
+Surtitre, titre et introduction sont disponibles sur la plupart des blocs ; les options d'affichage (fond, espacement, ancre, masquage, dates) sur tous.
+
+**Blocs proposés.** Admin › Réglages › Blocs proposés : les blocs que les rédacteurs peuvent ajouter. Un bloc décoché reste modifiable dans les pages qui l'emploient déjà. Un bloc ajouté par une version suivante du CMS arrive décoché.
 
 ### Ajouter un bloc
 
-1. Une classe dans `app/Blocks` qui étend `Block` : `name()`, `label()`, `icon()`, `fields()`, `sample()`.
-2. Son gabarit `resources/views/blocks/{name-avec-tirets}.blade.php` (variables `$data` et `$page`). Un gabarit qui ne produit rien n'ouvre pas de section.
-3. Une ligne dans `Catalogue::BLOCKS`. Le test « chaque bloc du catalogue s'affiche » vérifie l'exemple.
+Un bloc entre toujours dans le paquet (`packages/cms`), jamais dans un site.
+
+1. Une classe dans `packages/cms/src/Blocks` qui étend `Block` : `name()`, `label()`, `icon()`, `fields()`, `sample()`, et `variants()` pour ses autres présentations.
+2. Son gabarit `packages/cms/resources/views/blocks/{name-avec-tirets}.blade.php` (variables `$data`, `$options` et `$page`). Un gabarit qui ne produit rien n'ouvre pas de section. Son CSS n'emploie que les jetons du thème (`var(--brand)`, `var(--r)`…), jamais une couleur en dur.
+3. Une ligne dans `Catalogue::BLOCKS`. Le test « chaque bloc du catalogue s'affiche » vérifie l'exemple et chaque variante.
+
+### Changer les champs d'un bloc
+
+Les données d'un bloc gardent la version de son schéma (`_v`). Ajouter un champ facultatif ne demande rien. Renommer, supprimer ou restructurer un champ demande de monter `version()` et de traduire les anciennes données dans `upgrade($data, $from)` (exemple : `TexteVisuel` v2, où le bouton unique devient la liste « boutons »). La traduction se fait à la lecture, pour les pages, les guides, les révisions et les paquets de site. Un bloc inconnu est gardé tel quel, sans s'afficher.
 
 ## Médiathèque
 
@@ -103,3 +116,19 @@ Les réponses aux champs complémentaires sont gardées avec la demande sous leu
 ## Identité du site
 
 Admin › Réglages › Identité du site : nom du site (titre des pages, partage, e-mails, admin), accroche du pied de page, logo clair, logo négatif et icône d'onglet, choisis dans la médiathèque. Sans logo, le nom du site s'affiche à sa place. Les sections « Appli présentée » et « Guides » règlent le lien vers l'appli, les données structurées du logiciel, les catégories des guides, leur auteur par défaut et l'appel à l'action placé sous chaque guide.
+
+## Thème
+
+Admin › Réglages › Thème. Un préréglage donne toutes les couleurs, les polices et les arrondis :
+
+- **APPOLO** : vert et ambre, d'après Concours en ligne ;
+- **IrisPlay** : bleu ;
+- **OSCAR** : encre et menthe.
+
+Les réglages peuvent ensuite remplacer huit couleurs, en clair et en sombre : principale, actions, bandes sombres, fond, bandes teintées, texte, texte secondaire, filets. Les déclinaisons d'une couleur remplacée (fond léger, texte coloré) sont recalculées seules. On règle aussi :
+
+- les trois polices (titres, texte, surtitres), choisies parmi Figtree, Inter, Public Sans, Schibsted Grotesk, JetBrains Mono ou la police du système, toutes servies par le site ;
+- l'arrondi des cartes et la forme des boutons ;
+- l'affichage : selon l'appareil, toujours clair ou toujours sombre.
+
+Pour essayer un préréglage sans l'enregistrer, une personne connectée à l'admin ajoute `?theme=oscar` (ou `appolo`, `irisplay`) et `&mode=sombre` à l'adresse d'une page.

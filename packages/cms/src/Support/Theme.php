@@ -1,0 +1,243 @@
+<?php
+
+namespace Appolo\Cms\Support;
+
+use Appolo\Cms\Models\Setting;
+
+/**
+ * Thème du site : jetons de couleur (clair et sombre), polices, arrondis et mode d'affichage.
+ *
+ * La feuille du paquet (site.css) n'emploie que ces jetons. Un préréglage donne toutes les valeurs ; les réglages
+ * du site (Réglages › Thème) en remplacent quelques-unes. Quand une couleur de base est remplacée, ses déclinaisons
+ * (fond léger, texte sur fond clair…) sont recalculées par color-mix, sauf si elles sont réglées elles aussi.
+ */
+class Theme
+{
+    /** Couleurs réglables dans l'admin, avec leur rôle. */
+    public const COULEURS = [
+        'brand' => 'Couleur principale',
+        'accent' => 'Couleur des actions (boutons, accents)',
+        'deep' => 'Fond des bandes sombres',
+        'bg' => 'Fond de page',
+        'tint' => 'Fond des bandes teintées',
+        'ink' => 'Texte',
+        'muted' => 'Texte secondaire',
+        'line' => 'Filets et bordures',
+    ];
+
+    /** Déclinaisons recalculées quand la couleur de base est remplacée (expression CSS). */
+    private const DERIVES = [
+        'brand' => ['brand-soft' => 'color-mix(in srgb, var(--brand) 14%, var(--bg))', 'brand-text' => 'color-mix(in srgb, var(--brand) 80%, var(--ink))'],
+        'accent' => ['accent-soft' => 'color-mix(in srgb, var(--accent) 16%, var(--bg))', 'accent-text' => 'color-mix(in srgb, var(--accent) 70%, var(--ink))'],
+        'deep' => ['deep-ink' => 'color-mix(in srgb, var(--deep) 6%, #fff)', 'deep-muted' => 'color-mix(in srgb, var(--deep) 30%, #fff)'],
+    ];
+
+    /** Polices servies par le site (licence SIL OFL), fichiers dans resources/dist/fonts. */
+    public const POLICES = [
+        'figtree' => ['nom' => 'Figtree', 'repli' => 'system-ui, -apple-system, "Segoe UI", sans-serif', 'graisses' => '300 900'],
+        'inter' => ['nom' => 'Inter', 'repli' => 'system-ui, -apple-system, "Segoe UI", sans-serif', 'graisses' => '100 900'],
+        'public-sans' => ['nom' => 'Public Sans', 'repli' => '"Helvetica Neue", Arial, sans-serif', 'graisses' => '100 900'],
+        'schibsted-grotesk' => ['nom' => 'Schibsted Grotesk', 'repli' => '"Helvetica Neue", Arial, sans-serif', 'graisses' => '400 900'],
+        'jetbrains-mono' => ['nom' => 'JetBrains Mono', 'repli' => 'ui-monospace, Menlo, monospace', 'graisses' => '100 800'],
+        'systeme' => ['nom' => null, 'repli' => 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', 'graisses' => null],
+    ];
+
+    private const LATIN = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+
+    private const LATIN_EXT = 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF';
+
+    private const OMBRE_CLAIRE = '0 18px 40px -18px color-mix(in srgb, var(--ink) 35%, transparent)';
+
+    private const OMBRE_SOMBRE = '0 18px 40px -18px rgba(0, 0, 0, .7)';
+
+    public const RAYONS = ['net' => 'Net (6 px)', 'doux' => 'Doux (14 px)', 'rond' => 'Rond (18 px)'];
+
+    public const BOUTONS = ['pilule' => 'Pilule', 'arrondi' => 'Arrondi', 'carre' => 'Presque carré'];
+
+    public const MODES = ['auto' => 'Selon l\'appareil (clair ou sombre)', 'clair' => 'Toujours clair', 'sombre' => 'Toujours sombre'];
+
+    /** Préréglages repris des trois sites d'origine. Les clés de couleur sont les jetons CSS sans « -- ». */
+    public const PRESETS = [
+        'appolo' => [
+            'label' => 'APPOLO (vert et ambre, d\'après Concours en ligne)',
+            'clair' => [
+                'bg' => '#ffffff', 'tint' => '#f1f7f4', 'ink' => '#0e2a20', 'muted' => '#4a6358', 'line' => '#d6e6de',
+                'brand' => '#115c40', 'brand-ink' => '#ffffff', 'brand-soft' => '#ddefe5', 'brand-text' => '#115c40',
+                'accent' => '#f5a524', 'accent-ink' => '#0e2a20', 'accent-text' => '#8a5300', 'accent-soft' => '#fff3dc',
+                'deep' => '#0c4f3c', 'deep-ink' => '#e8f4ee', 'deep-muted' => '#a9cdbc', 'bezel' => '#0e2a20',
+                'ok' => '#15803d', 'warn' => '#b45309', 'no' => '#b91c1c', 'shadow' => self::OMBRE_CLAIRE,
+            ],
+            'sombre' => [
+                'bg' => '#0b1914', 'tint' => '#11241d', 'ink' => '#e7f2ec', 'muted' => '#a3bdb1', 'line' => '#24423a',
+                'brand' => '#2e8c63', 'brand-ink' => '#ffffff', 'brand-soft' => '#173026', 'brand-text' => '#6fd3a5',
+                'accent' => '#f5a524', 'accent-ink' => '#0e2a20', 'accent-text' => '#f7be5c', 'accent-soft' => '#2b2412',
+                'deep' => '#08281e', 'deep-ink' => '#e8f4ee', 'deep-muted' => '#9fc5b3', 'bezel' => '#020806',
+                'ok' => '#4ade80', 'warn' => '#fbbf24', 'no' => '#f87171', 'shadow' => self::OMBRE_SOMBRE,
+            ],
+            'police_titres' => 'figtree', 'police_texte' => 'figtree', 'police_etiquettes' => 'figtree',
+            'rayon' => 'rond', 'boutons' => 'pilule', 'graisse_boutons' => 800, 'taille_texte' => 17,
+        ],
+        'irisplay' => [
+            'label' => 'IrisPlay (bleu, écrans)',
+            'clair' => [
+                'bg' => '#ffffff', 'tint' => '#f3f5fc', 'ink' => '#0c1230', 'muted' => '#5b6488', 'line' => '#e2e6f3',
+                'brand' => '#0743f7', 'brand-ink' => '#ffffff', 'brand-soft' => '#e9efff', 'brand-text' => '#0743f7',
+                'accent' => '#0743f7', 'accent-ink' => '#ffffff', 'accent-text' => '#0743f7', 'accent-soft' => '#e9efff',
+                'deep' => '#0a1240', 'deep-ink' => '#eef1ff', 'deep-muted' => '#b8c0e6', 'bezel' => '#10131c',
+                'ok' => '#15803d', 'warn' => '#b45309', 'no' => '#b91c1c', 'shadow' => self::OMBRE_CLAIRE,
+            ],
+            'sombre' => [
+                'bg' => '#0b0f22', 'tint' => '#111734', 'ink' => '#e9ecfa', 'muted' => '#9ba4c8', 'line' => '#232b50',
+                'brand' => '#4d74ff', 'brand-ink' => '#ffffff', 'brand-soft' => '#18204a', 'brand-text' => '#8ea6ff',
+                'accent' => '#4d74ff', 'accent-ink' => '#ffffff', 'accent-text' => '#8ea6ff', 'accent-soft' => '#18204a',
+                'deep' => '#050819', 'deep-ink' => '#e9ecfa', 'deep-muted' => '#a9b2da', 'bezel' => '#000000',
+                'ok' => '#4ade80', 'warn' => '#fbbf24', 'no' => '#f87171', 'shadow' => self::OMBRE_SOMBRE,
+            ],
+            'police_titres' => 'inter', 'police_texte' => 'inter', 'police_etiquettes' => 'inter',
+            'rayon' => 'doux', 'boutons' => 'arrondi', 'graisse_boutons' => 600, 'taille_texte' => 16,
+        ],
+        'oscar' => [
+            'label' => 'OSCAR (encre et menthe)',
+            'clair' => [
+                'bg' => '#f7f8f5', 'tint' => '#ffffff', 'ink' => '#141b34', 'muted' => '#5a6378', 'line' => '#e0e4e1',
+                'brand' => '#108556', 'brand-ink' => '#ffffff', 'brand-soft' => '#e2f6ec', 'brand-text' => '#108556',
+                'accent' => '#2ed08a', 'accent-ink' => '#0b2a1c', 'accent-text' => '#108556', 'accent-soft' => '#e2f6ec',
+                'deep' => '#141b34', 'deep-ink' => '#f2f4f8', 'deep-muted' => '#aeb5c8', 'bezel' => '#141b34',
+                'ok' => '#108556', 'warn' => '#a3610a', 'no' => '#c23a36', 'shadow' => self::OMBRE_CLAIRE,
+            ],
+            'sombre' => [
+                'bg' => '#0e1325', 'tint' => '#151b31', 'ink' => '#e9ecf5', 'muted' => '#a3aac0', 'line' => '#283150',
+                'brand' => '#3edc97', 'brand-ink' => '#0b2a1c', 'brand-soft' => '#163a30', 'brand-text' => '#5fe3a8',
+                'accent' => '#3edc97', 'accent-ink' => '#0b2a1c', 'accent-text' => '#5fe3a8', 'accent-soft' => '#163a30',
+                'deep' => '#0a0f1f', 'deep-ink' => '#f2f4f8', 'deep-muted' => '#aeb5c8', 'bezel' => '#000000',
+                'ok' => '#3edc97', 'warn' => '#f2b35c', 'no' => '#f07b76', 'shadow' => self::OMBRE_SOMBRE,
+            ],
+            'police_titres' => 'schibsted-grotesk', 'police_texte' => 'public-sans', 'police_etiquettes' => 'jetbrains-mono',
+            'rayon' => 'doux', 'boutons' => 'carre', 'graisse_boutons' => 700, 'taille_texte' => 17,
+        ],
+    ];
+
+    /** Réglages du thème, complétés par le préréglage choisi. */
+    public static function current(): array
+    {
+        $settings = (array) (Setting::get('theme') ?? []);
+        // Essai d'un préréglage ou d'un mode par l'adresse (?theme=oscar&mode=sombre), réservé aux personnes connectées.
+        if (app()->bound('request') && auth()->check()) {
+            $query = request()->only(['theme', 'mode']);
+            if (isset(self::PRESETS[$query['theme'] ?? ''])) {
+                $settings = ['preset' => $query['theme']];
+            }
+            if (isset(self::MODES[$query['mode'] ?? ''])) {
+                $settings['mode'] = $query['mode'];
+            }
+        }
+
+        return self::resolve($settings);
+    }
+
+    /** @param  array<string, mixed>  $settings  réglages bruts (preset, mode, clair, sombre, polices…) */
+    public static function resolve(array $settings): array
+    {
+        $preset = self::PRESETS[$settings['preset'] ?? 'appolo'] ?? self::PRESETS['appolo'];
+        $theme = $preset;
+        $theme['preset'] = isset(self::PRESETS[$settings['preset'] ?? '']) ? $settings['preset'] : 'appolo';
+        $theme['mode'] = isset(self::MODES[$settings['mode'] ?? '']) ? $settings['mode'] : 'auto';
+        foreach (['police_titres', 'police_texte', 'police_etiquettes'] as $key) {
+            if (isset(self::POLICES[$settings[$key] ?? ''])) {
+                $theme[$key] = $settings[$key];
+            }
+        }
+        foreach (['rayon' => self::RAYONS, 'boutons' => self::BOUTONS] as $key => $choices) {
+            if (isset($choices[$settings[$key] ?? ''])) {
+                $theme[$key] = $settings[$key];
+            }
+        }
+        foreach (['clair', 'sombre'] as $mode) {
+            foreach ((array) ($settings[$mode] ?? []) as $token => $value) {
+                if (isset(self::COULEURS[$token]) && is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value)) {
+                    $theme[$mode][$token] = strtolower($value);
+                    foreach (self::DERIVES[$token] ?? [] as $derived => $expression) {
+                        $theme[$mode][$derived] = $expression;
+                    }
+                }
+            }
+        }
+
+        return $theme;
+    }
+
+    /** Feuille du thème, insérée dans l'en-tête de chaque page après site.css. */
+    public static function css(?array $theme = null): string
+    {
+        $theme ??= self::current();
+        $common = self::fonts($theme).self::shape($theme);
+        $light = self::vars($theme['clair']);
+        $dark = self::vars($theme['sombre']).' color-scheme: dark;';
+
+        return match ($theme['mode']) {
+            'clair' => $common.":root { {$light} color-scheme: light; }",
+            'sombre' => $common.":root { {$dark} }",
+            default => $common.":root { {$light} }\n@media (prefers-color-scheme: dark) { :root:not([data-theme=\"light\"]) { {$dark} } }\n:root[data-theme=\"dark\"] { {$dark} }",
+        };
+    }
+
+    /** Préréglages pour une liste de choix. */
+    public static function presetOptions(): array
+    {
+        return array_map(fn (array $p) => $p['label'], self::PRESETS);
+    }
+
+    public static function fontOptions(): array
+    {
+        return array_map(fn (array $f) => $f['nom'] ?? 'Police du système', self::POLICES);
+    }
+
+    private static function vars(array $tokens): string
+    {
+        return collect($tokens)->map(fn (string $value, string $token) => "--{$token}: {$value};")->join(' ');
+    }
+
+    private static function stack(string $font): string
+    {
+        $f = self::POLICES[$font];
+
+        return ($f['nom'] ? '"'.$f['nom'].'", ' : '').$f['repli'];
+    }
+
+    private static function shape(array $theme): string
+    {
+        $radius = ['net' => '6px', 'doux' => '14px', 'rond' => '18px'][$theme['rayon']];
+        $button = ['pilule' => '999px', 'arrondi' => '10px', 'carre' => '8px'][$theme['boutons']];
+
+        return ':root { --f-display: '.self::stack($theme['police_titres']).'; --f-body: '.self::stack($theme['police_texte'])
+            .'; --f-label: '.self::stack($theme['police_etiquettes']).'; --r: '.$radius.'; --r-btn: '.$button
+            .'; --btn-fw: '.(int) $theme['graisse_boutons'].'; --fs-body: '.(int) $theme['taille_texte']."px; }\n";
+    }
+
+    /** @font-face des seules polices employées par le thème. */
+    private static function fonts(array $theme): string
+    {
+        $css = '';
+        foreach (array_unique([$theme['police_titres'], $theme['police_texte'], $theme['police_etiquettes']]) as $key) {
+            $font = self::POLICES[$key];
+            if (! $font['nom']) {
+                continue;
+            }
+            foreach (['latin-ext' => self::LATIN_EXT, 'latin' => self::LATIN] as $subset => $range) {
+                $css .= '@font-face { font-family: "'.$font['nom'].'"; font-style: normal; font-display: swap; font-weight: '.$font['graisses']
+                    .'; src: url("'.Assets::url("fonts/{$key}-{$subset}.woff2").'") format("woff2"); unicode-range: '.$range."; }\n";
+            }
+        }
+
+        return $css;
+    }
+
+    /** Fichier de la police principale du texte, préchargé par la mise en page. */
+    public static function preloadFont(?array $theme = null): ?string
+    {
+        $theme ??= self::current();
+        $key = $theme['police_texte'];
+
+        return self::POLICES[$key]['nom'] ? Assets::url("fonts/{$key}-latin.woff2") : null;
+    }
+}

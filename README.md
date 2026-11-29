@@ -11,7 +11,7 @@ Le CMS commun des sites marketing d'APPOLO : pages en blocs, guides, médiathèq
 | `docs` | Cadrage, guide d'édition. |
 | `docker`, `compose.yaml` | Environnement local. |
 
-Un site ne diffère d'un autre que par son contenu, ses réglages (Admin › Réglages) et, à partir du lot L2, son thème.
+Un site ne diffère d'un autre que par son contenu, ses réglages (Admin › Réglages) et son thème (préréglage et couleurs, Admin › Réglages › Thème).
 
 ## En local
 
@@ -49,4 +49,4 @@ Les tests sont dans `starter/tests` : ils exercent le paquet dans une vraie appl
 
 ## Lots
 
-L1 socle (fait), L2 blocs fusionnés et thème à jetons, L3 aperçu en direct, L4 fonctions communes, L5 paquet de site, L6 distribution et installateur, L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.
+L1 socle (fait), L2 blocs fusionnés et thème à jetons (fait), L3 aperçu en direct, L4 fonctions communes, L5 paquet de site, L6 distribution et installateur, L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.

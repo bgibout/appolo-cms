@@ -1,6 +1,6 @@
 @php($questions = array_values(array_filter($data['questions'] ?? [], fn ($q) => filled($q['question'] ?? null))))
 <div class="in">
-    <x-tete :titre="$data['titre'] ?? null" :options="['titre_centre' => $options['titre_centre'] ?? true]" />
+    <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :intro="$data['intro'] ?? null" :options="['titre_centre' => $options['titre_centre'] ?? true]" />
     <div class="faq">
         @foreach ($questions as $q)
             <details @if ($loop->first) open @endif><summary>{{ $q['question'] }}</summary><p>{!! nl2br(e($q['reponse'] ?? '')) !!}</p></details>

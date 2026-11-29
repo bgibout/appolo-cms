@@ -26,8 +26,9 @@ class Coordonnees extends Block
     public static function fields(): array
     {
         return [
-            TextInput::make('titre')->label('Titre de section')->default('Nous trouver')->maxLength(140),
+            Fields::row([TextInput::make('surtitre')->label('Surtitre')->maxLength(80), TextInput::make('titre')->label('Titre de section')->default('Nous trouver')->maxLength(140)]),
             Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300)->helperText('Les coordonnées viennent des réglages du site.'),
+            Fields::buttons(),
         ];
     }
 

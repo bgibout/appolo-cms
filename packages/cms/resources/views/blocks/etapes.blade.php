@@ -1,5 +1,5 @@
 <div class="in">
-    <x-tete :titre="$data['titre'] ?? null" :options="$options" />
+    <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :intro="$data['intro'] ?? null" :options="$options" />
     <ol class="steps">
         @foreach ($data['etapes'] ?? [] as $etape)
             <li class="step">

@@ -31,7 +31,7 @@ class Reassurance extends Block
     public static function fields(): array
     {
         return [
-            Repeater::make('elements')->label('Éléments')->minItems(2)->maxItems(4)->columns(2)->addActionLabel('Ajouter un élément')
+            Repeater::make('elements')->label('Éléments')->minItems(1)->maxItems(6)->columns(2)->addActionLabel('Ajouter un élément')
                 ->schema([Fields::icon(), TextInput::make('texte')->label('Texte')->required()->maxLength(80)]),
         ];
     }

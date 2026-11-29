@@ -2,6 +2,8 @@
 
 namespace Appolo\Cms\Blocks;
 
+use Appolo\Cms\Models\Setting;
+
 /** Liste des blocs disponibles dans l'éditeur de pages, dans l'ordre du sélecteur. */
 class Catalogue
 {
@@ -11,6 +13,7 @@ class Catalogue
         Reassurance::class,
         Texte::class,
         TexteVisuel::class,
+        Colonnes::class,
         Etapes::class,
         GrilleFonctions::class,
         CaptureAnnotee::class,
@@ -32,10 +35,28 @@ class Catalogue
         Galerie::class,
     ];
 
-    /** @return array<\Filament\Forms\Components\Builder\Block> */
-    public static function builderBlocks(): array
+    /**
+     * Blocs de l'éditeur : ceux que l'installation propose (Réglages › Blocs proposés), plus ceux que le contenu
+     * emploie déjà, pour qu'un bloc décoché reste modifiable là où il sert.
+     *
+     * @param  array<int, array{type?: string}>|null  $present  blocs du contenu en cours d'édition
+     * @return array<\Filament\Forms\Components\Builder\Block>
+     */
+    public static function builderBlocks(?array $present = null): array
     {
-        return array_map(fn (string $block) => $block::builderBlock(), self::BLOCKS);
+        $names = array_unique([...self::enabled(), ...collect($present ?? [])->pluck('type')->filter()->all()]);
+
+        return collect(self::BLOCKS)->filter(fn (string $block) => in_array($block::name(), $names, true))
+            ->map(fn (string $block) => $block::builderBlock())->values()->all();
+    }
+
+    /** @return list<string> noms des blocs proposés aux rédacteurs */
+    public static function enabled(): array
+    {
+        $all = array_map(fn (string $block) => $block::name(), self::BLOCKS);
+        $chosen = Setting::get('blocs');
+
+        return is_array($chosen) ? array_values(array_intersect($all, $chosen)) : $all;
     }
 
     /** @return class-string<Block>|null */

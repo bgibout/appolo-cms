@@ -2,20 +2,27 @@
 
 namespace Appolo\Cms\Filament\Pages;
 
+use Appolo\Cms\Blocks\Catalogue;
 use Appolo\Cms\Blocks\Fields;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Theme;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -92,6 +99,24 @@ class Reglages extends Page
                     Fields::buttons(),
                 ]),
             ]),
+            Section::make('Thème')->statePath('theme')->collapsed()->columns(3)
+                ->description('Couleurs, polices et arrondis du site. Une couleur laissée vide reprend celle du préréglage.')->schema([
+                    Select::make('preset')->label('Préréglage')->options(Theme::presetOptions())->default('appolo')->selectablePlaceholder(false)->live(),
+                    Select::make('mode')->label('Affichage')->options(Theme::MODES)->default('auto')->selectablePlaceholder(false),
+                    Select::make('rayon')->label('Arrondi des cartes')->options(Theme::RAYONS)->placeholder('Celui du préréglage'),
+                    Select::make('police_titres')->label('Police des titres')->options(Theme::fontOptions())->placeholder('Celle du préréglage'),
+                    Select::make('police_texte')->label('Police du texte')->options(Theme::fontOptions())->placeholder('Celle du préréglage'),
+                    Select::make('police_etiquettes')->label('Police des surtitres')->options(Theme::fontOptions())->placeholder('Celle du préréglage'),
+                    Select::make('boutons')->label('Forme des boutons')->options(Theme::BOUTONS)->placeholder('Celle du préréglage'),
+                    Fieldset::make('Couleurs en thème clair')->statePath('clair')->columns(4)->columnSpanFull()->schema(self::colorFields('clair')),
+                    Fieldset::make('Couleurs en thème sombre')->statePath('sombre')->columns(4)->columnSpanFull()->schema(self::colorFields('sombre')),
+                ]),
+            Section::make('Blocs proposés')->collapsed()
+                ->description('Les blocs que les rédacteurs peuvent ajouter. Un bloc décoché reste affiché dans les pages qui l\'emploient déjà.')->schema([
+                    CheckboxList::make('blocs')->hiddenLabel()->columns(3)->bulkToggleable()
+                        ->options(fn () => collect(Catalogue::BLOCKS)->mapWithKeys(fn (string $b) => [$b::name() => $b::label()])->all())
+                        ->afterStateHydrated(fn (CheckboxList $component, $state) => $component->state($state ?? array_map(fn (string $b) => $b::name(), Catalogue::BLOCKS))),
+                ]),
             Section::make('Référencement et mesure')->columns(2)->schema([
                 Fields::media('image_partage_media', 'Image de partage par défaut (1200 × 630)'),
                 TextInput::make('media_max_mo')->label('Poids maximal d\'un fichier (Mo)')->numeric()->minValue(1)->maxValue(60)->required(),
@@ -99,6 +124,14 @@ class Reglages extends Page
                     ->helperText('Collée telle quelle dans l\'en-tête des pages, en production seulement. Outil sans cookie conseillé (pas de bandeau à afficher).'),
             ]),
         ]);
+    }
+
+    /** Sélecteurs de couleur d'un mode, avec la valeur du préréglage en indication. */
+    private static function colorFields(string $mode): array
+    {
+        return collect(Theme::COULEURS)->map(fn (string $label, string $token) => ColorPicker::make($token)->label($label)
+            ->rule('regex:/^#[0-9a-fA-F]{6}$/')
+            ->placeholder(fn (Get $get) => Theme::PRESETS[$get('../preset') ?? 'appolo'][$mode][$token] ?? null))->values()->all();
     }
 
     public function content(Schema $schema): Schema
@@ -111,6 +144,7 @@ class Reglages extends Page
 
     public function save(): void
     {
+        // La liste des blocs est enregistrée telle quelle : un bloc d'une version suivante arrive décoché.
         Setting::put($this->form->getState());
         Notification::make()->success()->title('Réglages enregistrés')->send();
     }

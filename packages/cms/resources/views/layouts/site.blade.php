@@ -19,8 +19,12 @@
     <link rel="icon" href="{{ $icone->url() }}" @if ($icone->type === 'svg') type="image/svg+xml" @endif>
     <link rel="apple-touch-icon" href="{{ $icone->url() }}">
     @endif
-    <link rel="preload" href="{{ \Appolo\Cms\Support\Assets::url('fonts/figtree-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    @php($theme = \Appolo\Cms\Support\Theme::current())
+    @if ($police = \Appolo\Cms\Support\Theme::preloadFont($theme))
+        <link rel="preload" href="{{ $police }}" as="font" type="font/woff2" crossorigin>
+    @endif
     <link rel="stylesheet" href="{{ \Appolo\Cms\Support\Assets::url('css/site.css') }}">
+    <style id="cms-theme">{!! \Appolo\Cms\Support\Theme::css($theme) !!}</style>
     @foreach ($jsonLd ?? [] as $node)
     <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org'] + $node, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endforeach

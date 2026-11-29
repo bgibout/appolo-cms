@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Models;
 
+use Appolo\Cms\Casts\BlocksCast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,7 +31,7 @@ class Page extends Model
         return [
             'is_home' => 'boolean',
             'published_at' => 'datetime',
-            'blocks' => 'array',
+            'blocks' => BlocksCast::class,
             'seo' => 'array',
         ];
     }

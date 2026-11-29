@@ -1,8 +1,28 @@
 @php($cadre = $data['cadre'] ?? (! empty($data['en_ecran']) ? 'ecran' : 'image'))
+@if (($data['disposition'] ?? 'simple') === 'rangees')
+    {{-- Rangées alternées : le visuel change de côté à chaque rangée, en commençant par le côté choisi. --}}
+    <div class="in">
+        <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :intro="$data['texte'] ?? null" :options="$options" />
+        <div class="rangees">
+            @foreach ($data['rangees'] ?? [] as $i => $r)
+                <div class="split {{ ($i % 2 === 1) === (($data['cote'] ?? 'droite') === 'droite') ? 'rev' : '' }}">
+                    <div>
+                        @if (filled($r['etiquette'] ?? null))<span class="etiq">{{ $r['etiquette'] }}</span>@endif
+                        @if (filled($r['surtitre'] ?? null))<p class="eyebrow">{{ ! empty($data['numeroter']) ? ($i + 1).' · ' : '' }}{{ $r['surtitre'] }}</p>@endif
+                        <h2 class="t-moyen">{{ $r['titre'] ?? '' }}</h2>
+                        @if (filled($r['texte'] ?? null))<p class="lede">{{ $r['texte'] }}</p>@endif
+                    </div>
+                    <figure><x-media :class="($data['cadre'] ?? 'capture') === 'image' ? 'plain' : 'shot'" :id="$r['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />@if (filled($r['legende'] ?? null))<figcaption>{{ $r['legende'] }}</figcaption>@endif</figure>
+                </div>
+            @endforeach
+        </div>
+    </div>
+@else
 <div class="in split {{ ($data['cote'] ?? 'droite') === 'gauche' ? 'rev' : '' }}">
     <div>
+        @if (filled($data['etiquette'] ?? null))<span class="etiq">{{ $data['etiquette'] }}</span>@endif
         @if (filled($data['surtitre'] ?? null))<p class="eyebrow">{{ $data['surtitre'] }}</p>@endif
-        <h2>{{ $data['titre'] ?? '' }}</h2>
+        <h2 @class(['t-moyen' => ($data['taille'] ?? 'grand') === 'moyen'])>{{ $data['titre'] ?? '' }}</h2>
         @if (filled($data['texte'] ?? null))<p class="lede">{{ $data['texte'] }}</p>@endif
         @if (count($data['puces'] ?? []))
             <ul class="checks">@foreach ($data['puces'] as $puce)<li>{{ $puce }}</li>@endforeach</ul>
@@ -10,9 +30,8 @@
         @if (count($data['etiquettes'] ?? []))
             <ul class="chips">@foreach ($data['etiquettes'] as $e)<li>{{ $e }}</li>@endforeach</ul>
         @endif
-        @if (filled($data['bouton_libelle'] ?? null) && filled($data['bouton_lien'] ?? null))
-            <p class="more"><a class="btn s" href="{{ $data['bouton_lien'] }}">{{ $data['bouton_libelle'] }}</a></p>
-        @endif
+        @if (filled($data['note'] ?? null))<div class="note">{!! str($data['note'])->sanitizeHtml() !!}</div>@endif
+        <x-boutons :boutons="$data['boutons'] ?? []" />
     </div>
     @switch($cadre)
         @case('prix')
@@ -37,3 +56,4 @@
             <x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />
     @endswitch
 </div>
+@endif

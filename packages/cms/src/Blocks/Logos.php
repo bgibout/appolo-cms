@@ -4,6 +4,7 @@ namespace Appolo\Cms\Blocks;
 
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 
 /** Références clients : logo (ou nom en attendant), lien. Seules celles dont l'accord est coché s'affichent. */
@@ -28,7 +29,10 @@ class Logos extends Block
     {
         return [
             TextInput::make('surtitre')->label('Surtitre')->maxLength(80),
-            TextInput::make('titre')->label('Titre de section')->maxLength(140),
+            Fields::row([
+                TextInput::make('titre')->label('Titre de section')->maxLength(140),
+                Select::make('style')->label('Présentation')->options(['cartes' => 'Cartes (nom, précision, logo)', 'partenaires' => 'Logos seuls, en ligne'])->default('cartes')->selectablePlaceholder(false),
+            ]),
             Repeater::make('clients')->label('Clients')->minItems(1)->columns(2)->addActionLabel('Ajouter un client')->collapsible()
                 ->itemLabel(fn (array $state) => $state['nom'] ?? null)
                 ->schema([TextInput::make('nom')->label('Nom')->required()->maxLength(80), TextInput::make('precision')->label('Précision')->maxLength(80)->placeholder('Secteur, ville'), Fields::media('logo_media', 'Logo'), Fields::link(), Checkbox::make('accord')->label('Accord écrit du client pour être cité')->columnSpanFull()]),

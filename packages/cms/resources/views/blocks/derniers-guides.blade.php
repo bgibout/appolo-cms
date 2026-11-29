@@ -2,7 +2,7 @@
 @php($guides = \Appolo\Cms\Models\Guide::published()->when(filled($data['categorie'] ?? null), fn ($q) => $q->where('categorie', $data['categorie']))->latest('published_at')->limit((int) ($data['nombre'] ?? 3) ?: 3)->get())
 @if ($guides->isNotEmpty())
     <div class="in">
-        <x-tete :titre="$data['titre'] ?? 'Nos guides'" :options="$options" />
+        <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? 'Nos guides'" :options="$options" />
         <div class="guides">
             @foreach ($guides as $guide)
                 @include('cms::guides.carte', ['guide' => $guide])

@@ -140,18 +140,23 @@ class PagesTest extends TestCase
 
     public function test_chaque_bloc_du_catalogue_s_affiche_avec_son_exemple(): void
     {
-        $blocks = array_map(fn ($b) => ['type' => $b::name(), 'data' => $b::sample()], Catalogue::BLOCKS);
+        $blocks = [];
+        foreach (Catalogue::BLOCKS as $b) {
+            foreach ([$b::sample(), ...$b::variants()] as $data) {
+                $blocks[] = ['type' => $b::name(), 'data' => $data];
+            }
+        }
         $this->page(['blocks' => $blocks]);
 
         $response = $this->get('/tarifs')->assertOk();
-        foreach (Catalogue::BLOCKS as $block) {
-            $title = $block::sample()['titre'] ?? null;
+        foreach ($blocks as $block) {
+            $title = $block['data']['titre'] ?? null;
             // Sans média ni page choisie, ces blocs n'ont rien à montrer et ne s'affichent pas.
-            if ($title && ! in_array($block::name(), ['derniers_guides', 'cartes_secteurs', 'galerie', 'video'], true)) {
+            if ($title && ! in_array($block['type'], ['derniers_guides', 'galerie', 'video'], true) && ! ($block['type'] === 'cartes_secteurs' && empty($block['data']['autres']))) {
                 $response->assertSee(e($title), false);
             }
         }
-        $this->assertCount(23, Catalogue::BLOCKS);
+        $this->assertCount(24, Catalogue::BLOCKS);
     }
 
     public function test_faq_balisee_et_references_sans_accord_masquees(): void
