@@ -27,12 +27,15 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /** Guides de la rubrique /guides : rédigés en blocs, avec catégorie, chapô, FAQ, publication programmée et référencement. */
@@ -55,6 +58,7 @@ class GuideResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            View::make('cms::admin.apercu-page'),
             Tabs::make()->columnSpanFull()->persistTabInQueryString()->tabs([
                 Tab::make('Contenu')->icon(Heroicon::OutlinedSquares2x2)->schema([
                     Section::make()->columns(3)->schema([
@@ -75,8 +79,14 @@ class GuideResource extends Resource
                     ]),
                     Builder::make('blocks')->label('Blocs')->hiddenLabel()
                         ->blocks(fn (?Model $record) => Catalogue::builderBlocks($record?->blocks))
+                        ->blockPreviews()
+                        ->editAction(fn (Action $action) => $action->modalWidth(Width::Full)->modalSubmitActionLabel('Valider')
+                            // Filament remplit la fenêtre avec l'état brut du bloc : les listes simples y seraient enveloppées deux fois.
+                            ->fillForm(fn (array $arguments, Builder $component): array => $component->getChildSchema($arguments['item'])?->getStateSnapshot() ?? []))
+                        ->addAction(fn (Action $action) => $action->modalWidth(Width::Full))
+                        ->addBetweenAction(fn (Action $action) => $action->modalWidth(Width::Full))
                         ->blockPickerColumns(3)->blockNumbers(false)
-                        ->collapsible()->collapsed(fn (string $operation) => $operation === 'edit')
+                        ->collapsible()
                         ->cloneable()->reorderableWithDragAndDrop()
                         ->addActionLabel('Ajouter un bloc')->addBetweenActionLabel('Insérer un bloc ici')
                         ->default([]),
@@ -148,5 +158,17 @@ class GuideResource extends Resource
             'create' => CreateGuide::route('/create'),
             'edit' => EditGuide::route('/{record}/edit'),
         ];
+    }
+
+    /** Document HTML de la page entière pour l'aperçu côte à côte, d'après l'état non enregistré du formulaire. */
+    public static function apercuDocument(array $etat, ?Model $record): string
+    {
+        $modele = $record ? $record->replicate() : new Guide;
+        if ($record) {
+            $modele->setAttribute($modele->getKeyName(), $record->getKey());
+        }
+        $modele->forceFill(Arr::only($etat, $modele->getFillable()));
+
+        return view('cms::guides.show', GuideController::viewData($modele, preview: true))->render();
     }
 }

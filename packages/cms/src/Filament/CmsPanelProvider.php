@@ -11,6 +11,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -30,6 +31,7 @@ class CmsPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('cms::admin.apercu-assets'))
             ->login()
             ->passwordReset()
             ->brandName(fn () => rescue(fn () => Setting::siteName(), 'APPOLO CMS', report: false).' · site')

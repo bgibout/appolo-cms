@@ -107,10 +107,10 @@ a{color:var(--accent)}
 
 <main>
 <header class="top">
-  <p class="eyebrow">Note de cadrage · v1.3</p>
+  <p class="eyebrow">Note de cadrage · v1.4</p>
   <h1>APPOLO CMS</h1>
   <p class="lede">L'éditeur de pages à blocs créé pour IrisPlay et recopié dans Concours en ligne et OSCAR devient un produit à part. Il aura une seule bibliothèque de blocs, un aperçu en direct, un format d'import/export, une installation en une commande et des mises à jour pilotées depuis backup.appolo.fr.</p>
-  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 et L2 faits</span></div>
+  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 à L3 faits</span></div>
 </header>
 
 <section id="objet">
@@ -264,9 +264,10 @@ a{color:var(--accent)}
 <div class="flow">
   <div class="step"><span class="n">dans la liste</span><b>Aperçu de chaque bloc</b><span>Chaque bloc replié s'affiche tel qu'il sera publié, avec le CSS du site, dans une iframe isolée de l'admin. Un clic ouvre son formulaire.</span></div>
   <div class="step"><span class="n">pendant la saisie</span><b>Mise à jour en direct</b><span>L'aperçu du bloc se redessine environ une demi-seconde après la dernière frappe, sans enregistrer la page.</span></div>
-  <div class="step"><span class="n">côte à côte</span><b>Page entière</b><span>Le bouton « Aperçu côte à côte » ouvre la page complète à droite, qui défile jusqu'au bloc en cours et le signale par un liseré. Bascule ordinateur, tablette et téléphone.</span></div>
+  <div class="step"><span class="n">côte à côte</span><b>Page entière</b><span>Le bouton « Côte à côte » de l'en-tête ouvre la page complète à droite, qui défile jusqu'au bloc en cours et le signale par un liseré. Bascule ordinateur, tablette et téléphone.</span></div>
 </div>
 <p>Filament 5 sait déjà remplacer un bloc replié par son aperçu (<code>Builder::blockPreviews()</code>, vérifié dans le code). Le paquet y branche le rendu réel : le même gabarit que la page publique, dans une iframe qui charge la feuille du thème. Le rendu se fait côté serveur, à partir de l'état non enregistré du formulaire. L'aperçu signé d'une heure, à envoyer pour validation, est gardé.</p>
+<p><b>Fait au lot L3 (29/11/2026).</b> Les trois aperçus sont en place pour les pages et les guides. Une frappe se voit en 0,9 s environ dans la fenêtre de saisie, et autant dans la page entière. La fenêtre de saisie d'un bloc s'ouvre en pleine largeur : champs à gauche, aperçu à droite. Quand le panneau côte à côte est ouvert, elle se range à sa gauche et c'est la page entière qui montre le bloc. Au passage, un défaut de Filament a été corrigé : à l'ouverture d'un bloc, ses listes simples (preuves, puces) étaient enveloppées deux fois, ce qui cassait l’aperçu et risquait d’abîmer la saisie validée. La fenêtre part désormais de l'état mis en forme du bloc. Six tests couvrent le lot.</p>
 </section>
 
 <section id="paquet-site">
@@ -396,7 +397,7 @@ a{color:var(--accent)}
 <div class="lots">
   <div class="lot"><span class="id">L1</span><h3>Socle du paquet et appli de départ <span class="pill ok">fait</span></h3><p>Moteur d'irisv2-site extrait dans <code>packages/cms</code> : modèles, migrations, extension Filament, rendu, médiathèque, menus, redirections, révisions, SEO. Appli de départ, CI.</p><p class="done">l'appli de départ sert un site sans aucun code propre, et les tests repris d'irisv2-site passent.</p></div>
   <div class="lot"><span class="id">L2</span><h3>Bibliothèque de blocs et thème à jetons <span class="pill ok">fait</span></h3><p>Fusion champ par champ, CSS à jetons, catalogue coché par installation, versions de schéma et convertisseurs, page de démonstration.</p><p class="done">chaque bloc s'affiche correctement avec les thèmes IrisPlay, Concours et OSCAR, en clair et en sombre.</p></div>
-  <div class="lot"><span class="id">L3</span><h3>Aperçu en direct</h3><p>Aperçu de chaque bloc dans l'éditeur, page entière côte à côte, trois largeurs.</p><p class="done">une saisie se voit dans l'aperçu en moins d'une seconde, sans enregistrer.</p></div>
+  <div class="lot"><span class="id">L3</span><h3>Aperçu en direct <span class="pill ok">fait</span></h3><p>Aperçu de chaque bloc dans l'éditeur, page entière côte à côte, trois largeurs.</p><p class="done">une saisie se voit dans l'aperçu en moins d'une seconde, sans enregistrer.</p></div>
   <div class="lot"><span class="id">L4</span><h3>Fonctions communes</h3><p>Formulaires réglables, envoi vers Gestion, anti-spam, guides, audit SEO, visuels à adresse constante.</p><p class="done">une demande de démo arrive dans le Gestion local avec la source de l'installation.</p></div>
   <div class="lot"><span class="id">L5</span><h3>Paquet de site</h3><p>Format <code>appolo-cms/1</code>, export, import en trois modes, simulation et différences, annulation, commandes et écrans.</p><p class="done">un aller-retour export → import sur un CMS vierge redonne un site identique, captures à l'appui.</p></div>
   <div class="lot"><span class="id">L6</span><h3>Distribution, installateur et agent de mise à jour</h3><p>Archive signée par la CI, <code>installer.sh</code>, <code>installer.php</code>, dossiers <code>releases/</code>, <code>shared/</code> et <code>current</code>, mise à jour avec retour arrière automatique.</p><p class="done">installation et mise à jour réussies sur le nouvel hébergement CloudPanel, dont un retour arrière provoqué.</p></div>
@@ -413,6 +414,7 @@ a{color:var(--accent)}
 <thead><tr><th>Point</th><th>À trancher</th><th>État</th></tr></thead>
 <tbody>
 <tr><td>Dépôt</td><td>Créé sur github.com/bgibout/appolo-cms.</td><td><span class="pill ok">fait</span></td></tr>
+<tr><td>Site appolo.fr</td><td>À migrer aussi (demande du 29/11/2026), avec un nouveau design. Site actuel sous Bolt CMS : quatre pages de service (sites web, studio graphique, applications, communication) bâties sur le même plan (étapes numérotées puis projets liés), L'agence, Clients, Contact (formulaire Gestion), pages légales et un portfolio (liste de projets et fiches : contexte, points forts, accompagnement, équipe, outils techniques, projets liés). Il faut au CMS un type de contenu « Réalisations », sur le modèle des Guides, et un bloc « Dernières réalisations ». À placer dans L4 ; la migration du site rejoint L10.</td><td><span class="pill warn">à planifier</span></td></tr>
 <tr><td>Site témoin</td><td>IrisPlay proposé pour essayer d'abord chaque version mineure ou majeure.</td><td><span class="pill info">proposé</span></td></tr>
 <tr><td>Hébergement</td><td>Tous les sites passent sur un nouvel hébergement CloudPanel, avec des réglages et des procédures harmonisés. La racine web de chaque site (« Root Directory ») pointe sur <code>current/public</code>.</td><td><span class="pill ok">décidé</span></td></tr>
 <tr><td>Clé de signature</td><td>Clé privée gardée dans un secret GitHub de l'environnement « release », copie chiffrée hors ligne. Procédure de remplacement à écrire.</td><td><span class="pill info">L6</span></td></tr>

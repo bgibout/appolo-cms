@@ -22,6 +22,13 @@ Un compte créé avec `php artisan make:filament-user` est administrateur. Les a
 - **Référencement** : titre pour Google (60 caractères), description (155), image de partage, adresse canonique, noindex.
 - Une seule page d'accueil (adresse `/`) : en cocher une autre fait passer l'ancienne à `/accueil-precedent`.
 
+### Aperçu en direct
+
+- **Blocs repliés** : chaque bloc de la liste montre son rendu réel, réduit, avec la feuille et le thème du site. Un clic sur le crayon ouvre sa fenêtre de saisie.
+- **Fenêtre de saisie** : les champs à gauche, l'aperçu du bloc à droite, redessiné moins d'une seconde après chaque frappe. Rien n'est enregistré : « Valider » reporte la saisie dans la page, « Enregistrer » l'enregistre.
+- **Côte à côte** (bouton d'en-tête, pages et guides) : la page entière à droite du formulaire, en largeur ordinateur, tablette ou téléphone. Elle suit le formulaire non enregistré. Pendant la saisie d'un bloc, la fenêtre se range à gauche, le bloc est signalé d'un liseré orange et la page défile jusqu'à lui. Le panneau reste ouvert d'une page à l'autre dans l'onglet.
+- Sous 1100 px de large, le panneau prend tout l'écran ; la fenêtre de saisie garde son propre aperçu.
+
 ## Catalogue des blocs
 
 Chaque bloc a un exemple et ses variantes sur la page « Démonstration des blocs » (`php artisan db:seed --class='Appolo\Cms\Database\Seeders\DemoSeeder'`).
@@ -64,6 +71,8 @@ Un bloc entre toujours dans le paquet (`packages/cms`), jamais dans un site.
 1. Une classe dans `packages/cms/src/Blocks` qui étend `Block` : `name()`, `label()`, `icon()`, `fields()`, `sample()`, et `variants()` pour ses autres présentations.
 2. Son gabarit `packages/cms/resources/views/blocks/{name-avec-tirets}.blade.php` (variables `$data`, `$options` et `$page`). Un gabarit qui ne produit rien n'ouvre pas de section. Son CSS n'emploie que les jetons du thème (`var(--brand)`, `var(--r)`…), jamais une couleur en dur.
 3. Une ligne dans `Catalogue::BLOCKS`. Le test « chaque bloc du catalogue s'affiche » vérifie l'exemple et chaque variante.
+
+L'aperçu de l'éditeur (`Support\Apercu`) affiche le bloc sans rien à ajouter. Il passe par une iframe où les scripts ne tournent pas : le gabarit doit s'afficher correctement sans JavaScript.
 
 ### Changer les champs d'un bloc
 

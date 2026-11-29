@@ -38,9 +38,15 @@ class PageController
 
     private function render(Page $page, bool $preview = false): Response
     {
+        return response()->view('cms::page', self::viewData($page, $preview));
+    }
+
+    /** Variables du gabarit d'une page, reprises par l'aperçu en direct de l'éditeur. */
+    public static function viewData(Page $page, bool $preview = false): array
+    {
         $title = $page->seo('title') ?: $page->title.($page->is_home ? '' : ' · '.Setting::siteName());
 
-        return response()->view('cms::page', [
+        return [
             'page' => $page,
             'title' => $title,
             'description' => $page->seo('description'),
@@ -48,12 +54,12 @@ class PageController
             'noindex' => $preview || $page->seo('noindex'),
             'shareImage' => $page->seo('image_media') ?: Setting::get('image_partage_media'),
             'preview' => $preview,
-            'jsonLd' => $this->jsonLd($page),
-        ]);
+            'jsonLd' => self::jsonLd($page),
+        ];
     }
 
     /** Données structurées : l'éditeur et le logiciel sur l'accueil, l'éditeur sur À propos, l'offre sur Tarifs, le fil d'Ariane ailleurs. */
-    private function jsonLd(Page $page): array
+    private static function jsonLd(Page $page): array
     {
         $nodes = [];
         if ($page->is_home || $page->path === '/a-propos') {

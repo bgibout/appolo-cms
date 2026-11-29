@@ -9,4 +9,5 @@ Lire `README.md` et la note de cadrage `docs/cadrage-appolo-cms.html` avant de r
 - Données des blocs : garder les clés existantes (les sites actuels seront migrés avec leurs données). Renommer ou restructurer un champ : monter `version()` du bloc et traduire dans `upgrade()` (voir `TexteVisuel` v2, `Blocks\Schema`, cast `BlocksCast`). Nouvelle présentation d'un bloc : l'ajouter à `variants()`, elle passe dans la démonstration et le test de rendu.
 - CSS : uniquement les jetons du thème (`Support\Theme`, préréglages APPOLO, IrisPlay, OSCAR), jamais une couleur en dur. Vérifier chaque variante avec `?theme=…&mode=sombre` connecté à l'admin.
 - Hébergement cible : CloudPanel (Nginx, Root Directory sur `current/public`), mêmes réglages et procédures pour tous les sites.
+- Aperçu en direct de l'éditeur (`Support\Apercu`, trait `ApercuEnDirect`, vues `admin/apercu-*`) : un gabarit de bloc doit s'afficher sans JavaScript (iframe sans scripts). Tests dans `ApercuTest`.
 - Interface, textes et commentaires en français.

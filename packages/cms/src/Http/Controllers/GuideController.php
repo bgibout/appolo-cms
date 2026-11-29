@@ -47,7 +47,13 @@ class GuideController
 
     private function render(Guide $guide, bool $preview = false): Response
     {
-        return response()->view('cms::guides.show', [
+        return response()->view('cms::guides.show', self::viewData($guide, $preview));
+    }
+
+    /** Variables du gabarit d'un guide, reprises par l'aperçu en direct de l'éditeur. */
+    public static function viewData(Guide $guide, bool $preview = false): array
+    {
+        return [
             'guide' => $guide,
             'title' => $guide->seo('title') ?: $guide->title.' · '.Setting::siteName(),
             'description' => $guide->seo('description') ?: Str::limit((string) $guide->chapo, 155),
@@ -61,7 +67,7 @@ class GuideController
                 Seo::breadcrumb([['Accueil', '/'], ['Guides', '/guides'], [$guide->title, $guide->path()]]),
                 Seo::faq($guide->questions()),
             ])),
-        ]);
+        ];
     }
 
     public static function previewUrl(Guide $guide): string

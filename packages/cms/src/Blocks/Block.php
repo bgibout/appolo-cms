@@ -6,6 +6,9 @@ use Filament\Forms\Components\Builder\Block as BuilderBlock;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Hidden;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\View;
 
 /**
  * Un type de bloc de page : ses champs dans l'admin, son gabarit (resources/views/blocks/{name}.blade.php)
@@ -79,6 +82,13 @@ abstract class Block
                 return static::label().($title !== '' ? ' · '.str($title)->limit(60) : '');
             })
             ->icon(static::icon())
-            ->schema([...static::fields(), Fields::options(), Hidden::make('_v')->default(static::version())->dehydrateStateUsing(fn () => static::version())]);
+            ->preview('cms::admin.apercu-item')
+            ->schema([
+                Grid::make(['default' => 1, 'xl' => 5])->extraAttributes(['class' => 'cms-bloc-grille'])->schema([
+                    Group::make([...static::fields(), Fields::options()])->columnSpan(['default' => 1, 'xl' => 2]),
+                    View::make('cms::admin.apercu-modale')->viewData(['type' => static::name()])->columnSpan(['default' => 1, 'xl' => 3]),
+                ]),
+                Hidden::make('_v')->default(static::version())->dehydrateStateUsing(fn () => static::version()),
+            ]);
     }
 }

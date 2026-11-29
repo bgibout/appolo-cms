@@ -19,7 +19,7 @@
             ['clair' => '', 'teinte' => 't', 'sombre' => 'd', 'bleu' => 'b'][$options['fond'] ?? 'clair'] ?? '',
             'esp-'.($options['espacement'] ?? 'normal'),
             $class::sectionClass($data),
-        ]) @if (filled($options['ancre'] ?? null)) id="{{ $options['ancre'] }}" @endif>
+        ]) @if (filled($options['ancre'] ?? null)) id="{{ $options['ancre'] }}" @endif @isset($block['_i']) data-cms-bloc="{{ $block['_i'] }}" @endisset>
             {!! $html !!}
         </section>
     @endforeach
