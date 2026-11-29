@@ -82,8 +82,8 @@ footer{font:13px var(--mono);color:var(--muted);border-top:1px solid var(--line)
   <h2>Préalables, avant le premier site</h2>
   <ul>
     <li><b>L7c terminé</b> (fait le 30/11/2026) : tournée des correctifs, site témoin (IrisPlay) et alertes. Sans eux, chaque nouveau site augmente le suivi manuel.</li>
-    <li><b>Mémoire de jessie</b> : la machine a 2 vCPU, 3,7 Go de mémoire dont 1,8 Go disponibles, et 27 Go libres sur le disque. Six sites de plus, chacun avec son pool PHP-FPM, justifient de passer à 8 Go avant L9.</li>
-    <li><b>Convertisseur</b> d'un site irisv2-site vers un paquet <code>appolo-cms/1</code> : un seul outil pour IrisPlay, Concours et OSCAR, qui partagent la même base, avec une table de correspondance par bloc.</li>
+    <li><b>Mémoire de jessie</b> (faite le 30/11/2026) : passée de 2 vCPU et 3,7 Go à 4 vCPU et 8 Go par Bernard ; sites vérifiés après le redémarrage.</li>
+    <li><b>Convertisseur</b> (fait le 30/11/2026, <code>cms:convertir</code>) d'un site irisv2-site vers un paquet <code>appolo-cms/1</code> : un seul outil pour IrisPlay, Concours et OSCAR, qui partagent la même base, avec une table de correspondance par bloc.</li>
     <li><b>Outil de comparaison</b> : captures de toutes les URL du sitemap, en ordinateur et en mobile, ancien site contre nouveau, avec un rapport des écarts au-dessus de la tolérance retenue.</li>
     <li><b>Destination de formulaire « appli »</b> dans le CMS : envoi signé vers une URL, en plus de Gestion et de l'e-mail. Il sert à portail.pro.</li>
   </ul>
@@ -120,7 +120,7 @@ footer{font:13px var(--mono);color:var(--muted);border-top:1px solid var(--line)
   <h2>Points ouverts</h2>
   <div class="tab"><table>
     <tr><th>Point</th><th>À trancher</th><th>Quand</th></tr>
-    <tr><td>Mémoire de jessie</td><td>Passer à 8 Go, ou déplacer d'autres services.</td><td><span class="pill p-acc">avant L9</span></td></tr>
+    <tr><td>Mémoire de jessie</td><td>Passée à 8 Go et 4 vCPU le 30/11/2026.</td><td><span class="pill p-acc">fait</span></td></tr>
     <tr><td>Adresse de recette</td><td>Sous-domaine temporaire par site (par exemple nouveau.irisplay.fr) ou accès par fichier hosts.</td><td><span class="pill p-wait">L8</span></td></tr>
     <tr><td>Demandes de Mon-GE</td><td>Proposé : vers Gestion, comme IrisPlay, OSCAR et Concours (aujourd'hui, simple e-mail).</td><td><span class="pill p-wait">L10a</span></td></tr>
     <tr><td>Pages de portail.pro gardées dans l'appli</td><td>Sous-domaine qui les accueille (CGV versionnées, désinscription, image de partage) et redirections depuis l'apex.</td><td><span class="pill p-wait">L10b</span></td></tr>
