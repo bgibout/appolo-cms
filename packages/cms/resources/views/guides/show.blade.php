@@ -1,6 +1,8 @@
 @extends('cms::layouts.site')
 
 @section('content')
+    {{-- Mise en page de lecture : en-tête et textes dans une colonne centrée, visuels et grilles sur toute la largeur. --}}
+    <div class="lecture">
     @php($blocks = $guide->visibleBlocks())
     <section class="sec esp-compact guide-head">
         <div class="in">
@@ -55,4 +57,5 @@
             </div>
         </section>
     @endif
+    </div>
 @endsection

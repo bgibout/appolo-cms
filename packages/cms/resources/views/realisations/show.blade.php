@@ -1,6 +1,8 @@
 @extends('cms::layouts.site')
 
 @section('content')
+    {{-- Mise en page de lecture : en-tête et textes dans une colonne centrée, visuels et grilles sur toute la largeur. --}}
+    <div class="lecture">
     @php($blocks = $realisation->visibleBlocks())
     @php($labels = $realisation->serviceLabels())
     <section class="sec esp-compact real-head">
@@ -65,4 +67,5 @@
             </div>
         </section>
     @endif
+    </div>
 @endsection

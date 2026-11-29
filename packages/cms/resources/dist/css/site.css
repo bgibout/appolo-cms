@@ -690,3 +690,7 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .real-outils li { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); font-size: 14px; font-weight: 600; }
 .reals-all { margin: 26px 0 0; }
 .reals-all a { color: var(--brand-text); font-weight: 600; text-decoration: none; }
+
+/* Guides et réalisations : colonne de lecture centrée (en-tête, textes), visuels, cartes et tableaux sur toute la largeur. */
+.lecture .bloc-texte .prose, .lecture .guide-head .prose, .lecture .guide-cover, .lecture .real-titre, .lecture .real-meta { margin-inline: auto; }
+.lecture .real-titre, .lecture .real-meta, .lecture .bloc-texte .prose:not(.encadre) { max-width: 760px; }
