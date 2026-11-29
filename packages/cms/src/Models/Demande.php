@@ -7,14 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 
 /**
- * Demande de démo ou de devis envoyée depuis le site. Elle est gardée trois ans après sa création
+ * Demande de démo, de devis ou prise de contact envoyée depuis le site. Elle est gardée trois ans après sa création
  * (page Confidentialité), puis supprimée par « php artisan model:prune ».
  */
 class Demande extends Model
 {
     use Prunable;
 
-    public const TYPES = ['demo' => 'Démo', 'devis' => 'Devis'];
+    public const TYPES = ['demo' => 'Démo', 'devis' => 'Devis', 'contact' => 'Contact'];
+
+    /** Intitulé complet de chaque type, pour les e-mails et la note envoyée à Gestion. */
+    public const INTITULES = ['demo' => 'Demande de démo', 'devis' => 'Demande de devis', 'contact' => 'Prise de contact'];
 
     public const STATUTS = ['nouvelle' => 'Nouvelle', 'en-cours' => 'En cours', 'traitee' => 'Traitée', 'sans-suite' => 'Sans suite'];
 
@@ -30,6 +33,17 @@ class Demande extends Model
     public function prunable(): Builder
     {
         return static::where('created_at', '<', now()->subYears(3));
+    }
+
+    public function intitule(): string
+    {
+        return self::INTITULES[$this->type] ?? self::INTITULES['demo'];
+    }
+
+    /** Sujet court : « Démo IrisPlay », « Devis IrisPlay », « Contact IrisPlay ». */
+    public function sujet(): string
+    {
+        return (self::TYPES[$this->type] ?? self::TYPES['demo']).' '.Setting::siteName();
     }
 
     public function nomComplet(): string

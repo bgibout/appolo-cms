@@ -6,6 +6,7 @@ use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Menu;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
 
 /**
@@ -26,6 +27,11 @@ class MediaUsage
         foreach (Guide::query()->get(['id', 'title', 'cover_media', 'blocks', 'seo']) as $guide) {
             if (in_array($media->id, self::ids(['cover_media' => $guide->cover_media, 'blocks' => $guide->blocks, 'seo' => $guide->seo]), true)) {
                 $found[] = 'Guide « '.$guide->title.' »';
+            }
+        }
+        foreach (Realisation::query()->get(['id', 'title', 'cover_media', 'blocks', 'seo']) as $realisation) {
+            if (in_array($media->id, self::ids(['cover_media' => $realisation->cover_media, 'blocks' => $realisation->blocks, 'seo' => $realisation->seo]), true)) {
+                $found[] = 'Réalisation « '.$realisation->title.' »';
             }
         }
         foreach (Menu::query()->get() as $menu) {

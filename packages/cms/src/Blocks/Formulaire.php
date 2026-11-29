@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Blocks;
 
+use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Page;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -15,7 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * Formulaire de demande de démo ou de devis, envoyé vers APPOLO Gestion (DemandeController).
+ * Formulaire de demande de démo, de devis ou de prise de contact, envoyé vers APPOLO Gestion (DemandeController).
  * Champs fixes : prénom, nom, e-mail, téléphone, structure, fonction, message, consentement. Le reste de la
  * structure se règle dans le bloc : textes, étapes affichées à côté, intitulé de la structure, téléphone
  * obligatoire ou non, et champs complémentaires (texte, liste, nombre, mois, date, zone de texte), enregistrés
@@ -43,7 +44,12 @@ class Formulaire extends Block
     public static function fields(): array
     {
         return [
-            Fields::row([Select::make('type')->label('Formulaire')->options(['demo' => 'Demande de démo', 'devis' => 'Demande de devis'])->required()->default('demo')->selectablePlaceholder(false), Select::make('page_merci')->label('Page de remerciement')->options(fn () => Page::query()->orderBy('path')->pluck('path', 'id')->all())->searchable()]),
+            Fields::row([Select::make('type')->label('Formulaire')->options(Demande::INTITULES)->required()->default('demo')->live()
+                ->afterStateUpdated(function (?string $state, $set) {
+                    // Prise de contact : téléphone et structure deviennent facultatifs (modifiables ensuite).
+                    $set('telephone_obligatoire', $state === 'demo');
+                    $set('societe_obligatoire', $state !== 'contact');
+                })->selectablePlaceholder(false), Select::make('page_merci')->label('Page de remerciement')->options(fn () => Page::query()->orderBy('path')->pluck('path', 'id')->all())->searchable()]),
             TextInput::make('titre')->label('Titre')->maxLength(140),
             Textarea::make('texte')->label('Texte d\'accompagnement')->rows(2)->maxLength(400),
             Fields::row([
@@ -59,8 +65,9 @@ class Formulaire extends Block
                 ]),
                 Fields::row([
                     Toggle::make('telephone_obligatoire')->label('Téléphone obligatoire')->default(true),
+                    Toggle::make('societe_obligatoire')->label('Structure obligatoire')->default(true),
                     TextInput::make('libelle_message')->label('Intitulé du message')->maxLength(60)->placeholder('Votre projet (facultatif)'),
-                ]),
+                ], 3),
                 Repeater::make('champs')->label('Champs complémentaires')->defaultItems(0)->maxItems(8)->reorderable()->collapsible()
                     ->itemLabel(fn (array $state) => filled($state['libelle'] ?? null) ? $state['libelle'] : null)
                     ->addActionLabel('Ajouter un champ')
@@ -85,6 +92,12 @@ class Formulaire extends Block
         return ['type' => 'demo', 'page_merci' => null, 'titre' => 'Demander une démo', 'texte' => '30 minutes en visio, avec des exemples de votre secteur.',
             'etapes_titre' => 'Pendant la démo', 'etapes' => ['Nous partons de votre besoin.', 'Nous vous montrons l\'outil en situation.', 'Nous répondons à vos questions.'],
             'telephone_obligatoire' => true, 'champs' => [['libelle' => 'Secteur', 'type' => 'liste', 'obligatoire' => false, 'choix' => ['Commerce', 'Collectivité', 'Autre']]]];
+    }
+
+    public static function variants(): array
+    {
+        return [['type' => 'contact', 'titre' => 'Nous écrire', 'texte' => 'Une question, un projet ? Nous répondons sous un jour ouvré.',
+            'telephone_obligatoire' => false, 'societe_obligatoire' => false, 'libelle_message' => 'Votre message']];
     }
 
     /**

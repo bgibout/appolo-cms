@@ -86,6 +86,7 @@ Les données d'un bloc gardent la version de son schéma (`_v`). Ajouter un cham
 - Texte alternatif obligatoire pour une image, légende, crédit, dossier, point focal (position du sujet au recadrage).
 - « Utilisé dans » liste les pages, menus et réglages qui l'emploient ; un média utilisé ne peut pas être supprimé.
 - « Remplacer le fichier » garde la même adresse (utile pour une capture de l'appli mise à jour). Le nouveau fichier doit être du même type.
+- Pour une série de visuels fournis (captures refaites, maquette) : `php artisan cms:visuels {dossier}`. Chaque fichier remplace le média de même nom d'origine, à la même adresse, s'il a changé depuis le dernier passage (`--tout` reprend tout, `--simulation` montre ce qui serait fait). Un `textes.json` dans le dossier donne les textes alternatifs. Un fichier sans média correspondant est signalé, jamais créé.
 - Dans un bloc, le sélecteur de média permet aussi d'envoyer un fichier sans quitter la page.
 
 ## Menus
@@ -112,13 +113,23 @@ Admin › Guides. Un guide se rédige comme une page (blocs), avec en plus :
 Statuts : brouillon, publié, ou programmé à une date. Le bouton « Aperçu » montre un brouillon sans le publier. Avant une mise en ligne, `php artisan cms:audit-seo` doit finir sans erreur.
 
 
+## Réalisations
+
+Rubrique de portfolio, à activer dans Admin › Réglages › Réalisations. Désactivée, elle n'apparaît ni sur le site (/realisations répond 404) ni dans l'admin. Les réglages donnent aussi le titre de la rubrique, sa présentation, la liste des **services**, qui servent de filtres (/realisations?service=…), et l'appel à l'action placé sous chaque fiche.
+
+Une réalisation se rédige comme une page (blocs : contexte, points forts, accompagnement…), avec en plus le client, l'année, les services, l'image principale, le lien vers le projet en ligne, le chapô, l'équipe du projet (nom et rôle) et les outils. « Mettre en avant » la place en tête de la liste et du bloc. La fiche est balisée pour Google (CreativeWork) et propose « Autres réalisations », celles qui partagent un service d'abord.
+
+Le bloc **« Dernières réalisations »** montre les dernières réalisations (mises en avant d'abord), celles d'un service, ou un choix fait à la main dans l'ordre voulu.
+
 ## Formulaires
 
-Le bloc « Formulaire » envoie une demande de démo ou de devis vers APPOLO Gestion, avec un e-mail de secours si Gestion ne la prend pas. Les champs fixes sont le prénom, le nom, l'e-mail, le téléphone, la structure, la fonction, le message et le consentement. Tout le reste se règle dans le bloc :
+Le bloc « Formulaire » envoie une demande de démo, de devis ou une prise de contact vers APPOLO Gestion, avec un e-mail de secours si Gestion ne la prend pas. Les champs fixes sont le prénom, le nom, l'e-mail, le téléphone, la structure, la fonction, le message et le consentement. Tout le reste se règle dans le bloc :
 
 - titre, texte, étapes affichées à côté du formulaire et message après l'envoi ;
 - dans « Structure du formulaire » : l'intitulé du champ « Structure » et son exemple, le téléphone obligatoire ou non, l'intitulé du message ;
 - jusqu'à 8 **champs complémentaires** : texte court, texte long, liste de choix, nombre, mois, date ou case à cocher, obligatoires ou non, avec une aide.
+
+**Prise de contact** : la structure et le téléphone deviennent facultatifs, le message obligatoire. Le sujet envoyé à Gestion est « Contact {nom du site} ». Chaque réglage reste modifiable dans « Structure du formulaire » (« Structure obligatoire », « Téléphone obligatoire »).
 
 Les réponses aux champs complémentaires sont gardées avec la demande sous leur libellé (« Secteur : Commerce »), affichées dans Admin › Demandes et transmises à Gestion. La structure est relue dans la page publiée, jamais dans ce que le navigateur envoie : changer un libellé ne touche pas aux demandes déjà reçues.
 

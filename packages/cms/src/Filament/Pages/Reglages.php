@@ -14,6 +14,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -99,6 +100,21 @@ class Reglages extends Page
                     Fields::buttons(),
                 ]),
             ]),
+            Section::make('Réalisations')->columns(2)->collapsed()
+                ->description('Portfolio du site : liste /realisations et fiches projet. Désactivée, la rubrique n\'apparaît ni sur le site ni dans l\'admin.')->schema([
+                    Toggle::make('realisations_actives')->label('Rubrique Réalisations activée')->columnSpanFull(),
+                    TextInput::make('realisations_titre')->label('Titre de la rubrique')->required()->maxLength(80),
+                    Textarea::make('realisations_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300),
+                    Repeater::make('realisations_services')->label('Services (filtres de la liste)')->columns(2)->columnSpanFull()->defaultItems(0)->addActionLabel('Ajouter un service')->schema([
+                        TextInput::make('cle')->label('Clé')->required()->maxLength(30)->rule('regex:/^[a-z0-9-]+$/')->helperText('Dans l\'adresse : /realisations?service=…'),
+                        TextInput::make('libelle')->label('Libellé')->required()->maxLength(60),
+                    ]),
+                    Group::make()->statePath('realisations_appel')->columnSpanFull()->schema([
+                        TextInput::make('titre')->label('Appel à l\'action sous les réalisations : titre')->maxLength(140)->helperText('Vide : pas d\'appel à l\'action.'),
+                        Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300),
+                        Fields::buttons(),
+                    ]),
+                ]),
             Section::make('Thème')->statePath('theme')->collapsed()->columns(3)
                 ->description('Couleurs, polices et arrondis du site. Une couleur laissée vide reprend celle du préréglage.')->schema([
                     Select::make('preset')->label('Préréglage')->options(Theme::presetOptions())->default('appolo')->selectablePlaceholder(false)->live(),

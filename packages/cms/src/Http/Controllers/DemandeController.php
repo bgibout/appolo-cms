@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Demandes de démo et de devis : validées, enregistrées (admin › Demandes), puis transmises à APPOLO Gestion
+ * Demandes de démo, de devis et de contact : validées, enregistrées (admin › Demandes), puis transmises à APPOLO Gestion
  * après la réponse au visiteur, ou à défaut par e-mail à l'équipe. Anti-spam sans captcha tiers (Appolo\Cms\Support\AntiSpam) :
  * champ piège, délai minimal de remplissage, alphabets étrangers, liens ; 5 envois par heure et par adresse IP.
  */
@@ -24,28 +24,30 @@ class DemandeController
 
         // Envoi de robot : le visiteur voit la page de remerciement, rien n'est enregistré ni transmis.
         if ($motif = AntiSpam::motif($request)) {
-            Log::info('Formulaire de '.($type === 'devis' ? 'devis' : 'démo').' écarté comme indésirable', ['motif' => $motif]);
+            Log::info('Formulaire « '.Demande::INTITULES[$type].' » écarté comme indésirable', ['motif' => $motif]);
 
             return $merci;
         }
 
-        $devis = $type === 'devis';
         // Structure réglée dans le bloc, relue dans la page (jamais dans ce que le navigateur envoie).
         $bloc = $this->bloc($request);
-        $telRequis = (bool) ($bloc['telephone_obligatoire'] ?? ! $devis);
+        $contact = $type === 'contact';
+        $telRequis = (bool) ($bloc['telephone_obligatoire'] ?? $type === 'demo');
+        $socRequise = (bool) ($bloc['societe_obligatoire'] ?? ! $contact);
         $data = $request->validate([
             'prenom' => ['required', 'string', 'max:80'],
             'nom' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:180'],
             'telephone' => [$telRequis ? 'required' : 'nullable', 'string', 'max:30', 'regex:/^[0-9 +().-]{6,30}$/'],
-            'societe' => ['required', 'string', 'max:160'],
+            'societe' => [$socRequise ? 'required' : 'nullable', 'string', 'max:160'],
             'fonction' => ['nullable', 'string', 'max:120'],
-            'message' => ['nullable', 'string', 'max:5000'],
+            'message' => [$contact ? 'required' : 'nullable', 'string', 'max:5000'],
             'consentement' => ['accepted'],
             ...Formulaire::extraRules($bloc),
         ], [
             'telephone.required' => 'Indiquez un numéro pour que nous puissions vous rappeler.',
             'telephone.regex' => 'Ce numéro de téléphone ne semble pas valide.',
+            'message.required' => 'Écrivez-nous quelques mots.',
             'consentement.accepted' => 'Cochez la case pour que nous puissions traiter votre demande.',
         ], [
             'prenom' => 'prénom', 'societe' => 'structure', 'telephone' => 'téléphone',

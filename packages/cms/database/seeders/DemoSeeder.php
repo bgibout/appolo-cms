@@ -5,9 +5,14 @@ namespace Appolo\Cms\Database\Seeders;
 use Appolo\Cms\Blocks\Catalogue;
 use Appolo\Cms\Models\Menu;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Realisation;
+use Appolo\Cms\Models\Setting;
 use Illuminate\Database\Seeder;
 
-/** Page « Démonstration des blocs » avec chaque bloc dans chacune de ses variantes, et une page d'accueil si aucune n'existe. */
+/**
+ * Page « Démonstration des blocs » avec chaque bloc dans chacune de ses variantes, une page d'accueil si aucune n'existe,
+ * et trois réalisations d'exemple (rubrique activée) si la rubrique est vide, pour le bloc « Dernières réalisations ».
+ */
 class DemoSeeder extends Seeder
 {
     /** Titre SEO de l'accueil de démonstration : les contenus du site remplacent cet accueil, et lui seul. */
@@ -16,6 +21,25 @@ class DemoSeeder extends Seeder
     public function run(): void
     {
         $this->call(CmsSeeder::class);
+
+        if (! Realisation::exists()) {
+            Setting::put(['realisations_actives' => true, 'realisations_services' => Setting::get('realisations_services') ?: [
+                ['cle' => 'sites', 'libelle' => 'Sites web'], ['cle' => 'applis', 'libelle' => 'Applications'], ['cle' => 'studio', 'libelle' => 'Studio graphique'],
+            ]]);
+            foreach ([
+                ['Un site vitrine qui génère des demandes', 'site-vitrine', 'Menuiserie Lafitte', 2026, ['sites'], true],
+                ['Une appli de menus pour les familles', 'appli-menus', 'Popoton', 2026, ['applis', 'studio'], false],
+                ['Une identité pour une union commerciale', 'identite-union', 'Union commerciale d\'Orthez', 2025, ['studio'], false],
+            ] as $i => [$titre, $slug, $client, $annee, $services, $avant]) {
+                Realisation::create([
+                    'title' => $titre, 'slug' => $slug, 'client' => $client, 'annee' => $annee, 'services' => $services, 'en_avant' => $avant,
+                    'chapo' => 'Exemple de réalisation : le besoin du client et ce qui a été fait, en deux phrases.',
+                    'equipe' => [['nom' => 'Camille', 'role' => 'Cheffe de projet'], ['nom' => 'Lou', 'role' => 'Développeur']], 'outils' => ['Laravel', 'Figma'],
+                    'blocks' => [['type' => 'texte', 'data' => ['titre' => 'Le contexte', 'contenu' => '<p>Ce que le client attendait, et pourquoi.</p>', '_v' => 1]]],
+                    'status' => 'publiee', 'published_at' => now()->subDays($i),
+                ]);
+            }
+        }
 
         // Chaque bloc avec son exemple puis chacune de ses variantes, sur des fonds qui alternent.
         $blocks = [];

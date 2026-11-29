@@ -55,6 +55,12 @@ class Setting extends Model
         'guides_categories' => [['cle' => 'conseils', 'libelle' => 'Conseils']],
         'guides_auteur' => null,
         'guides_appel' => null,
+        // Réalisations (portfolio) : rubrique activée ou non, titre, présentation, services, appel à l'action.
+        'realisations_actives' => false,
+        'realisations_titre' => 'Réalisations',
+        'realisations_intro' => null,
+        'realisations_services' => null,
+        'realisations_appel' => null,
         // Thème (préréglage, mode, couleurs remplacées, polices, arrondis) : voir Support\Theme.
         'theme' => null,
         // Blocs proposés aux rédacteurs : liste de noms de blocs, null pour tous.
@@ -74,6 +80,13 @@ class Setting extends Model
      *
      * @return array<string, mixed>|null
      */
+    public static function realisationsAppel(): ?array
+    {
+        $appel = self::get('realisations_appel');
+
+        return is_array($appel) && filled($appel['titre'] ?? null) ? $appel : null;
+    }
+
     public static function guidesAppel(): ?array
     {
         $appel = self::get('guides_appel');

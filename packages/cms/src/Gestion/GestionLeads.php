@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Http;
  * (notice côté Gestion : docs/formulaires-prospects.md). Gestion crée une opportunité « Piste »
  * (responsable des nouvelles demandes) ou ajoute la demande à l'opportunité ouverte de même origine.
  * Gestion n'a pas de notion de produit : la source (GESTION_LEADS_SOURCE, sinon le domaine du site) et le sujet
- * « Démo {nom du site} » / « Devis {nom du site} » permettent de repérer les demandes de chaque site.
+ * « Démo {nom du site} », « Devis {nom du site} » ou « Contact {nom du site} » permettent de repérer les demandes de chaque site.
  */
 class GestionLeads
 {
@@ -63,9 +63,7 @@ class GestionLeads
     /** @return array<string, string> */
     public function payload(Demande $demande): array
     {
-        $devis = $demande->type === 'devis';
-        $nom = Setting::siteName();
-        $lignes = [($devis ? 'Demande de devis ' : 'Demande de démo ').$nom.'.'];
+        $lignes = [$demande->intitule().' '.Setting::siteName().'.'];
         foreach ($demande->details() as $libelle => $valeur) {
             $lignes[] = $libelle.' : '.$valeur;
         }
@@ -79,7 +77,7 @@ class GestionLeads
             'email' => $demande->email,
             'phone' => $demande->telephone,
             'company' => $demande->societe,
-            'subject' => ($devis ? 'Devis ' : 'Démo ').$nom,
+            'subject' => $demande->sujet(),
             'message' => implode("\n", $lignes),
             'url' => $demande->page_source ? rtrim((string) config('app.url'), '/').$demande->page_source : null,
         ], fn ($v) => filled($v));

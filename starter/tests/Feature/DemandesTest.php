@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-/** Formulaires de démo et de devis : enregistrement, anti-spam, envoi signé vers APPOLO Gestion, secours par e-mail. */
+/** Formulaires de démo, de devis et de contact : enregistrement, anti-spam, envoi signé vers APPOLO Gestion, secours par e-mail. */
 class DemandesTest extends TestCase
 {
     use RefreshDatabase;
@@ -109,6 +109,29 @@ class DemandesTest extends TestCase
             && str_contains(json_decode($r->body(), true)['message'], 'Campagnes prévues par an : 6')
             && str_contains(json_decode($r->body(), true)['message'], 'Premier jeu : mars 2027'));
         $this->get('/devis')->assertSee('votre demande est bien reçue');
+    }
+
+    public function test_prise_de_contact_structure_facultative_et_message_obligatoire(): void
+    {
+        Http::fake(['gestion.test/*' => Http::response(['id' => 9], 201)]);
+        Page::create(['title' => 'Contact', 'slug' => 'contact', 'status' => 'publiee', 'published_at' => now(),
+            'blocks' => [['type' => 'formulaire', 'data' => ['type' => 'contact', 'options' => []]]]]);
+
+        $this->get('/contact')->assertOk()->assertSee('Nous écrire</h1>', false)->assertSee('Structure (facultatif)')
+            ->assertSee('Téléphone (facultatif)')->assertSee('Envoyer mon message')->assertSee('action="'.route('demandes.store', 'contact').'"', false);
+
+        $envoi = fn (array $champs) => $this->from('/contact')->post('/formulaires/contact', $champs + [
+            'prenom' => 'Lou', 'nom' => 'Durand', 'email' => 'lou@exemple.test', 'consentement' => '1',
+            'jeton' => AntiSpam::jeton(now()->subSeconds(30)->timestamp),
+        ] + $this->depuis('/contact'));
+
+        $envoi(['message' => ''])->assertSessionHasErrors(['message' => 'Écrivez-nous quelques mots.'])->assertSessionDoesntHaveErrors(['societe', 'telephone']);
+        $envoi(['message' => 'Bonjour, une question sur vos tarifs.'])->assertRedirect('/contact#formulaire')->assertSessionHas('demande_envoyee', 'contact');
+
+        $this->assertSame(['contact', null], [Demande::sole()->type, Demande::sole()->societe]);
+        Http::assertSent(fn (ClientRequest $r) => json_decode($r->body(), true)['subject'] === 'Contact Exemple'
+            && str_starts_with(json_decode($r->body(), true)['message'], 'Prise de contact Exemple.')
+            && ! array_key_exists('company', json_decode($r->body(), true)));
     }
 
     public function test_champs_obligatoires(): void

@@ -1,10 +1,16 @@
-{{-- Formulaire de démo ou de devis : envoi vers DemandeController (enregistrement, puis APPOLO Gestion).
+{{-- Formulaire de démo, de devis ou de contact : envoi vers DemandeController (enregistrement, puis APPOLO Gestion).
      Sa structure (étapes, intitulés, téléphone, champs complémentaires) se règle dans le bloc. --}}
 @php($F = \Appolo\Cms\Blocks\Formulaire::class)
-@php($type = ($data['type'] ?? 'demo') === 'devis' ? 'devis' : 'demo')
-@php($devis = $type === 'devis')
+@php($type = array_key_exists($data['type'] ?? '', \Appolo\Cms\Models\Demande::TYPES) ? $data['type'] : 'demo')
+@php($contact = $type === 'contact')
 @php($id = 'f-'.$type)
-@php($telRequis = (bool) ($data['telephone_obligatoire'] ?? ! $devis))
+@php($telRequis = (bool) ($data['telephone_obligatoire'] ?? $type === 'demo'))
+@php($socRequise = (bool) ($data['societe_obligatoire'] ?? ! $contact))
+@php($textes = [
+    'demo' => ['Demander une démo', 'Demander ma démo', 'Votre projet (facultatif)'],
+    'devis' => ['Demander un devis', 'Demander mon devis', 'Votre projet (facultatif)'],
+    'contact' => ['Nous écrire', 'Envoyer mon message', 'Votre message'],
+][$type])
 @php($extras = $F::extraFields($data))
 {{-- Rang du bloc parmi les formulaires de la page : le contrôleur y relit la structure, jamais dans ce qui est envoyé. --}}
 @php($rang = $page ? collect($page->blocks ?? [])->where('type', 'formulaire')->values()->search(fn ($b) => ($b['data'] ?? []) == $data) : false)
@@ -15,7 +21,7 @@
 @php($origine = request()->headers->get('referer'))
 <div class="in form-wrap">
     <div>
-        <h2>{{ ($data['titre'] ?? null) ?: ($devis ? 'Demander un devis' : 'Demander une démo') }}</h2>
+        <h2>{{ ($data['titre'] ?? null) ?: $textes[0] }}</h2>
         @if (filled($data['texte'] ?? null))<p class="lede">{{ $data['texte'] }}</p>@endif
         @if (count($etapes = array_values(array_filter((array) ($data['etapes'] ?? []), 'filled'))))
             @if (filled($data['etapes_titre'] ?? null))<h3 class="next-t">{{ $data['etapes_titre'] }}</h3>@endif
@@ -52,7 +58,7 @@
                 ['nom', 'Nom', 'text', true, 'family-name'],
                 ['email', 'E-mail', 'email', true, 'email'],
                 ['telephone', $telRequis ? 'Téléphone' : 'Téléphone (facultatif)', 'tel', $telRequis, 'tel'],
-                ['societe', ($data['libelle_societe'] ?? null) ?: 'Structure', 'text', true, 'organization'],
+                ['societe', (($data['libelle_societe'] ?? null) ?: 'Structure').($socRequise ? '' : ' (facultatif)'), 'text', $socRequise, 'organization'],
             ] as [$name, $label, $input, $requis, $auto])
                 <div @class(['fld', 'demi' => in_array($name, ['prenom', 'nom'], true), 'w' => $name === 'societe', 'err' => $err($name)])>
                     <label for="{{ $id }}-{{ $name }}">{{ $label }}</label>
@@ -84,9 +90,10 @@
                 </div>
             @endforeach
 
-            <div class="fld w">
-                <label for="{{ $id }}-message">{{ ($data['libelle_message'] ?? null) ?: 'Votre projet (facultatif)' }}</label>
-                <textarea id="{{ $id }}-message" name="message" maxlength="5000">{{ $old('message') }}</textarea>
+            <div @class(['fld', 'w', 'err' => $err('message')])>
+                <label for="{{ $id }}-message">{{ ($data['libelle_message'] ?? null) ?: $textes[2] }}</label>
+                <textarea id="{{ $id }}-message" name="message" maxlength="5000" @if ($contact) required aria-required="true" @endif @if ($err('message')) aria-invalid="true" @endif>{{ $old('message') }}</textarea>
+                @if ($err('message'))<small class="e">{{ $err('message') }}</small>@endif
             </div>
 
             {{-- Champ facultatif replié : le formulaire paraît plus court, rien n'est retiré. --}}
@@ -100,7 +107,7 @@
                 </div>
             </details>
             <label @class(['consent', 'err' => $err('consentement')])><input type="checkbox" name="consentement" value="1" required @checked($old('consentement'))> <span>J'accepte que {{ \Appolo\Cms\Models\Setting::get('raison_sociale') }} utilise ces informations pour me recontacter (voir la page <a href="/confidentialite">Confidentialité</a>).@if ($err('consentement'))<small class="e">{{ $err('consentement') }}</small>@endif</span></label>
-            <button class="btn p" type="submit">{{ $devis ? 'Demander mon devis' : 'Demander ma démo' }}</button>
+            <button class="btn p" type="submit">{{ $textes[1] }}</button>
         </form>
     @endif
 </div>

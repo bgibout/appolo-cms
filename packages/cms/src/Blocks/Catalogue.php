@@ -29,6 +29,7 @@ class Catalogue
         AppelAction::class,
         Formulaire::class,
         DerniersGuides::class,
+        DernieresRealisations::class,
         Equipe::class,
         Coordonnees::class,
         Video::class,

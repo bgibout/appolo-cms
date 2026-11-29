@@ -42,6 +42,7 @@ Les tests sont dans `starter/tests` : ils exercent le paquet dans une vraie appl
 | `cms:assets` | Copie la feuille de style, les polices et les scripts du site dans `public/vendor/cms` (lancée après `composer install`). |
 | `cms:audit-seo` | Contrôle des pages publiées (titres, descriptions, H1, images). |
 | `cms:renvoyer-demandes` | Renvoie vers Gestion les demandes en attente (planifiée tous les quarts d'heure). |
+| `cms:visuels {dossier}` | Remplace les médias par les fichiers fournis de même nom, à la même adresse (`--tout`, `--simulation`). |
 
 ## Configuration (`.env`)
 

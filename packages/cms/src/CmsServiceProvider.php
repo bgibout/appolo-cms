@@ -5,6 +5,7 @@ namespace Appolo\Cms;
 use Appolo\Cms\Console\Commands\Assets;
 use Appolo\Cms\Console\Commands\AuditSeo;
 use Appolo\Cms\Console\Commands\RenvoyerDemandes;
+use Appolo\Cms\Console\Commands\Visuels;
 use Appolo\Cms\Filament\CmsPanelProvider;
 use Appolo\Cms\Http\Middleware\CanonicalHost;
 use Appolo\Cms\Models\Demande;
@@ -44,11 +45,11 @@ class CmsServiceProvider extends ServiceProvider
 
         $this->app->make(Kernel::class)->prependMiddleware(CanonicalHost::class);
 
-        // Formulaires de démo et de devis : 5 envois par heure et par adresse IP.
+        // Formulaires publics (démo, devis, contact) : 5 envois par heure et par adresse IP.
         RateLimiter::for('demandes', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Assets::class, AuditSeo::class, RenvoyerDemandes::class]);
+            $this->commands([Assets::class, AuditSeo::class, RenvoyerDemandes::class, Visuels::class]);
             $this->publishes([$root.'/config/cms.php' => config_path('cms.php')], 'cms-config');
         }
 

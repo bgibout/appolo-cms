@@ -3,7 +3,6 @@
 namespace Appolo\Cms\Mail;
 
 use Appolo\Cms\Models\Demande;
-use Appolo\Cms\Models\Setting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -22,7 +21,7 @@ class DemandeRecue extends Mailable
     {
         return new Envelope(
             replyTo: [new Address($this->demande->email, $this->demande->nomComplet())],
-            subject: ($this->demande->type === 'devis' ? 'Devis ' : 'Démo ').Setting::siteName().' : '.$this->demande->societe,
+            subject: $this->demande->sujet().' : '.($this->demande->societe ?: $this->demande->nomComplet()),
         );
     }
 

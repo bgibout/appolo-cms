@@ -22,7 +22,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 /**
- * Demandes de démo et de devis reçues par le site. Elles partent dans APPOLO Gestion, où elles sont traitées ;
+ * Demandes de démo, de devis et de contact reçues par le site. Elles partent dans APPOLO Gestion, où elles sont traitées ;
  * cet écran sert de trace et de filet si Gestion ne les a pas prises. Réservé aux administrateurs.
  */
 class DemandeResource extends Resource

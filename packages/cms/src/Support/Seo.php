@@ -5,6 +5,7 @@ namespace Appolo\Cms\Support;
 use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
 
 /**
@@ -100,6 +101,27 @@ class Seo
             'publisher' => ['@id' => url('/').'#appolo'],
             'mainEntityOfPage' => $guide->url(),
             'image' => $image ? $image->url(1600) : null,
+            'inLanguage' => 'fr-FR',
+        ]);
+    }
+
+    /** Réalisation du portfolio : CreativeWork signé par le site, avec le client et l'adresse du projet en ligne. */
+    public static function creativeWork(Realisation $realisation): array
+    {
+        $image = Media::cached($realisation->cover_media);
+
+        return array_filter([
+            '@type' => 'CreativeWork',
+            'name' => $realisation->title,
+            'description' => $realisation->seo('description') ?: $realisation->chapo,
+            'creator' => ['@id' => url('/').'#appolo'],
+            'sourceOrganization' => filled($realisation->client) ? ['@type' => 'Organization', 'name' => $realisation->client] : null,
+            'dateCreated' => $realisation->annee ? (string) $realisation->annee : null,
+            'datePublished' => $realisation->published_at?->toIso8601String(),
+            'url' => $realisation->url(),
+            'sameAs' => $realisation->lien ?: null,
+            'image' => $image ? $image->url(1600) : null,
+            'keywords' => implode(', ', [...$realisation->serviceLabels(), ...$realisation->outilsListe()]) ?: null,
             'inLanguage' => 'fr-FR',
         ]);
     }

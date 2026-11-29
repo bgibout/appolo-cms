@@ -4,6 +4,7 @@ namespace Appolo\Cms\Console\Commands;
 
 use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Realisation;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
@@ -30,6 +31,8 @@ class AuditSeo extends Command
         $paths = Page::published()->orderBy('path')->get()->reject(fn (Page $p) => $p->seo('noindex'))->pluck('path')
             ->merge(Guide::published()->exists() ? ['/guides'] : [])
             ->merge(Guide::published()->get()->reject(fn (Guide $g) => $g->seo('noindex'))->map->path())
+            ->merge(Realisation::active() && Realisation::published()->exists() ? ['/realisations'] : [])
+            ->merge(Realisation::active() ? Realisation::published()->get()->reject(fn (Realisation $r) => $r->seo('noindex'))->map->path() : [])
             ->values();
 
         $errors = $warnings = [];

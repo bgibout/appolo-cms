@@ -138,4 +138,30 @@ class MediaTest extends TestCase
 
         $this->get('/test')->assertSee('alt="Écran de vitrine"', false)->assertSee('srcset=', false)->assertSee('object-position: 30% 50%', false);
     }
+
+    public function test_visuels_fournis_remplaces_a_adresse_constante(): void
+    {
+        Storage::fake('local');
+        $media = MediaStore::create($this->png(800, 600), 'accueil.png', ['alt' => 'Ancien']);
+        $adresse = $media->path();
+        $taille = $media->size;
+
+        $dossier = sys_get_temp_dir().'/visuels-'.uniqid();
+        mkdir($dossier);
+        copy($this->png(1200, 900), "$dossier/accueil.png");
+        copy($this->png(400, 300), "$dossier/orphelin.png");
+        file_put_contents("$dossier/textes.json", json_encode(['accueil.png' => 'Écran d\'accueil refait']));
+
+        $this->artisan('cms:visuels', ['dossier' => $dossier, '--simulation' => true])->expectsOutputToContain('À mettre à jour : accueil.png')->assertSuccessful();
+        $this->assertSame($taille, $media->fresh()->size, 'la simulation ne change rien');
+
+        $this->artisan('cms:visuels', ['dossier' => $dossier])
+            ->expectsOutputToContain('Mis à jour : accueil.png')->expectsOutputToContain('Sans média : orphelin.png')->assertSuccessful();
+        $media->refresh();
+        $this->assertSame($adresse, $media->path(), 'même adresse ; seul le paramètre ?v= change, pour les caches');
+        $this->assertSame([1200, 'Écran d\'accueil refait'], [$media->width, $media->alt]);
+        $this->assertSame(1, Media::count(), 'un fichier sans média n\'est pas créé');
+
+        $this->artisan('cms:visuels', ['dossier' => $dossier])->expectsOutputToContain('Visuels déjà à jour')->assertSuccessful();
+    }
 }

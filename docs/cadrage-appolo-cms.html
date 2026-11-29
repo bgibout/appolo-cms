@@ -107,10 +107,10 @@ a{color:var(--accent)}
 
 <main>
 <header class="top">
-  <p class="eyebrow">Note de cadrage · v1.4</p>
+  <p class="eyebrow">Note de cadrage · v1.5</p>
   <h1>APPOLO CMS</h1>
   <p class="lede">L'éditeur de pages à blocs créé pour IrisPlay et recopié dans Concours en ligne et OSCAR devient un produit à part. Il aura une seule bibliothèque de blocs, un aperçu en direct, un format d'import/export, une installation en une commande et des mises à jour pilotées depuis backup.appolo.fr.</p>
-  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 à L3 faits</span></div>
+  <div class="meta"><span><b>Dépôt</b> bgibout/appolo-cms</span><span><b>Date</b> 29/11/2026</span><span><b>Statut</b> L1 à L4 faits</span></div>
 </header>
 
 <section id="objet">
@@ -208,13 +208,21 @@ a{color:var(--accent)}
 <ul>
   <li><b>Contenu</b> : pages en blocs (brouillon, publiée, programmée), page parente, révisions, duplication, adresse modifiable avec 301 automatique, page d'accueil unique.</li>
   <li><b>Guides</b> : catégories, FAQ balisée et bloc « Derniers guides ».</li>
-  <li><b>Médiathèque</b> : conversion WebP, dossiers, nettoyage des SVG, usages d'un média, visuels à adresse constante (ce que fait aujourd'hui <code>site:visuels</code>).</li>
+  <li><b>Réalisations</b> : portfolio activable par site (fiche projet en blocs, client, services, équipe, outils, mise en avant) et bloc « Dernières réalisations ». Ajouté pour appolo.fr.</li>
+  <li><b>Médiathèque</b> : conversion WebP, dossiers, nettoyage des SVG, usages d'un média, visuels à adresse constante (<code>cms:visuels</code>, repris de <code>site:visuels</code>).</li>
   <li><b>Navigation</b> : menus à emplacements, redirections, sitemap, robots, JSON-LD (Organization avec sameAs, FAQPage, Article), audit SEO (<code>cms:audit-seo</code>).</li>
   <li><b>Formulaires</b> : démo, devis et contact, avec des champs réglables par site. Envoi vers APPOLO Gestion (HMAC, source et sujet propres à l'installation), secours par e-mail, relance tous les quarts d'heure, filtres anti-robots.</li>
   <li><b>Admin</b> : extension Filament, rôles administrateur et rédacteur, réglages du site, comptes par invitation.</li>
   <li><b>Thème</b> : jetons (couleurs claires et sombres, polices, rayons, ombres), logo, favicon, gabarits d'en-tête et de pied réglables, et une feuille propre au site pour ce que les jetons ne couvrent pas.</li>
   <li><b>Exploitation</b> : import/export, agent de mise à jour, route de santé, commande <code>cms:etat</code> lue par la console.</li>
 </ul>
+<p><b>Fait au lot L4 (29/11/2026).</b> Une bonne part de ces fonctions était déjà venue d'irisv2-site avec L1 : guides, envoi signé vers Gestion, secours par e-mail, relance, anti-robots, audit SEO. Le lot a ajouté :</p>
+<ul>
+  <li>le formulaire de prise de contact (structure et téléphone facultatifs, message obligatoire, sujet « Contact {site} ») ;</li>
+  <li>la commande <code>cms:visuels</code>, générique (un dossier, un fichier par média de même nom, textes alternatifs facultatifs) ;</li>
+  <li>la rubrique Réalisations et son bloc, pour le portfolio d'appolo.fr.</li>
+</ul>
+<p>Critère vérifié : une demande de démo envoyée depuis le site local est arrivée dans le Gestion local, en opportunité « Démo {site} » à l'étape Piste, avec la source de l'installation. 63 tests passent.</p>
 <p>L'appli de départ ne contient aucun code propre à un site. Tout ce qui distingue IrisPlay d'OSCAR est du contenu ou du thème, et passe donc par le paquet de site.</p>
 <h3>Versions</h3>
 <p>La numérotation suit <code>majeure.mineure.correctif</code>. Un correctif ne change ni le schéma ni les champs d'un bloc. Une version mineure peut ajouter des migrations et des blocs, et convertit d'elle-même les données existantes. Une version majeure peut casser la compatibilité, par exemple un passage à Filament 6 ou à Laravel 14. Chaque version a son journal des changements en français, affiché dans la console.</p>
@@ -398,7 +406,7 @@ a{color:var(--accent)}
   <div class="lot"><span class="id">L1</span><h3>Socle du paquet et appli de départ <span class="pill ok">fait</span></h3><p>Moteur d'irisv2-site extrait dans <code>packages/cms</code> : modèles, migrations, extension Filament, rendu, médiathèque, menus, redirections, révisions, SEO. Appli de départ, CI.</p><p class="done">l'appli de départ sert un site sans aucun code propre, et les tests repris d'irisv2-site passent.</p></div>
   <div class="lot"><span class="id">L2</span><h3>Bibliothèque de blocs et thème à jetons <span class="pill ok">fait</span></h3><p>Fusion champ par champ, CSS à jetons, catalogue coché par installation, versions de schéma et convertisseurs, page de démonstration.</p><p class="done">chaque bloc s'affiche correctement avec les thèmes IrisPlay, Concours et OSCAR, en clair et en sombre.</p></div>
   <div class="lot"><span class="id">L3</span><h3>Aperçu en direct <span class="pill ok">fait</span></h3><p>Aperçu de chaque bloc dans l'éditeur, page entière côte à côte, trois largeurs.</p><p class="done">une saisie se voit dans l'aperçu en moins d'une seconde, sans enregistrer.</p></div>
-  <div class="lot"><span class="id">L4</span><h3>Fonctions communes</h3><p>Formulaires réglables, envoi vers Gestion, anti-spam, guides, audit SEO, visuels à adresse constante.</p><p class="done">une demande de démo arrive dans le Gestion local avec la source de l'installation.</p></div>
+  <div class="lot"><span class="id">L4</span><h3>Fonctions communes <span class="pill ok">fait</span></h3><p>Formulaires réglables (démo, devis, contact), envoi vers Gestion, anti-spam, guides, réalisations, audit SEO, visuels à adresse constante.</p><p class="done">une demande de démo arrive dans le Gestion local avec la source de l'installation.</p></div>
   <div class="lot"><span class="id">L5</span><h3>Paquet de site</h3><p>Format <code>appolo-cms/1</code>, export, import en trois modes, simulation et différences, annulation, commandes et écrans.</p><p class="done">un aller-retour export → import sur un CMS vierge redonne un site identique, captures à l'appui.</p></div>
   <div class="lot"><span class="id">L6</span><h3>Distribution, installateur et agent de mise à jour</h3><p>Archive signée par la CI, <code>installer.sh</code>, <code>installer.php</code>, dossiers <code>releases/</code>, <code>shared/</code> et <code>current</code>, mise à jour avec retour arrière automatique.</p><p class="done">installation et mise à jour réussies sur le nouvel hébergement CloudPanel, dont un retour arrière provoqué.</p></div>
   <div class="lot"><span class="id">L7</span><h3>Module Sites de la console</h3><p>Enregistrement, liste et fiches, versions, nouveau site, ordres signés, politique des correctifs, site témoin, alertes.</p><p class="done">une version passe du tag à tous les sites de test depuis la console, sans connexion SSH.</p></div>
@@ -414,7 +422,7 @@ a{color:var(--accent)}
 <thead><tr><th>Point</th><th>À trancher</th><th>État</th></tr></thead>
 <tbody>
 <tr><td>Dépôt</td><td>Créé sur github.com/bgibout/appolo-cms.</td><td><span class="pill ok">fait</span></td></tr>
-<tr><td>Site appolo.fr</td><td>À migrer aussi (demande du 29/11/2026), avec un nouveau design. Site actuel sous Bolt CMS : quatre pages de service (sites web, studio graphique, applications, communication) bâties sur le même plan (étapes numérotées puis projets liés), L'agence, Clients, Contact (formulaire Gestion), pages légales et un portfolio (liste de projets et fiches : contexte, points forts, accompagnement, équipe, outils techniques, projets liés). Il faut au CMS un type de contenu « Réalisations », sur le modèle des Guides, et un bloc « Dernières réalisations ». À placer dans L4 ; la migration du site rejoint L10.</td><td><span class="pill warn">à planifier</span></td></tr>
+<tr><td>Site appolo.fr</td><td>À migrer aussi (demande du 29/11/2026), avec un nouveau design. Site actuel sous Bolt CMS : quatre pages de service (sites web, studio graphique, applications, communication) bâties sur le même plan (étapes numérotées puis projets liés), L'agence, Clients, Contact (formulaire Gestion), pages légales et un portfolio (liste de projets et fiches : contexte, points forts, accompagnement, équipe, outils techniques, projets liés). Le type « Réalisations » et le bloc « Dernières réalisations » sont faits au lot L4, ainsi que le formulaire de contact. La migration du site rejoint L10 : les adresses /projet/{slug} deviendront /realisations/{slug} avec des 301.</td><td><span class="pill warn">migration en L10</span></td></tr>
 <tr><td>Site témoin</td><td>IrisPlay proposé pour essayer d'abord chaque version mineure ou majeure.</td><td><span class="pill info">proposé</span></td></tr>
 <tr><td>Hébergement</td><td>Tous les sites passent sur un nouvel hébergement CloudPanel, avec des réglages et des procédures harmonisés. La racine web de chaque site (« Root Directory ») pointe sur <code>current/public</code>.</td><td><span class="pill ok">décidé</span></td></tr>
 <tr><td>Clé de signature</td><td>Clé privée gardée dans un secret GitHub de l'environnement « release », copie chiffrée hors ligne. Procédure de remplacement à écrire.</td><td><span class="pill info">L6</span></td></tr>

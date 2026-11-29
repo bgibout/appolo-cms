@@ -4,6 +4,7 @@ namespace Appolo\Cms\Http\Controllers;
 
 use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Realisation;
 use Illuminate\Http\Response;
 
 /**
@@ -22,6 +23,12 @@ class SitemapController
         if ($guides->isNotEmpty()) {
             $urls->push(['loc' => url('/guides'), 'lastmod' => $guides->max('updated_at')]);
             $urls = $urls->merge($guides->map(fn (Guide $g) => ['loc' => $g->url(), 'lastmod' => $g->updated_at]));
+        }
+
+        $realisations = Realisation::active() ? Realisation::published()->ordered()->get()->reject(fn (Realisation $r) => $r->seo('noindex')) : collect();
+        if ($realisations->isNotEmpty()) {
+            $urls->push(['loc' => url('/realisations'), 'lastmod' => $realisations->max('updated_at')]);
+            $urls = $urls->merge($realisations->map(fn (Realisation $r) => ['loc' => $r->url(), 'lastmod' => $r->updated_at]));
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
