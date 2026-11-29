@@ -2,17 +2,21 @@
 
 namespace Tests\Feature;
 
+use Appolo\Cms\Filament\Resources\Demandes\Pages\ManageDemandes;
 use Appolo\Cms\Mail\DemandeRecue;
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\User;
 use Appolo\Cms\Support\AntiSpam;
 use Database\Seeders\DatabaseSeeder;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /** Formulaires de démo, de devis et de contact : enregistrement, anti-spam, envoi signé vers APPOLO Gestion, secours par e-mail. */
@@ -213,6 +217,20 @@ class DemandesTest extends TestCase
         Demande::query()->update(['created_at' => now()->subYears(3)->subDay()]);
 
         $this->artisan('model:prune', ['--model' => [Demande::class]])->assertSuccessful();
+        $this->assertSame(0, Demande::count());
+    }
+
+    /** Une demande indésirable se supprime depuis l'admin, une par une ou en lot. */
+    public function test_supprimer_des_demandes_depuis_l_admin(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $creer = fn (string $email) => Demande::create(['type' => 'contact', 'prenom' => 'Spam', 'nom' => 'Bot', 'societe' => 'Spam', 'email' => $email, 'message' => 'Achetez']);
+        [$a, $b, $c] = [$creer('a@spam.test'), $creer('b@spam.test'), $creer('c@spam.test')];
+
+        Livewire::test(ManageDemandes::class)
+            ->callAction(TestAction::make('delete')->table($a))
+            ->callTableBulkAction('delete', [$b, $c]);
+
         $this->assertSame(0, Demande::count());
     }
 }

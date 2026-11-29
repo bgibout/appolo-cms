@@ -148,7 +148,7 @@ Le bloc « Formulaire » envoie une demande de démo, de devis ou une prise de c
 
 **Prise de contact** : la structure et le téléphone deviennent facultatifs, le message obligatoire. Le sujet envoyé à Gestion est « Contact {nom du site} ». Chaque réglage reste modifiable dans « Structure du formulaire » (« Structure obligatoire », « Téléphone obligatoire »).
 
-Les réponses aux champs complémentaires sont gardées avec la demande sous leur libellé (« Secteur : Commerce »), affichées dans Admin › Demandes et transmises à Gestion. La structure est relue dans la page publiée, jamais dans ce que le navigateur envoie : changer un libellé ne touche pas aux demandes déjà reçues.
+Les réponses aux champs complémentaires sont gardées avec la demande sous leur libellé (« Secteur : Commerce »), affichées dans Admin › Demandes et transmises à Gestion. Une demande indésirable (spam, message sans objet) se supprime dans Admin › Demandes, par son bouton « Supprimer » ou en cochant plusieurs lignes ; la suppression est définitive et ne touche pas à l’opportunité déjà créée dans Gestion. La structure est relue dans la page publiée, jamais dans ce que le navigateur envoie : changer un libellé ne touche pas aux demandes déjà reçues.
 
 ## Identité du site
 

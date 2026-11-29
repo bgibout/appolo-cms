@@ -7,6 +7,9 @@ use Appolo\Cms\Gestion\GestionLeads;
 use Appolo\Cms\Models\Demande;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
@@ -24,6 +27,8 @@ use Filament\Tables\Table;
 /**
  * Demandes de démo, de devis et de contact reçues par le site. Elles partent dans APPOLO Gestion, où elles sont traitées ;
  * cet écran sert de trace et de filet si Gestion ne les a pas prises. Réservé aux administrateurs.
+ * Une demande indésirable (spam, message sans objet) se supprime ici, une par une ou en lot : la suppression est définitive
+ * et ne touche pas à l'opportunité déjà créée dans Gestion.
  */
 class DemandeResource extends Resource
 {
@@ -120,8 +125,21 @@ class DemandeResource extends Resource
                             ->body($ok ? null : ($r->gestion_error ?: 'Gestion n\'est pas configuré.'))
                             ->{$ok ? 'success' : 'danger'}()->send();
                     }),
+                DeleteAction::make()->label('Supprimer')
+                    ->modalHeading('Supprimer cette demande ?')
+                    ->modalDescription(self::AVERTISSEMENT),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()->label('Supprimer la sélection')
+                        ->modalHeading('Supprimer les demandes sélectionnées ?')
+                        ->modalDescription(self::AVERTISSEMENT),
+                ]),
             ]);
     }
+
+    /** Rappel affiché avant toute suppression. */
+    private const AVERTISSEMENT = 'Pour les messages indésirables ou sans objet. La suppression est définitive ; si la demande est déjà partie dans APPOLO Gestion, l\'opportunité y reste et se supprime là-bas.';
 
     public static function getPages(): array
     {
