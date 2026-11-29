@@ -16,7 +16,7 @@ class CanonicalHost
     public function handle(Request $request, Closure $next): Response
     {
         $canonical = config('cms.canonical_host');
-        $enforce = is_string($canonical) && $canonical !== '' && ! $request->is('up');
+        $enforce = is_string($canonical) && $canonical !== '' && ! $request->is('up', '_cms/*');
         if ($enforce && ($request->getHost() !== $canonical || ! $request->isSecure())) {
             return redirect()->to('https://'.$canonical.$request->getRequestUri(), 301);
         }

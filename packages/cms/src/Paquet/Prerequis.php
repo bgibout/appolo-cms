@@ -3,6 +3,7 @@
 namespace Appolo\Cms\Paquet;
 
 use Appolo\Cms\Blocks\Catalogue;
+use Appolo\Cms\Distribution\Version;
 use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
@@ -154,6 +155,10 @@ class Prerequis
 
     public static function version(string $paquet): ?string
     {
+        // Installation par archive : la version du CMS est celle de l'archive (fichier VERSION).
+        if ($paquet === self::PAQUET_CMS && Version::parArchive()) {
+            return Version::actuelle();
+        }
         try {
             return InstalledVersions::isInstalled($paquet) ? (string) InstalledVersions::getPrettyVersion($paquet) : null;
         } catch (\Throwable) {
@@ -172,7 +177,10 @@ class Prerequis
         $ligne = ['cle' => $cle, 'quoi' => $quoi, 'requis' => $minimum ? "$minimum ou plus" : $version, 'ici' => $ici ?? 'absent', 'action' => null];
         $contrainte = $minimum ? '^'.$minimum : null;
         if ($ici === null) {
-            return $ligne + ['etat' => 'a_installer', 'action' => "$quoi absent : à installer avant d'importer.", 'commande' => 'composer require '.$paquet.($contrainte ? ':"'.$contrainte.'"' : '')];
+            // Installation par archive : le code vient de l'archive signée, pas de Composer.
+            $commande = Version::parArchive() ? null : 'composer require '.$paquet.($contrainte ? ':"'.$contrainte.'"' : '');
+
+            return $ligne + ['etat' => 'a_installer', 'action' => "$quoi absent : ".(Version::parArchive() ? 'il doit entrer dans le CMS (archive) avant cet import.' : "à installer avant d'importer."), 'commande' => $commande];
         }
         $iciNum = self::minimum($ici) ? ltrim($ici, 'v') : null;
         if (! $minimum || ! $iciNum) {
@@ -180,7 +188,7 @@ class Prerequis
             return $ligne + ['etat' => $version === $ici ? 'ok' : 'a_verifier', 'action' => $version === $ici ? null : "Version de développement : paquet fait avec $version, ce site a $ici."];
         }
         if (version_compare($iciNum, $minimum, '<')) {
-            return $ligne + ['etat' => 'a_installer', 'action' => "$quoi en version $ici, le paquet demande $minimum ou plus : mettre à jour avant d'importer.", 'commande' => 'composer update '.$paquet.' --with-dependencies'];
+            return $ligne + ['etat' => 'a_installer', 'action' => "$quoi en version $ici, le paquet demande $minimum ou plus : mettre à jour avant d'importer.", 'commande' => Version::parArchive() ? 'php artisan cms:mettre-a-jour' : 'composer update '.$paquet.' --with-dependencies'];
         }
 
         return $ligne + ['etat' => 'ok'];

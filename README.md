@@ -45,11 +45,17 @@ Les tests sont dans `starter/tests` : ils exercent le paquet dans une vraie appl
 | `cms:exporter {fichier?}` | Écrit le paquet de site (`.cmspack.zip`, format `appolo-cms/1`) ; par défaut dans `storage/app/private/paquets`. |
 | `cms:importer {fichier} --mode= --simuler` | Simule puis importe un paquet (`installation`, `mise-a-jour`, `remplacement` ; `--choix=remplacer` pour tout remplacer, `--oui` sans question). |
 | `cms:annuler-import {id?}` | Annule le dernier import appliqué. |
+| `cms:mettre-a-jour {version?}` | Met à jour un site installé par archive, avec retour arrière automatique (`--verifier`, `--retour`, `--journal`, `--simuler-echec`, `--oui`). |
+| `cms:administrateur {email}` | Crée ou promeut un administrateur et donne le lien pour choisir son mot de passe. |
 | `cms:visuels {dossier}` | Remplace les médias par les fichiers fournis de même nom, à la même adresse (`--tout`, `--simulation`). |
 
 ## Configuration (`.env`)
 
 `CANONICAL_HOST` (production : hôte unique, 301 du reste), `GESTION_LEADS_URL`, `GESTION_LEADS_SECRET`, `GESTION_LEADS_SOURCE` (sinon le domaine du site), `DEMANDES_DESTINATAIRES` (e-mail de secours), `CMS_ADMIN_COLOR`.
+
+## Installation en production
+
+Archive signée publiée par la CI à chaque tag `vX.Y.Z`, installateur `installer/installer.sh` (ou `installer.php` dans le navigateur), disposition `releases/` `shared/` `current`, mises à jour par `cms:mettre-a-jour`. Voir `docs/INSTALLATION.md`.
 
 ## Paquets de site
 
@@ -57,4 +63,4 @@ Les paquets (`*.cmspack.zip`) et toute donnée propre à un site ne vont jamais 
 
 ## Lots
 
-L1 socle, L2 blocs fusionnés et thème à jetons, L3 aperçu en direct, L4 fonctions communes, L5 paquet de site (faits), L6 distribution et installateur, L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.
+L1 socle, L2 blocs fusionnés et thème à jetons, L3 aperçu en direct, L4 fonctions communes, L5 paquet de site (faits), L6 distribution et installateur (code fait, essai sur le serveur à venir), L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.

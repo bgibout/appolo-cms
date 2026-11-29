@@ -17,6 +17,18 @@ return [
         'source' => env('GESTION_LEADS_SOURCE'),
     ],
 
+    // Distribution (archives signées) : d'où viennent les versions, et contrôle après une mise à jour.
+    'distribution' => [
+        // API des GitHub Releases du dépôt, ou dossier local de fiches (essais). Le module Sites de backup.appolo.fr prendra le relais.
+        'source' => env('CMS_VERSIONS_SOURCE', 'https://api.github.com/repos/bgibout/appolo-cms/releases'),
+        // Nombre de versions gardées dans releases/ (retour arrière).
+        'versions_gardees' => (int) env('CMS_VERSIONS_GARDEES', 3),
+        // Délai d'attente pour que PHP serve la nouvelle version après la bascule (cache des chemins de PHP-FPM).
+        'attente_bascule' => (int) env('CMS_ATTENTE_BASCULE', 150),
+        // Adresse où l'agent contrôle le site après une bascule. Par défaut : APP_URL, résolue sur cette machine (127.0.0.1).
+        'sante_url' => env('CMS_SANTE_URL'),
+    ],
+
     // Couleur de l'admin (le site public suit son thème).
     'admin_color' => env('CMS_ADMIN_COLOR', '#1f5fbf'),
 ];

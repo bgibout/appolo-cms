@@ -7,3 +7,4 @@
 paquets/
 cms-visuels.json
 *.sqlite
+dist/

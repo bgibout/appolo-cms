@@ -4,6 +4,7 @@ use Appolo\Cms\Http\Controllers\DemandeController;
 use Appolo\Cms\Http\Controllers\GuideController;
 use Appolo\Cms\Http\Controllers\PageController;
 use Appolo\Cms\Http\Controllers\RealisationController;
+use Appolo\Cms\Http\Controllers\SanteController;
 use Appolo\Cms\Http\Controllers\SitemapController;
 use Appolo\Cms\Models\Demande;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,9 @@ Route::get('/guides/{slug}', [GuideController::class, 'show'])->where('slug', '[
 // Rubrique Réalisations (portfolio), si elle est activée dans les réglages.
 Route::get('/realisations', [RealisationController::class, 'index'])->name('realisations.index');
 Route::get('/realisations/{slug}', [RealisationController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('realisations.show');
+
+// Santé de l'installation (agent de mise à jour, console) : version servie et base joignable.
+Route::get('/_cms/sante', SanteController::class)->name('cms.sante');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots']);
