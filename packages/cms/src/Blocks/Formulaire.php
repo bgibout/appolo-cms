@@ -44,7 +44,7 @@ class Formulaire extends Block
     public static function fields(): array
     {
         return [
-            Fields::row([Select::make('type')->label('Formulaire')->options(Demande::INTITULES)->required()->default('demo')->live()
+            Fields::row([Select::make('type')->label('Formulaire')->options(Demande::FORMULAIRES)->required()->default('demo')->live()
                 ->afterStateUpdated(function (?string $state, $set) {
                     // Prise de contact : téléphone et structure deviennent facultatifs (modifiables ensuite).
                     $set('telephone_obligatoire', $state === 'demo');

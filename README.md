@@ -51,7 +51,7 @@ Les tests sont dans `starter/tests` : ils exercent le paquet dans une vraie appl
 
 ## Configuration (`.env`)
 
-`CANONICAL_HOST` (production : hôte unique, 301 du reste), `GESTION_LEADS_URL`, `GESTION_LEADS_SECRET`, `GESTION_LEADS_SOURCE` (sinon le domaine du site), `DEMANDES_DESTINATAIRES` (e-mail de secours), `CMS_ADMIN_COLOR`.
+`CANONICAL_HOST` (production : hôte unique, 301 du reste), `GESTION_LEADS_URL`, `GESTION_LEADS_SECRET`, `GESTION_LEADS_SOURCE` (sinon le domaine du site), `DEMANDES_DESTINATAIRES` (e-mail de secours), `CMS_PAGESPEED_KEY`, `CMS_DIAGNOSTIC_RAPPEL` et `CMS_DIAGNOSTIC_PAR_EMAIL` (diagnostic offert), `CMS_ADMIN_COLOR`.
 
 ## Installation en production
 

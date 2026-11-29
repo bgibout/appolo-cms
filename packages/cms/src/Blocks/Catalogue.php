@@ -28,6 +28,7 @@ class Catalogue
         Logos::class,
         AppelAction::class,
         Formulaire::class,
+        Diagnostic::class,
         DerniersGuides::class,
         DernieresRealisations::class,
         Equipe::class,

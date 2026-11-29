@@ -1,7 +1,7 @@
 {{-- Formulaire de démo, de devis ou de contact : envoi vers DemandeController (enregistrement, puis APPOLO Gestion).
      Sa structure (étapes, intitulés, téléphone, champs complémentaires) se règle dans le bloc. --}}
 @php($F = \Appolo\Cms\Blocks\Formulaire::class)
-@php($type = array_key_exists($data['type'] ?? '', \Appolo\Cms\Models\Demande::TYPES) ? $data['type'] : 'demo')
+@php($type = array_key_exists($data['type'] ?? '', \Appolo\Cms\Models\Demande::FORMULAIRES) ? $data['type'] : 'demo')
 @php($contact = $type === 'contact')
 @php($id = 'f-'.$type)
 @php($telRequis = (bool) ($data['telephone_obligatoire'] ?? $type === 'demo'))
@@ -106,7 +106,7 @@
                     </div>
                 </div>
             </details>
-            <label @class(['consent', 'err' => $err('consentement')])><input type="checkbox" name="consentement" value="1" required @checked($old('consentement'))> <span>J'accepte que {{ \Appolo\Cms\Models\Setting::get('raison_sociale') }} utilise ces informations pour me recontacter (voir la page <a href="/confidentialite">Confidentialité</a>).@if ($err('consentement'))<small class="e">{{ $err('consentement') }}</small>@endif</span></label>
+            <label @class(['consent', 'err' => $err('consentement')])><input type="checkbox" name="consentement" value="1" required @checked($old('consentement'))> <span>J'accepte que {{ \Appolo\Cms\Models\Setting::get('raison_sociale') }} utilise ces informations pour me recontacter (voir la page <a href="{{ \Appolo\Cms\Models\Page::lienConfidentialite() }}">Confidentialité</a>).@if ($err('consentement'))<small class="e">{{ $err('consentement') }}</small>@endif</span></label>
             <button class="btn p" type="submit">{{ $textes[1] }}</button>
         </form>
     @endif

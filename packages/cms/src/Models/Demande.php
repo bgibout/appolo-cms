@@ -14,10 +14,13 @@ class Demande extends Model
 {
     use Prunable;
 
-    public const TYPES = ['demo' => 'Démo', 'devis' => 'Devis', 'contact' => 'Contact'];
+    public const TYPES = ['demo' => 'Démo', 'devis' => 'Devis', 'contact' => 'Contact', 'diagnostic' => 'Diagnostic'];
 
     /** Intitulé complet de chaque type, pour les e-mails et la note envoyée à Gestion. */
-    public const INTITULES = ['demo' => 'Demande de démo', 'devis' => 'Demande de devis', 'contact' => 'Prise de contact'];
+    public const INTITULES = ['demo' => 'Demande de démo', 'devis' => 'Demande de devis', 'contact' => 'Prise de contact', 'diagnostic' => 'Diagnostic offert'];
+
+    /** Types proposés par le bloc Formulaire (le diagnostic a son propre bloc). */
+    public const FORMULAIRES = ['demo' => 'Demande de démo', 'devis' => 'Demande de devis', 'contact' => 'Prise de contact'];
 
     public const STATUTS = ['nouvelle' => 'Nouvelle', 'en-cours' => 'En cours', 'traitee' => 'Traitée', 'sans-suite' => 'Sans suite'];
 

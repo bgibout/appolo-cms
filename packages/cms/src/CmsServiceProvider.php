@@ -14,6 +14,7 @@ use Appolo\Cms\Console\Commands\Visuels;
 use Appolo\Cms\Filament\CmsPanelProvider;
 use Appolo\Cms\Http\Middleware\CanonicalHost;
 use Appolo\Cms\Models\Demande;
+use Appolo\Cms\Models\Diagnostic;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Http\Kernel;
@@ -52,6 +53,8 @@ class CmsServiceProvider extends ServiceProvider
 
         // Formulaires publics (démo, devis, contact) : 5 envois par heure et par adresse IP.
         RateLimiter::for('demandes', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+        // Diagnostic offert : chaque analyse interroge le site visé et Google, 5 par heure et par adresse IP.
+        RateLimiter::for('diagnostics', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
         if ($this->app->runningInConsole()) {
             $this->commands([Assets::class, AuditSeo::class, RenvoyerDemandes::class, Visuels::class, Exporter::class, Importer::class, AnnulerImport::class, MettreAJour::class, Administrateur::class]);
@@ -60,8 +63,8 @@ class CmsServiceProvider extends ServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
             $schedule->command('cms:renvoyer-demandes')->everyFifteenMinutes()->withoutOverlapping();
-            // Demandes de plus de trois ans supprimées (page Confidentialité).
-            $schedule->command('model:prune', ['--model' => [Demande::class]])->daily();
+            // Demandes de plus de trois ans et diagnostics de plus d'un an supprimés (page Confidentialité).
+            $schedule->command('model:prune', ['--model' => [Demande::class, Diagnostic::class]])->daily();
         });
     }
 }

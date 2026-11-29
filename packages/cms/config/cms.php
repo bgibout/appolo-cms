@@ -17,6 +17,14 @@ return [
         'source' => env('GESTION_LEADS_SOURCE'),
     ],
 
+    // Diagnostic offert (bloc « Diagnostic ») : clé de l'API PageSpeed Insights de Google (facultative, mais sans clé
+    // le quota est très bas), délai de rappel promis au visiteur, et nombre d'analyses par jour pour une même adresse e-mail.
+    'diagnostic' => [
+        'pagespeed_key' => env('CMS_PAGESPEED_KEY'),
+        'rappel' => env('CMS_DIAGNOSTIC_RAPPEL', 'sous 48 h ouvrées'),
+        'par_email' => (int) env('CMS_DIAGNOSTIC_PAR_EMAIL', 3),
+    ],
+
     // Distribution (archives signées) : d'où viennent les versions, et contrôle après une mise à jour.
     'distribution' => [
         // API des GitHub Releases du dépôt, ou dossier local de fiches (essais). Le module Sites de backup.appolo.fr prendra le relais.

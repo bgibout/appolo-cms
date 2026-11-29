@@ -1,6 +1,7 @@
 <?php
 
 use Appolo\Cms\Http\Controllers\DemandeController;
+use Appolo\Cms\Http\Controllers\DiagnosticController;
 use Appolo\Cms\Http\Controllers\GuideController;
 use Appolo\Cms\Http\Controllers\PageController;
 use Appolo\Cms\Http\Controllers\RealisationController;
@@ -32,8 +33,12 @@ Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap
 Route::get('/robots.txt', [SitemapController::class, 'robots']);
 
 // Formulaires de démo, de devis et de contact (bloc « Formulaire », posé sur n'importe quelle page).
-Route::post('/formulaires/{type}', [DemandeController::class, 'store'])->whereIn('type', array_keys(Demande::TYPES))
+Route::post('/formulaires/{type}', [DemandeController::class, 'store'])->whereIn('type', array_keys(Demande::FORMULAIRES))
     ->middleware('throttle:demandes')->name('demandes.store');
+
+// Diagnostic offert (bloc « Diagnostic ») : lancement, puis page de résultat (lien privé, non indexé, gardé douze mois).
+Route::post('/diagnostic-offert', [DiagnosticController::class, 'store'])->middleware('throttle:diagnostics')->name('diagnostics.store');
+Route::get('/diagnostic/resultat/{uuid}', [DiagnosticController::class, 'show'])->whereUuid('uuid')->name('diagnostics.show');
 
 // Toutes les autres adresses : pages en blocs, puis redirections enregistrées (admin > Redirections), puis 404.
 Route::fallback([PageController::class, 'show']);

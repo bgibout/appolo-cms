@@ -6,6 +6,7 @@
     <title>{{ $title }}</title>
     @if (filled($description ?? null))<meta name="description" content="{{ $description }}">@endif
     @if (! empty($noindex))<meta name="robots" content="noindex">@endif
+    @if (! empty($rafraichir))<meta http-equiv="refresh" content="{{ (int) $rafraichir }}">@endif
     <link rel="canonical" href="{{ $canonical }}">
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
     <meta property="og:site_name" content="{{ \Appolo\Cms\Models\Setting::siteName() }}">

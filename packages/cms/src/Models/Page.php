@@ -181,4 +181,11 @@ class Page extends Model
             ]);
         });
     }
+
+    /** Adresse de la page de confidentialité publiée (« /confidentialite » ou « /politique-de-confidentialite »), pour les formulaires. */
+    public static function lienConfidentialite(): string
+    {
+        return static::published()->whereIn('path', ['/confidentialite', '/politique-de-confidentialite', '/donnees-personnelles'])
+            ->orderByRaw("path = '/confidentialite' desc")->value('path') ?? '/confidentialite';
+    }
 }

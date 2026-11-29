@@ -156,7 +156,7 @@ class PagesTest extends TestCase
                 $response->assertSee(e($title), false);
             }
         }
-        $this->assertCount(25, Catalogue::BLOCKS);
+        $this->assertCount(26, Catalogue::BLOCKS);
     }
 
     public function test_faq_balisee_et_references_sans_accord_masquees(): void

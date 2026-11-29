@@ -564,6 +564,33 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .diag-points .v.soon { color: color-mix(in srgb, var(--warn) 60%, var(--deep-ink)); }
 .diag-points .v.ok { color: color-mix(in srgb, var(--ok) 55%, var(--deep-ink)); }
 .diag-note { margin: 0; color: var(--deep-muted); font-size: 13px; }
+/* Page de résultat du diagnostic offert (DiagnosticController). */
+.diag-page h1 { overflow-wrap: anywhere; margin-bottom: clamp(22px, 3vw, 36px); }
+.diag-page > .in > .diag-note { color: var(--muted); margin-top: 18px; }
+.diag-attente { display: flex; gap: 22px; align-items: flex-start; background: var(--tint); border: 1px solid var(--line); border-radius: calc(var(--r) + 6px); padding: clamp(22px, 3vw, 34px); max-width: 760px; }
+.diag-attente p { margin: 0 0 10px; }
+.diag-attente .roue { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); animation: diag-roue 0.9s linear infinite; }
+@keyframes diag-roue { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .diag-attente .roue { animation-duration: 3s; } }
+.diag-res { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.diag-res .diag { margin: 0; }
+.diag-res h2 { font-size: clamp(22px, 2.4vw, 28px); margin: 0 0 16px; }
+.diag-prio { margin: 0; padding: 0; list-style: none; counter-reset: prio; display: grid; gap: 14px; }
+.diag-prio li { counter-increment: prio; position: relative; padding: 0 0 14px 44px; border-bottom: 1px solid var(--line); }
+.diag-prio li::before { content: counter(prio); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-text); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.diag-prio b { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.diag-prio p { margin: 6px 0 0; color: var(--muted); }
+.diag-page .v { font: 500 13.5px var(--f-label, var(--f-body)); white-space: nowrap; }
+.diag-page .v.late { color: var(--no); }
+.diag-page .v.soon { color: color-mix(in srgb, var(--warn) 75%, var(--ink)); }
+.diag-page .v.ok { color: var(--ok); }
+.diag-page .diag .v.late, .diag-page .diag .v.soon, .diag-page .diag .v.ok { color: inherit; }
+.diag-detail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 40px); margin-top: clamp(32px, 5vw, 56px); }
+.diag-detail h3 { margin: 0 0 10px; font-size: 17px; }
+.diag-detail ul { margin: 0; padding: 0; list-style: none; }
+.diag-detail li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.diag-suite { margin-top: clamp(28px, 4vw, 44px); padding-top: 22px; border-top: 1px solid var(--line); max-width: 760px; }
+@media (max-width: 900px) { .diag-res, .diag-detail { grid-template-columns: minmax(0, 1fr); } }
 
 /* Liens vers des pages : pastilles et cartes avec résumé */
 .pastilles { display: flex; flex-wrap: wrap; gap: 10px; }
