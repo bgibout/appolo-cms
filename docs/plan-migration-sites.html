@@ -1,0 +1,133 @@
+<title>Migration des sites vers APPOLO CMS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : une colonne de lecture, tableaux en pleine largeur dans leur conteneur défilant */
+:root{
+  --bg:#fbfbfc; --surface:#ffffff; --fg:#14161b; --muted:#555b68; --line:#e3e5ea; --tint:#f2f3f6;
+  --accent:#d3123f; --accent-soft:#fde8ed; --ok:#15803d; --ok-soft:#dcfce7; --wait:#b45309; --wait-soft:#fef3c7;
+  --display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111318; --surface:#181b21; --fg:#eceef2; --muted:#a3a9b6; --line:#2a2e37; --tint:#1e2229;
+  --accent:#ff5a7a; --accent-soft:#3a1720; --ok:#4ade80; --ok-soft:#12301d; --wait:#fbbf24; --wait-soft:#33270b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#181b21; --fg:#eceef2; --muted:#a3a9b6; --line:#2a2e37; --tint:#1e2229;
+  --accent:#ff5a7a; --accent-soft:#3a1720; --ok:#4ade80; --ok-soft:#12301d; --wait:#fbbf24; --wait-soft:#33270b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+header{display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);padding-bottom:28px}
+.sur{font:500 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(30px,5vw,42px)/1.1 var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font:650 23px/1.25 var(--display);letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 17px/1.3 var(--display);margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;font:14px var(--mono);color:var(--muted)}
+.lede{font-size:18px;color:var(--muted)}
+section{min-width:0}
+.tab{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--tint)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+ol,ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+.pill{display:inline-block;font:600 12px/1 var(--mono);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)}.p-wait{background:var(--wait-soft);color:var(--wait)}.p-acc{background:var(--accent-soft);color:var(--accent)}
+.lot{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}
+.lot b{font:600 15px var(--mono);color:var(--accent)}
+.lot h3{margin:0 0 4px}
+.lot p{margin:0;color:var(--muted)}
+code{font:13.5px var(--mono);background:var(--tint);padding:1px 5px;border-radius:4px}
+footer{font:13px var(--mono);color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+@media (max-width:560px){.lot{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<main>
+<header>
+  <div class="sur">APPOLO CMS · lots L8 à L10</div>
+  <h1>Migration des sites vers APPOLO CMS</h1>
+  <p class="lede">Plan de préparation pour faire passer les six sites marketing d'APPOLO sur le CMS commun : IrisPlay, Concours en ligne, OSCAR, Mon-GE, portail.pro et Popoton.</p>
+  <div class="meta"><span>Version 1 · 29/11/2026</span><span>Complète la note de cadrage du CMS v1.9</span><span>Statut : préparation</span></div>
+</header>
+
+<section>
+  <h2>Décisions du 29/11/2026</h2>
+  <div class="tab"><table>
+    <tr><th>Sujet</th><th>Décision</th></tr>
+    <tr><td>Périmètre</td><td>IrisPlay, Concours en ligne, OSCAR, Mon-GE, portail.pro, puis Popoton (site neuf). Les sites que les applis créent pour leurs clients restent hors périmètre.</td></tr>
+    <tr><td>Hébergement</td><td>Les six sites s'installent sur <b>jessie</b> (CloudPanel), à côté de www.appolo.fr, pilotés par la console backup.appolo.fr. Les applis restent sur leurs serveurs.</td></tr>
+    <tr><td>Écarts de rendu</td><td>Petits écarts admis (typographie, interlignes, marges de quelques pixels). Un texte, une image ou un bloc manquant ou déplacé bloque la bascule.</td></tr>
+    <tr><td>Historique des demandes</td><td>Non repris. Un export CSV de chaque ancienne base est archivé ; les demandes sont déjà dans APPOLO Gestion.</td></tr>
+    <tr><td>Demandes de portail.pro</td><td>Elles continuent d'arriver dans le suivi des prospects de l'appli. Le formulaire du CMS les transmet à une route signée de l'appli.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Les six sites aujourd'hui</h2>
+  <div class="tab"><table>
+    <tr><th>Site</th><th>Aujourd'hui</th><th class="num">URL du sitemap</th><th>Ce qui demande de l'attention</th></tr>
+    <tr><td>www.irisplay.fr</td><td>irisv2-site, Laravel + Filament, FrankenPHP sur le serveur de l'appli</td><td class="num">23</td><td>Site pilote et futur site témoin. Commandes propres (visuels, références, descriptions) à remplacer par les visuels à adresse constante du CMS.</td></tr>
+    <tr><td>www.concours-en-ligne.fr</td><td>Copie divergente d'irisv2-site, ISPConfig sur groot (web55)</td><td class="num">27</td><td>9 blocs modifiés par rapport à IrisPlay, 6 guides, 22 pages et 31 captures.</td></tr>
+    <tr><td>www.demande-a-oscar.fr</td><td>Copie plus ancienne, 16 blocs, VM ISPConfig</td><td class="num">32</td><td>Blocs à convertir : Cartes, Entête, Alternance, Colonnes, Liens vers des pages. 10 guides. Formulaire /demo puis /demo/merci. Ne pas réintroduire les images effacées de l'historique le 29/11.</td></tr>
+    <tr><td>mon-ge.fr</td><td>7 vues Blade dans l'appli (accueil, fonctionnalités, groupements saisonniers, formules, contact, merci, mentions)</td><td class="num">1</td><td>La racine ne doit jamais rediriger vers une connexion (alerte Safe Browsing du 20/11). console.mon-ge.fr et les sous-domaines des groupements restent sur l'appli.</td></tr>
+    <tr><td>portail.pro</td><td>Vitrine Blade dans l'appli : accueil, pages par thème, guides, pages légales</td><td class="num">0</td><td>Formulaire relié au suivi des prospects. Restent dans l'appli : CGV versionnées (<code>/cgv/version-N</code>), désinscription, image de partage. Le DNS générique <code>*.portail.pro</code> sert d'autres projets.</td></tr>
+    <tr><td>Popoton</td><td>Pas de site (supprimé le 28/11 au profit de l'appli)</td><td class="num">0</td><td>Site neuf : contenus et maquette à faire, dans la DA Popoton (en-tête clair, Mamie Coco).</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Préalables, avant le premier site</h2>
+  <ul>
+    <li><b>L7c terminé</b> : tournée des correctifs, site témoin (IrisPlay) et alertes. Sans eux, chaque nouveau site augmente le suivi manuel.</li>
+    <li><b>Mémoire de jessie</b> : la machine a 2 vCPU, 3,7 Go de mémoire dont 1,8 Go disponibles, et 27 Go libres sur le disque. Six sites de plus, chacun avec son pool PHP-FPM, justifient de passer à 8 Go avant L9.</li>
+    <li><b>Convertisseur</b> d'un site irisv2-site vers un paquet <code>appolo-cms/1</code> : un seul outil pour IrisPlay, Concours et OSCAR, qui partagent la même base, avec une table de correspondance par bloc.</li>
+    <li><b>Outil de comparaison</b> : captures de toutes les URL du sitemap, en ordinateur et en mobile, ancien site contre nouveau, avec un rapport des écarts au-dessus de la tolérance retenue.</li>
+    <li><b>Destination de formulaire « appli »</b> dans le CMS : envoi signé vers une URL, en plus de Gestion et de l'e-mail. Il sert à portail.pro.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Procédure commune à chaque site</h2>
+  <ol>
+    <li><b>Inventaire</b> : pages, guides, médias, menus, redirections, réglages SEO, formulaires et liste complète des URL publiques (sitemap, Search Console).</li>
+    <li><b>Gel des contenus</b> de l'ancien site, annoncé la veille.</li>
+    <li><b>Paquet de site</b> : conversion, puis thème (jetons de couleurs et de polices, logo, favicon, feuille propre au site).</li>
+    <li><b>Installation</b> sur jessie depuis la console, sur une adresse de recette, sans toucher au DNS du site.</li>
+    <li><b>Import</b> : simulation et différences d'abord, puis import réel.</li>
+    <li><b>Comparaison</b> page par page, puis corrections jusqu'à n'avoir que des petits écarts.</li>
+    <li><b>Contrôles</b> : une demande de test arrive à destination ; chaque ancienne URL répond 200 ou 301 ; titres, descriptions, canonical et FAQ balisée identiques ; robots.txt et sitemap à jour.</li>
+    <li><b>Bascule</b> : TTL du DNS abaissé la veille, enregistrements A de l'apex et de www vers jessie, certificat, nouvelle vérification complète.</li>
+    <li><b>Suivi</b> pendant 7 jours : erreurs, Search Console, demandes reçues. L'ancien site reste en place, sans DNS, pendant 30 jours.</li>
+    <li><b>Archivage</b>, avec ton accord : export CSV des demandes, dépôt GitHub archivé, ancien vhost coupé.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Lots</h2>
+  <div class="lot"><b>P</b><div><h3>Préalables</h3><p>L7c, mémoire de jessie, convertisseur, outil de comparaison, destination « appli » des formulaires.</p></div></div>
+  <div class="lot"><b>L8</b><div><h3>IrisPlay, site pilote</h3><p>Procédure complète. On ajuste le convertisseur et la tolérance sur ce premier site. IrisPlay devient ensuite le site témoin des versions.</p></div></div>
+  <div class="lot"><b>L9a</b><div><h3>Concours en ligne</h3><p>Même procédure. On reprend les 9 blocs qui avaient divergé et on vérifie les 6 guides.</p></div></div>
+  <div class="lot"><b>L9b</b><div><h3>OSCAR</h3><p>Conversion des 5 blocs propres à OSCAR, des 10 guides et du formulaire de démo.</p></div></div>
+  <div class="lot"><b>L10a</b><div><h3>Mon-GE</h3><p>Les 7 vues Blade sont refaites en blocs, puis l'apex et www passent sur jessie avec des 301 depuis l'appli. La console et les sous-domaines ne bougent pas.</p></div></div>
+  <div class="lot"><b>L10b</b><div><h3>portail.pro</h3><p>Pages par thème et guides en blocs. Le formulaire est relié à l'appli. Les pages qui restent dans l'appli changent d'adresse, avec des 301. Le DNS générique reste en place.</p></div></div>
+  <div class="lot"><b>L10c</b><div><h3>Popoton</h3><p>Maquette et contenus d'abord, puis installation d'un CMS vierge par l'installateur.</p></div></div>
+</section>
+
+<section>
+  <h2>Points ouverts</h2>
+  <div class="tab"><table>
+    <tr><th>Point</th><th>À trancher</th><th>Quand</th></tr>
+    <tr><td>Mémoire de jessie</td><td>Passer à 8 Go, ou déplacer d'autres services.</td><td><span class="pill p-acc">avant L9</span></td></tr>
+    <tr><td>Adresse de recette</td><td>Sous-domaine temporaire par site (par exemple nouveau.irisplay.fr) ou accès par fichier hosts.</td><td><span class="pill p-wait">L8</span></td></tr>
+    <tr><td>Demandes de Mon-GE</td><td>Proposé : vers Gestion, comme IrisPlay, OSCAR et Concours (aujourd'hui, simple e-mail).</td><td><span class="pill p-wait">L10a</span></td></tr>
+    <tr><td>Pages de portail.pro gardées dans l'appli</td><td>Sous-domaine qui les accueille (CGV versionnées, désinscription, image de partage) et redirections depuis l'apex.</td><td><span class="pill p-wait">L10b</span></td></tr>
+    <tr><td>Popoton</td><td>Domaine du site, contenus et maquette.</td><td><span class="pill p-wait">L10c</span></td></tr>
+    <tr><td>Anciens serveurs</td><td>Que deviennent le bloc Caddy d'IrisPlay, web55 sur groot et la VM OSCAR une fois les 30 jours passés.</td><td><span class="pill p-wait">après chaque bascule</span></td></tr>
+  </table></div>
+</section>
+
+<footer>APPOLO · plan de migration des sites · v1 · 29/11/2026 · source : /Users/bgibout/Claude/appolo-cms/docs/plan-migration-sites.html</footer>
+</main>
