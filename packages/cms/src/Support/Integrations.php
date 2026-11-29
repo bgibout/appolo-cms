@@ -52,7 +52,10 @@ class Integrations
     /** Délai de rappel annoncé au visiteur après un diagnostic (« sous 48 h ouvrées »). */
     public static function rappel(): string
     {
-        return self::texte('diagnostic_rappel') ?? (string) (config('cms.diagnostic.rappel') ?: 'sous 48 h ouvrées');
+        $texte = self::texte('diagnostic_rappel') ?? (string) (config('cms.diagnostic.rappel') ?: 'sous 48 h ouvrées');
+
+        // Espace insécable après un nombre : « 48 h » ne se coupe jamais en fin de ligne.
+        return (string) preg_replace('/(\d)\s+/u', "$1\u{00A0}", $texte);
     }
 
     /** Diagnostics par adresse e-mail et par jour. */

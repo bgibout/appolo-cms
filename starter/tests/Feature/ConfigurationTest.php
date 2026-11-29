@@ -81,7 +81,7 @@ class ConfigurationTest extends TestCase
 
         $this->assertTrue(ListeModules::actif('diagnostic'));
         $this->assertSame('cle-google', Integrations::pageSpeedKey());
-        $this->assertSame('sous 24 h', Integrations::rappel());
+        $this->assertSame("sous 24\u{00A0}h", Integrations::rappel());
         $this->assertSame(5, Integrations::diagnosticsParEmail());
     }
 
