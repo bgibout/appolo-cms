@@ -258,6 +258,15 @@ class Agent
                 throw new RuntimeException("$adresse répond $statut.");
             }
         }
+        // Scripts et feuilles de style de l'admin : sans eux, les formulaires partent sans Livewire.
+        $page = (string) rescue(fn () => $this->http()->get('/admin/login')->body(), '', false);
+        preg_match_all('#(?:src|href)="(/[^"]+\.(?:js|css)[^"]*)"#', $page, $m);
+        foreach (array_unique(array_map('html_entity_decode', $m[1])) as $ressource) {
+            $statut = rescue(fn () => $this->http()->get($ressource)->status(), 0, false);
+            if ($statut !== 200) {
+                throw new RuntimeException("Ressource de l'admin $ressource : réponse $statut.");
+            }
+        }
         if ($simulerEchec) {
             throw new RuntimeException('Échec simulé (--simuler-echec) : contrôle volontairement refusé.');
         }

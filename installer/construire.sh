@@ -39,6 +39,10 @@ php -r '$f = "composer.json"; $j = json_decode(file_get_contents($f), true); for
 COMPOSER_MIRROR_PATH_REPOS=1 composer install --no-dev --optimize-autoloader --classmap-authoritative --no-interaction --no-progress --quiet
 [[ -d vendor/appolo/cms && ! -L vendor/appolo/cms ]] || { echo "Le paquet appolo/cms doit être copié dans vendor, pas lié." >&2; exit 1; }
 
+# Script de Livewire en fichier statique : sous Nginx (CloudPanel), les .js ne passent jamais par Laravel.
+php artisan livewire:publish --assets --no-interaction >/dev/null
+[[ -f public/vendor/livewire/livewire.min.js ]] || { echo "Script de Livewire absent de public/vendor/livewire." >&2; exit 1; }
+
 # Dossiers attendus par Laravel même vides (git ne garde pas les dossiers vides).
 mkdir -p resources/views database/migrations
 echo "$VERSION" > VERSION

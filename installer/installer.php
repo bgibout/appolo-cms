@@ -133,7 +133,7 @@ final class Installateur
             ['optimize', []],
             ['cms:administrateur', ['email' => $p['email']]],
             ...(! empty($p['paquet']) ? [['cms:importer', ['fichier' => $p['paquet'], '--mode' => 'installation', '--oui' => true]]] : []),
-        ]);
+        ], trim((string) ($p['nom_site'] ?? '')));
         preg_match('#https?://\S+/(reset-password|password-reset)/\S+#', $sortie, $m);
         file_put_contents($this->dossier.'/shared/.installe', $version.' '.date('c')."\n");
         if (! empty($p['paquet'])) {
@@ -275,10 +275,10 @@ final class Installateur
     }
 
     /** Lance des commandes artisan dans la version installée, dans ce processus (aucun exec nécessaire). */
-    private function artisan(string $release, array $commandes): string
+    private function artisan(string $release, array $commandes, string $nomSite = ''): string
     {
         $tout = '';
-        $code = function () use ($release, $commandes, &$tout) {
+        $code = function () use ($release, $commandes, $nomSite, &$tout) {
             chdir($release);
             require $release.'/vendor/autoload.php';
             $app = require $release.'/bootstrap/app.php';
@@ -293,6 +293,11 @@ final class Installateur
                 if ($statut !== 0) {
                     throw new RuntimeException("artisan $commande a échoué : ".trim($texte));
                 }
+            }
+            // Nom du site (en-têtes, admin, e-mails) : réglage du CMS, sauf si un paquet importé l'a déjà donné.
+            if ($nomSite !== '' && ! Appolo\Cms\Models\Setting::query()->where('key', 'nom_site')->exists()) {
+                Appolo\Cms\Models\Setting::put(['nom_site' => $nomSite]);
+                $this->noter("Nom du site : $nomSite.");
             }
         };
         $code();
