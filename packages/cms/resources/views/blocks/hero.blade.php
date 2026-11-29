@@ -54,6 +54,20 @@
                             @if (filled($data['carnet_note'] ?? null))<p class="carnet-foot">{{ $data['carnet_note'] }}</p>@endif
                         </div>
                         @break
+                    @case('diagnostic')
+                        @php($score = max(0, min(100, (int) ($data['diag_score'] ?? 0))))
+                        @php($points = $data['diag_lignes'] ?? [])
+                        <div class="diag" role="img" aria-label="{{ trim('Exemple de diagnostic, score '.$score.' sur 100. '.($data['diag_titre'] ?? '').'. '.collect($points)->map(fn ($p) => ($p['libelle'] ?? '').' : '.($p['valeur'] ?? ''))->join(', ')) }}">
+                            <div class="diag-tete">
+                                <svg aria-hidden="true" viewBox="0 0 132 132"><circle class="piste" cx="66" cy="66" r="56" /><circle class="jauge" cx="66" cy="66" r="56" stroke-dasharray="{{ round(351.86 * $score / 100, 1) }} 352" transform="rotate(-90 66 66)" /><text x="66" y="79" text-anchor="middle">{{ $score }}</text></svg>
+                                <div>@if (filled($data['diag_titre'] ?? null))<b>{{ $data['diag_titre'] }}</b>@endif @if (filled($data['diag_detail'] ?? null))<span>{{ $data['diag_detail'] }}</span>@endif</div>
+                            </div>
+                            @if (count($points))
+                                <div class="diag-points">@foreach ($points as $p)<div><span>{{ $p['libelle'] ?? '' }}</span><span class="v {{ $p['statut'] ?? 'ok' }}">{{ $p['valeur'] ?? '' }}</span></div>@endforeach</div>
+                            @endif
+                            @if (filled($data['diag_note'] ?? null))<p class="diag-note">{{ $data['diag_note'] }}</p>@endif
+                        </div>
+                        @break
                     @case('video')
                         <div class="screen media-video"><x-media :id="$data['video_media'] ?? null" /></div>
                         @break

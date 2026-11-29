@@ -10,6 +10,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -69,6 +70,9 @@ class Reglages extends Page
                 TextInput::make('telephone')->label('Téléphone')->tel()->maxLength(30),
                 TextInput::make('email')->label('E-mail')->email()->maxLength(190),
                 TextInput::make('carte_url')->label('Lien vers la carte')->url()->maxLength(500)->columnSpanFull(),
+                TextInput::make('annee_creation')->label('Année de création')->numeric()->minValue(1900)->maxValue(2100),
+                TextInput::make('zones_desservies')->label('Zones desservies')->maxLength(500)->placeholder('Pau, Béarn, Pyrénées-Atlantiques, Nouvelle-Aquitaine')
+                    ->helperText('Séparées par des virgules. Pour Google (données structurées de l\'entreprise).'),
             ]),
             Section::make('Réseaux sociaux')->columns(2)->schema([
                 TextInput::make('linkedin')->label('LinkedIn')->url()->maxLength(255),
@@ -120,10 +124,18 @@ class Reglages extends Page
                     Select::make('preset')->label('Préréglage')->options(Theme::presetOptions())->default('appolo')->selectablePlaceholder(false)->live(),
                     Select::make('mode')->label('Affichage')->options(Theme::MODES)->default('auto')->selectablePlaceholder(false),
                     Select::make('rayon')->label('Arrondi des cartes')->options(Theme::RAYONS)->placeholder('Celui du préréglage'),
-                    Select::make('police_titres')->label('Police des titres')->options(Theme::fontOptions())->placeholder('Celle du préréglage'),
-                    Select::make('police_texte')->label('Police du texte')->options(Theme::fontOptions())->placeholder('Celle du préréglage'),
-                    Select::make('police_etiquettes')->label('Police des surtitres')->options(Theme::fontOptions())->placeholder('Celle du préréglage'),
+                    Select::make('police_titres')->label('Police des titres')->options(fn (Get $get) => Theme::fontOptions(['polices' => (array) $get('polices')]))->placeholder('Celle du préréglage'),
+                    Select::make('police_texte')->label('Police du texte')->options(fn (Get $get) => Theme::fontOptions(['polices' => (array) $get('polices')]))->placeholder('Celle du préréglage'),
+                    Select::make('police_etiquettes')->label('Police des surtitres')->options(fn (Get $get) => Theme::fontOptions(['polices' => (array) $get('polices')]))->placeholder('Celle du préréglage'),
                     Select::make('boutons')->label('Forme des boutons')->options(Theme::BOUTONS)->placeholder('Celle du préréglage'),
+                    Repeater::make('polices')->label('Polices du site')->columns(3)->columnSpanFull()->defaultItems(0)->addActionLabel('Déposer une police')->live()
+                        ->helperText('Une police propre à ce site, au format woff2 (variable de préférence, une graisse sinon). Elle se choisit ensuite dans les listes ci-dessus et part avec le paquet de site.')
+                        ->schema([
+                            TextInput::make('nom')->label('Nom')->required()->maxLength(40)->rule('regex:/^[\pL\pN \-]+$/u')->placeholder('Ma police'),
+                            Select::make('famille')->label('Famille de repli')->options(array_map(fn (array $f) => $f['label'], Theme::FAMILLES))->default('sans')->selectablePlaceholder(false),
+                            FileUpload::make('fichier')->label('Fichier woff2')->required()->disk('public')->directory('polices')->visibility('public')
+                                ->acceptedFileTypes(['font/woff2', 'application/font-woff2', 'application/octet-stream'])->rule('extensions:woff2')->maxSize(2048),
+                        ]),
                     Fieldset::make('Couleurs en thème clair')->statePath('clair')->columns(4)->columnSpanFull()->schema(self::colorFields('clair')),
                     Fieldset::make('Couleurs en thème sombre')->statePath('sombre')->columns(4)->columnSpanFull()->schema(self::colorFields('sombre')),
                 ]),

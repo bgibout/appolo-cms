@@ -1,4 +1,4 @@
-{{-- Grille de cartes : icônes en mosaïque (style d'origine), cartes, étapes numérotées ou profils. --}}
+{{-- Grille de cartes : icônes en mosaïque (style d'origine), cartes, étapes numérotées, profils, liens texte ou lignes. --}}
 @php($style = $data['style'] ?? 'icones')
 @php($colonnes = in_array((int) ($data['colonnes'] ?? 3), [2, 3, 4], true) ? (int) ($data['colonnes'] ?? 3) : 3)
 @php($liens = \Appolo\Cms\Blocks\CartesSecteurs::items(['source' => 'choix', 'pages' => $data['liens'] ?? []]))
@@ -13,6 +13,28 @@
                     @if (filled($carte['texte'] ?? null))<p>{{ $carte['texte'] }}</p>@endif
                     @if (filled($carte['mention'] ?? null))<p class="mention">{{ $carte['mention'] }}</p>@endif
                 </div>
+            @endforeach
+        </div>
+    @elseif ($style === 'liens')
+        <div class="liens-texte c{{ $colonnes }}">
+            @foreach ($data['cartes'] ?? [] as $c)
+                @php($tag = filled($c['lien'] ?? null) ? 'a' : 'div')
+                <{{ $tag }} class="lt" @if ($tag === 'a') href="{{ $c['lien'] }}" @endif>
+                    <h3>{{ $c['titre'] ?? '' }}@if ($tag === 'a') <span aria-hidden="true">→</span>@endif @if (filled($c['etiquette'] ?? null))<span class="etiq">{{ $c['etiquette'] }}</span>@endif</h3>
+                    @if (filled($c['texte'] ?? null))<p>{{ $c['texte'] }}</p>@endif
+                    @if (filled($c['mention'] ?? null))<p class="mention">{{ $c['mention'] }}</p>@endif
+                </{{ $tag }}>
+            @endforeach
+        </div>
+    @elseif ($style === 'lignes')
+        <div class="lignes">
+            @foreach ($data['cartes'] ?? [] as $c)
+                @php($tag = filled($c['lien'] ?? null) ? 'a' : 'div')
+                <{{ $tag }} class="ligne" @if ($tag === 'a') href="{{ $c['lien'] }}" @endif>
+                    <h3>{{ $c['titre'] ?? '' }}</h3>
+                    <p>{{ $c['texte'] ?? '' }}@if (filled($c['mention'] ?? null)) <span class="mention">{{ $c['mention'] }}</span>@endif</p>
+                    <span class="bout">@if (filled($c['etiquette'] ?? null))<span class="etiq">{{ $c['etiquette'] }}</span>@endif @if ($tag === 'a')<span aria-hidden="true">→</span>@endif</span>
+                </{{ $tag }}>
             @endforeach
         </div>
     @else

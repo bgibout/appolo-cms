@@ -44,6 +44,39 @@ class Redirect extends Model
         self::where('from_path', $to)->delete();
     }
 
+    /**
+     * Liste collée dans l'admin, une redirection par ligne : « ancienne nouvelle », suivie de 302 si elle est temporaire.
+     * Séparateurs acceptés : espaces, tabulation, point-virgule, virgule ou flèche. Une ancienne adresse déjà connue est mise à jour.
+     *
+     * @return array{ajoutees: int, modifiees: int, refusees: list<string>}
+     */
+    public static function importerListe(string $liste, ?string $note = null): array
+    {
+        $bilan = ['ajoutees' => 0, 'modifiees' => 0, 'refusees' => []];
+        foreach (preg_split('/\R/', $liste) as $ligne) {
+            $ligne = trim($ligne);
+            if ($ligne === '' || str_starts_with($ligne, '#')) {
+                continue;
+            }
+            $champs = preg_split('/\s*(?:->|→|;|,|\t|\s)\s*/u', $ligne, -1, PREG_SPLIT_NO_EMPTY);
+            [$de, $vers, $code] = array_pad($champs, 3, null);
+            if (preg_match('#^https?://#', (string) $de)) {
+                $de = (string) parse_url($de, PHP_URL_PATH) ?: '/';
+            }
+            if (! $de || ! $vers || ! str_starts_with($de, '/') || ! preg_match('#^(/|https?://)#', $vers) || ! in_array($code ?? '301', ['301', '302'], true)
+                || self::normalize($de) === (str_starts_with($vers, '/') ? self::normalize($vers) : $vers) || count($champs) > 3) {
+                $bilan['refusees'][] = $ligne;
+
+                continue;
+            }
+            $redirection = self::firstOrNew(['from_path' => self::normalize($de)]);
+            $bilan[$redirection->exists ? 'modifiees' : 'ajoutees']++;
+            $redirection->fill(['to_path' => $vers, 'status_code' => (int) ($code ?? 301), 'note' => $note ?? $redirection->note])->save();
+        }
+
+        return $bilan;
+    }
+
     public static function forget(string $path): void
     {
         self::where('from_path', self::normalize($path))->delete();

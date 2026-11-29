@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -111,7 +112,11 @@ class GuidesSeoTest extends TestCase
 
         $this->get('/')->assertSee('"@type":"LocalBusiness"', false)->assertSee('"@type":"SoftwareApplication"', false)
             ->assertSee('"valueAddedTaxIncluded":false', false)->assertSee('"postalCode":"64170"', false)
-            ->assertDontSee('fonts.bunny.net');
+            ->assertDontSee('fonts.bunny.net')->assertDontSee('"areaServed"', false);
+
+        Setting::put(['annee_creation' => '2008', 'zones_desservies' => 'Pau, Béarn ,, Pyrénées-Atlantiques']);
+        $this->get('/')->assertSee('"foundingDate":"2008"', false)
+            ->assertSee('"areaServed":[{"@type":"Place","name":"Pau"},{"@type":"Place","name":"Béarn"},{"@type":"Place","name":"Pyrénées-Atlantiques"}]', false);
     }
 
     public function test_admin_des_guides(): void

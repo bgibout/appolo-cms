@@ -10,6 +10,7 @@ use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Theme;
 use Composer\InstalledVersions;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -17,7 +18,7 @@ use ZipArchive;
 
 /**
  * Fabrique le paquet du site (.cmspack.zip, format appolo-cms/1) : pages, guides, réalisations, menus, redirections,
- * réglages, thème et médias avec leurs fichiers. Jamais dedans : comptes, demandes, révisions, secrets (fichier .env).
+ * réglages, thème (avec les polices déposées) et médias avec leurs fichiers. Jamais dedans : comptes, demandes, révisions, secrets (fichier .env).
  */
 class Exporteur
 {
@@ -55,9 +56,16 @@ class Exporteur
         $ecrire('menus.json', $json(Menu::query()->orderBy('location')->get()->map(fn (Menu $m) => Portable::menu($m, $r))->values()));
         $ecrire('redirections.json', $json(Redirect::query()->orderBy('from_path')->get()->map(fn (Redirect $x) => Portable::redirection($x))->values()));
         $ecrire('reglages.json', $json(Portable::reglages($r)));
-        $ecrire('theme/jetons.json', $json(Portable::theme()));
+        $ecrire('theme/jetons.json', $json($theme = Portable::theme()));
 
         $disque = Storage::disk('public');
+        // Polices déposées par le site : leurs fichiers voyagent sous polices/, à côté du thème.
+        foreach ((array) ($theme['polices'] ?? []) as $police) {
+            $chemin = Theme::fichierPolice($police['fichier'] ?? null);
+            if ($chemin !== null && $disque->exists($chemin)) {
+                $ecrire($chemin, (string) $disque->get($chemin));
+            }
+        }
         $medias = [];
         foreach (Media::query()->with('folder')->orderBy('id')->get() as $media) {
             $fiche = Portable::media($media);

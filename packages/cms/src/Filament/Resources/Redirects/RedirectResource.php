@@ -5,11 +5,14 @@ namespace Appolo\Cms\Filament\Resources\Redirects;
 use Appolo\Cms\Filament\Resources\Redirects\Pages\ManageRedirects;
 use Appolo\Cms\Models\Redirect;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -59,7 +62,25 @@ class RedirectResource extends Resource
                 TextColumn::make('note')->label('Note')->toggleable()->wrap(),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()])
-            ->headerActions([CreateAction::make()]);
+            ->headerActions([
+                Action::make('importer')->label('Coller une liste')->icon(Heroicon::OutlinedClipboardDocumentList)->color('gray')
+                    ->modalDescription('Une redirection par ligne : ancienne adresse, nouvelle adresse, et 302 en fin de ligne si elle est temporaire. Une ancienne adresse déjà présente est mise à jour.')
+                    ->schema([
+                        Textarea::make('liste')->label('Redirections')->required()->rows(12)->placeholder("/page/sites-web /sur-mesure/sites-web\n/projet/invest-in-pau /realisations/invest-in-pau"),
+                        TextInput::make('note')->label('Note sur chaque redirection')->maxLength(255)->placeholder('Refonte 2026'),
+                    ])
+                    ->action(function (array $data): void {
+                        $bilan = Redirect::importerListe($data['liste'], filled($data['note'] ?? null) ? $data['note'] : null);
+                        $notification = Notification::make()->title($bilan['ajoutees'].' ajoutée(s), '.$bilan['modifiees'].' mise(s) à jour');
+                        if ($bilan['refusees']) {
+                            $notification->warning()->body('Lignes refusées : '.implode(' · ', array_slice($bilan['refusees'], 0, 10)))->persistent();
+                        } else {
+                            $notification->success();
+                        }
+                        $notification->send();
+                    }),
+                CreateAction::make(),
+            ]);
     }
 
     public static function getPages(): array

@@ -12,6 +12,7 @@ use Appolo\Cms\Models\PaquetImport;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Theme;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -307,5 +308,12 @@ class Importeur
         }
         $this->noter('reglage', 'modifie', ['cle' => 'theme', 'existait' => Setting::query()->where('key', 'theme')->exists(), 'avant' => $local]);
         Setting::put(['theme' => $this->paquet->theme]);
+        // Polices déposées : fichier repris du paquet, s'il y est.
+        foreach ((array) ($this->paquet->theme['polices'] ?? []) as $police) {
+            $chemin = Theme::fichierPolice($police['fichier'] ?? null);
+            if ($chemin !== null && isset($this->paquet->manifeste['fichiers'][$chemin])) {
+                Storage::disk('public')->put($chemin, $this->paquet->contenu($chemin));
+            }
+        }
     }
 }

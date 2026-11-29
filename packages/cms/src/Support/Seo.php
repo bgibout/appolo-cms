@@ -31,6 +31,9 @@ class Seo
             'email' => Setting::get('email'),
             'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => $rue, 'postalCode' => $cp[1] ?? null,
                 'addressLocality' => $cp[2] ?? $ville, 'addressRegion' => 'Nouvelle-Aquitaine', 'addressCountry' => 'FR']),
+            'foundingDate' => filled(Setting::get('annee_creation')) ? (string) (int) Setting::get('annee_creation') : null,
+            'areaServed' => collect(explode(',', (string) Setting::get('zones_desservies')))->map(fn ($z) => trim($z))->filter()
+                ->map(fn (string $z) => ['@type' => 'Place', 'name' => $z])->values()->all() ?: null,
             'sameAs' => array_values(array_filter([Setting::get('linkedin'), Setting::get('facebook'), Setting::get('instagram'), Setting::get('youtube'), Setting::get('google_business')])) ?: null,
         ]);
     }

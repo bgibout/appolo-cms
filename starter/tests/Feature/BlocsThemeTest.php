@@ -60,6 +60,29 @@ class BlocsThemeTest extends TestCase
         $this->assertSame('appolo', Theme::resolve(['preset' => 'inconnu'])['preset']);
     }
 
+    public function test_preselection_agence_et_polices_deposees_par_le_site(): void
+    {
+        $agence = Theme::css(Theme::resolve(['preset' => 'agence']));
+        $this->assertStringContainsString('"Geist"', $agence);
+        $this->assertStringContainsString('geist-mono-latin.woff2', $agence);
+        $this->assertStringContainsString('--brand: #e61b48;', $agence);
+
+        $reglages = ['preset' => 'agence', 'police_titres' => 'site-ma-police', 'police_texte' => 'site-fausse', 'polices' => [
+            ['nom' => 'Ma police', 'famille' => 'serif', 'fichier' => 'polices/ma-police.woff2'],
+            ['nom' => 'Fausse', 'fichier' => '../.env'],
+        ]];
+        $theme = Theme::resolve($reglages);
+        $this->assertSame('site-ma-police', $theme['police_titres']);
+        $this->assertSame('geist', $theme['police_texte'], 'un fichier refusé laisse la police du préréglage');
+        $css = Theme::css($theme);
+        $this->assertStringContainsString('font-family: "Ma police"', $css);
+        $this->assertStringContainsString('/storage/polices/ma-police.woff2', $css);
+        $this->assertStringContainsString('--f-display: "Ma police", Georgia', $css);
+        $this->assertStringNotContainsString('.env', $css);
+        $this->assertArrayHasKey('site-ma-police', Theme::fontOptions($reglages));
+        $this->assertArrayNotHasKey('site-fausse', Theme::fontOptions($reglages));
+    }
+
     public function test_essai_d_un_preselection_par_l_adresse_reserve_aux_personnes_connectees(): void
     {
         $this->page([['type' => 'texte', 'data' => ['contenu' => '<p>Texte</p>']]]);

@@ -159,6 +159,26 @@ class PaquetTest extends TestCase
         $this->assertSame(1, Page::where('path', '/offres')->first()->revisions()->count(), 'squelette sans révision, puis une révision pour le contenu importé');
     }
 
+    public function test_les_polices_deposees_voyagent_avec_le_paquet(): void
+    {
+        $this->site();
+        Storage::disk('public')->put('polices/ma-police.woff2', 'wOF2-essai');
+        Setting::put(['theme' => ['preset' => 'agence', 'police_titres' => 'site-ma-police', 'polices' => [['nom' => 'Ma police', 'famille' => 'sans', 'fichier' => 'polices/ma-police.woff2']]]]);
+        $fichier = $this->exporter();
+
+        $zip = new ZipArchive;
+        $zip->open($fichier);
+        $this->assertSame('wOF2-essai', $zip->getFromName('polices/ma-police.woff2'));
+        $zip->close();
+
+        $this->vider();
+        Storage::disk('public')->deleteDirectory('polices');
+        PaquetDeSite::importer(PaquetDeSite::preparer($fichier, 'site.cmspack.zip', 'installation'));
+
+        $this->assertSame('wOF2-essai', Storage::disk('public')->get('polices/ma-police.woff2'));
+        $this->get('/')->assertSee('font-family: "Ma police"', false);
+    }
+
     public function test_simulation_bloc_par_bloc_et_mise_a_jour_au_choix(): void
     {
         $this->site();

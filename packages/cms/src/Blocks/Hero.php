@@ -11,11 +11,11 @@ use Filament\Forms\Components\Toggle;
 /**
  * Haut de page : surtitre, titre (H1 de la page), texte, deux boutons, arguments courts et un visuel.
  * Visuels : aucun, image, un ou deux téléphones inclinés sur des confettis (accueil de la maquette), capture dans un cadre, « diffusion » (l'éditeur dans un navigateur et le slide
- * sur deux écrans, comme sur l'accueil de la maquette) ou vidéo.
+ * sur deux écrans, comme sur l'accueil de la maquette), vidéo, tableau d'exemple ou carte de diagnostic (score sur 100 et points relevés, sur fond foncé).
  */
 class Hero extends Block
 {
-    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)'];
+    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)'];
 
     public const STATUTS = ['late' => 'En retard (rouge)', 'soon' => 'À venir (orange)', 'ok' => 'Conforme (vert)'];
 
@@ -88,6 +88,19 @@ class Hero extends Block
                     TextInput::make('libelle')->label('Libellé de l\'état')->required()->maxLength(30)->columnSpan(2),
                 ]),
             TextInput::make('carnet_note')->label('Note sous le tableau')->maxLength(200)->visible(fn ($get) => $get('visuel') === 'carnet'),
+            Fields::row([
+                TextInput::make('diag_score')->label('Score sur 100')->numeric()->minValue(0)->maxValue(100)->default(72),
+                TextInput::make('diag_titre')->label('Constat')->maxLength(40)->placeholder('Lent sur mobile'),
+                TextInput::make('diag_detail')->label('Précision')->maxLength(60)->placeholder('3 points à corriger'),
+            ], 3)->visible(fn ($get) => $get('visuel') === 'diagnostic'),
+            Repeater::make('diag_lignes')->label('Points relevés')->visible(fn ($get) => $get('visuel') === 'diagnostic')
+                ->columns(3)->maxItems(6)->defaultItems(0)->reorderable()->addActionLabel('Ajouter un point')
+                ->schema([
+                    TextInput::make('libelle')->label('Point')->required()->maxLength(50),
+                    TextInput::make('valeur')->label('Valeur')->required()->maxLength(20)->placeholder('4,8 s'),
+                    Select::make('statut')->label('État')->options(self::STATUTS)->default('ok')->selectablePlaceholder(false),
+                ]),
+            TextInput::make('diag_note')->label('Note sous la carte')->maxLength(120)->visible(fn ($get) => $get('visuel') === 'diagnostic'),
         ];
     }
 
@@ -105,6 +118,10 @@ class Hero extends Block
                 'echeances' => [['jour' => 'J-2', 'titre' => 'Vérification nacelle', 'detail' => 'Appareil de levage', 'statut' => 'late', 'libelle' => 'En retard'],
                     ['jour' => 'J+3', 'titre' => 'Extincteurs', 'detail' => 'Site de Pau', 'statut' => 'soon', 'libelle' => 'À venir'],
                     ['jour' => 'J+9', 'titre' => 'Habilitation électrique', 'detail' => '3 personnes', 'statut' => 'ok', 'libelle' => 'Conforme']]],
+            ['surtitre' => 'Artix · Béarn', 'titre' => 'Carte de diagnostic à droite du titre.', 'texte' => 'Visuel « carte de diagnostic ».', 'visuel' => 'diagnostic',
+                'boutons' => [['libelle' => 'Lancer le diagnostic', 'lien' => '/diagnostic', 'style' => 'principal'], ['libelle' => 'Voir les réalisations', 'lien' => '/realisations', 'style' => 'secondaire']],
+                'diag_score' => 72, 'diag_titre' => 'Lent sur mobile', 'diag_detail' => '3 points à corriger', 'diag_note' => 'Exemple de résultat.',
+                'diag_lignes' => [['libelle' => 'Affichage sur mobile', 'valeur' => '4,8 s', 'statut' => 'late'], ['libelle' => 'Balises de titre', 'valeur' => '2 manquantes', 'statut' => 'soon'], ['libelle' => 'HTTPS', 'valeur' => 'OK', 'statut' => 'ok']]],
             ['titre' => 'Tarifs', 'etiquette' => 'Mise en service début 2027', 'texte' => 'Un abonnement selon le nombre de ressources suivies.', 'visuel' => 'aucun', 'ariane' => true, 'boutons' => []],
             ['surtitre' => 'Démonstration', 'titre' => 'Un titre centré, sans visuel.', 'texte' => 'Mise en page « centré ».', 'visuel' => 'aucun', 'mise_en_page' => 'centre',
                 'boutons' => [['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']], 'preuves' => ['Sans engagement', 'Hébergé en France']],

@@ -178,4 +178,27 @@ class PagesTest extends TestCase
         $this->get('/page/tarifs')->assertRedirect('https://www.exemple.fr/tarifs')->assertStatus(302);
         $this->get('/rien-ici')->assertNotFound();
     }
+
+    public function test_liste_de_redirections_collee(): void
+    {
+        Redirect::create(['from_path' => '/projet/pau', 'to_path' => '/ancien', 'status_code' => 301]);
+        $bilan = Redirect::importerListe(implode("\n", [
+            '# anciennes adresses du site',
+            '/page/sites-web /sur-mesure/sites-web',
+            'https://www.appolo.fr/projet/pau/ → /realisations/pau',
+            "/page/temporaire\t/offres\t302",
+            '/page/boucle /page/boucle',
+            'sans-barre /x',
+            '/a /b 404',
+            '',
+        ]), 'Refonte');
+
+        $this->assertSame(2, $bilan['ajoutees']);
+        $this->assertSame(1, $bilan['modifiees']);
+        $this->assertSame(['/page/boucle /page/boucle', 'sans-barre /x', '/a /b 404'], $bilan['refusees']);
+        $this->get('/page/sites-web')->assertRedirect('/sur-mesure/sites-web')->assertStatus(301);
+        $this->get('/projet/pau')->assertRedirect('/realisations/pau');
+        $this->get('/page/temporaire')->assertStatus(302);
+        $this->assertSame('Refonte', Redirect::where('from_path', '/projet/pau')->value('note'));
+    }
 }

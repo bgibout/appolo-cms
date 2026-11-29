@@ -34,6 +34,9 @@ class Setting extends Model
         'telephone' => '05 47 92 89 02',
         'email' => 'bernard@appolo.fr',
         'carte_url' => null,
+        // Données structurées de l'entreprise : année de création et zones desservies (villes, départements, régions).
+        'annee_creation' => null,
+        'zones_desservies' => null,
         'linkedin' => null,
         'facebook' => null,
         'instagram' => null,

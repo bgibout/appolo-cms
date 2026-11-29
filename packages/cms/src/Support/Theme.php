@@ -3,6 +3,8 @@
 namespace Appolo\Cms\Support;
 
 use Appolo\Cms\Models\Setting;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Thème du site : jetons de couleur (clair et sombre), polices, arrondis et mode d'affichage.
@@ -38,8 +40,17 @@ class Theme
         'inter' => ['nom' => 'Inter', 'repli' => 'system-ui, -apple-system, "Segoe UI", sans-serif', 'graisses' => '100 900'],
         'public-sans' => ['nom' => 'Public Sans', 'repli' => '"Helvetica Neue", Arial, sans-serif', 'graisses' => '100 900'],
         'schibsted-grotesk' => ['nom' => 'Schibsted Grotesk', 'repli' => '"Helvetica Neue", Arial, sans-serif', 'graisses' => '400 900'],
+        'geist' => ['nom' => 'Geist', 'repli' => 'system-ui, -apple-system, "Segoe UI", sans-serif', 'graisses' => '100 900'],
+        'geist-mono' => ['nom' => 'Geist Mono', 'repli' => 'ui-monospace, Menlo, monospace', 'graisses' => '100 900'],
         'jetbrains-mono' => ['nom' => 'JetBrains Mono', 'repli' => 'ui-monospace, Menlo, monospace', 'graisses' => '100 800'],
         'systeme' => ['nom' => null, 'repli' => 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', 'graisses' => null],
+    ];
+
+    /** Familles de repli d'une police déposée par le site. */
+    public const FAMILLES = [
+        'sans' => ['label' => 'Sans empattement', 'repli' => 'system-ui, -apple-system, "Segoe UI", sans-serif'],
+        'serif' => ['label' => 'Avec empattements', 'repli' => 'Georgia, "Times New Roman", serif'],
+        'mono' => ['label' => 'Chasse fixe', 'repli' => 'ui-monospace, Menlo, monospace'],
     ];
 
     private const LATIN = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
@@ -115,6 +126,25 @@ class Theme
             'police_titres' => 'schibsted-grotesk', 'police_texte' => 'public-sans', 'police_etiquettes' => 'jetbrains-mono',
             'rayon' => 'doux', 'boutons' => 'carre', 'graisse_boutons' => 700, 'taille_texte' => 17,
         ],
+        'agence' => [
+            'label' => 'Agence (encre et framboise, épuré)',
+            'clair' => [
+                'bg' => '#ffffff', 'tint' => '#f4f5f7', 'ink' => '#111318', 'muted' => '#4a4f5c', 'line' => '#e3e5ea',
+                'brand' => '#e61b48', 'brand-ink' => '#ffffff', 'brand-soft' => '#fde8ed', 'brand-text' => '#c8103b',
+                'accent' => '#e61b48', 'accent-ink' => '#ffffff', 'accent-text' => '#c8103b', 'accent-soft' => '#fde8ed',
+                'deep' => '#111318', 'deep-ink' => '#ffffff', 'deep-muted' => '#9ea3b0', 'bezel' => '#111318',
+                'ok' => '#15803d', 'warn' => '#b45309', 'no' => '#b91c1c', 'shadow' => self::OMBRE_CLAIRE,
+            ],
+            'sombre' => [
+                'bg' => '#0d0f13', 'tint' => '#15181e', 'ink' => '#eceef2', 'muted' => '#a4a9b5', 'line' => '#262a33',
+                'brand' => '#e61b48', 'brand-ink' => '#ffffff', 'brand-soft' => '#2e1219', 'brand-text' => '#ff7d98',
+                'accent' => '#e61b48', 'accent-ink' => '#ffffff', 'accent-text' => '#ff7d98', 'accent-soft' => '#2e1219',
+                'deep' => '#050608', 'deep-ink' => '#eceef2', 'deep-muted' => '#9ea3b0', 'bezel' => '#000000',
+                'ok' => '#4ade80', 'warn' => '#fbbf24', 'no' => '#f87171', 'shadow' => self::OMBRE_SOMBRE,
+            ],
+            'police_titres' => 'geist', 'police_texte' => 'geist', 'police_etiquettes' => 'geist-mono',
+            'rayon' => 'doux', 'boutons' => 'arrondi', 'graisse_boutons' => 600, 'taille_texte' => 17,
+        ],
     ];
 
     /** Réglages du thème, complétés par le préréglage choisi. */
@@ -142,8 +172,9 @@ class Theme
         $theme = $preset;
         $theme['preset'] = isset(self::PRESETS[$settings['preset'] ?? '']) ? $settings['preset'] : 'appolo';
         $theme['mode'] = isset(self::MODES[$settings['mode'] ?? '']) ? $settings['mode'] : 'auto';
+        $theme['polices'] = self::polices($settings);
         foreach (['police_titres', 'police_texte', 'police_etiquettes'] as $key) {
-            if (isset(self::POLICES[$settings[$key] ?? ''])) {
+            if (isset($theme['polices'][$settings[$key] ?? ''])) {
                 $theme[$key] = $settings[$key];
             }
         }
@@ -187,9 +218,39 @@ class Theme
         return array_map(fn (array $p) => $p['label'], self::PRESETS);
     }
 
-    public static function fontOptions(): array
+    public static function fontOptions(?array $settings = null): array
     {
-        return array_map(fn (array $f) => $f['nom'] ?? 'Police du système', self::POLICES);
+        $settings ??= (array) (Setting::get('theme') ?? []);
+
+        return array_map(fn (array $f) => ($f['nom'] ?? 'Police du système').(isset($f['fichier']) ? ' (déposée)' : ''), self::polices($settings));
+    }
+
+    /**
+     * Polices fournies par le CMS, puis celles déposées par le site (réglage theme.polices : nom, famille, fichier woff2
+     * sur le disque public sous polices/). Une police déposée se choisit par la clé « site-{nom} ».
+     */
+    public static function polices(array $settings = []): array
+    {
+        $polices = self::POLICES;
+        foreach ((array) ($settings['polices'] ?? []) as $police) {
+            $nom = trim((string) ($police['nom'] ?? ''));
+            $fichier = self::fichierPolice($police['fichier'] ?? null);
+            if ($nom === '' || $fichier === null || ! preg_match('/^[\pL\pN \-]{1,40}$/u', $nom)) {
+                continue;
+            }
+            $polices['site-'.Str::slug($nom)] = ['nom' => $nom, 'repli' => (self::FAMILLES[$police['famille'] ?? ''] ?? self::FAMILLES['sans'])['repli'],
+                'graisses' => '100 900', 'fichier' => $fichier];
+        }
+
+        return $polices;
+    }
+
+    /** Chemin d'un fichier de police déposé, ou null s'il n'a pas la forme attendue. */
+    public static function fichierPolice(mixed $chemin): ?string
+    {
+        $chemin = is_array($chemin) ? (string) (reset($chemin) ?: '') : (string) $chemin;
+
+        return preg_match('#^polices/[A-Za-z0-9._-]+\.woff2$#', $chemin) && ! str_contains($chemin, '..') ? $chemin : null;
     }
 
     private static function vars(array $tokens): string
@@ -197,9 +258,9 @@ class Theme
         return collect($tokens)->map(fn (string $value, string $token) => "--{$token}: {$value};")->join(' ');
     }
 
-    private static function stack(string $font): string
+    private static function stack(array $theme, string $font): string
     {
-        $f = self::POLICES[$font];
+        $f = ($theme['polices'] ?? self::POLICES)[$font] ?? self::POLICES['systeme'];
 
         return ($f['nom'] ? '"'.$f['nom'].'", ' : '').$f['repli'];
     }
@@ -209,8 +270,8 @@ class Theme
         $radius = ['net' => '6px', 'doux' => '14px', 'rond' => '18px'][$theme['rayon']];
         $button = ['pilule' => '999px', 'arrondi' => '10px', 'carre' => '8px'][$theme['boutons']];
 
-        return ':root { --f-display: '.self::stack($theme['police_titres']).'; --f-body: '.self::stack($theme['police_texte'])
-            .'; --f-label: '.self::stack($theme['police_etiquettes']).'; --r: '.$radius.'; --r-btn: '.$button
+        return ':root { --f-display: '.self::stack($theme, $theme['police_titres']).'; --f-body: '.self::stack($theme, $theme['police_texte'])
+            .'; --f-label: '.self::stack($theme, $theme['police_etiquettes']).'; --r: '.$radius.'; --r-btn: '.$button
             .'; --btn-fw: '.(int) $theme['graisse_boutons'].'; --fs-body: '.(int) $theme['taille_texte']."px; }\n";
     }
 
@@ -219,8 +280,14 @@ class Theme
     {
         $css = '';
         foreach (array_unique([$theme['police_titres'], $theme['police_texte'], $theme['police_etiquettes']]) as $key) {
-            $font = self::POLICES[$key];
+            $font = ($theme['polices'] ?? self::POLICES)[$key] ?? self::POLICES['systeme'];
             if (! $font['nom']) {
+                continue;
+            }
+            if (isset($font['fichier'])) {
+                $css .= '@font-face { font-family: "'.$font['nom'].'"; font-style: normal; font-display: swap; font-weight: '.$font['graisses']
+                    .'; src: url("'.Storage::disk('public')->url($font['fichier']).'") format("woff2"); }'."\n";
+
                 continue;
             }
             foreach (['latin-ext' => self::LATIN_EXT, 'latin' => self::LATIN] as $subset => $range) {
@@ -236,8 +303,11 @@ class Theme
     public static function preloadFont(?array $theme = null): ?string
     {
         $theme ??= self::current();
-        $key = $theme['police_texte'];
+        $font = ($theme['polices'] ?? self::POLICES)[$theme['police_texte']] ?? self::POLICES['systeme'];
+        if (isset($font['fichier'])) {
+            return Storage::disk('public')->url($font['fichier']);
+        }
 
-        return self::POLICES[$key]['nom'] ? Assets::url("fonts/{$key}-latin.woff2") : null;
+        return $font['nom'] ? Assets::url("fonts/{$theme['police_texte']}-latin.woff2") : null;
     }
 }

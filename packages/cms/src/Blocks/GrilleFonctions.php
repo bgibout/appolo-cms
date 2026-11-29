@@ -7,10 +7,10 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 
-/** De 3 à 12 cartes : icône, titre, texte, lien. */
+/** De 3 à 12 cartes : icône, titre, texte, lien. Styles sans cadre : liens texte (titre fléché et texte) et lignes séparées par un filet. */
 class GrilleFonctions extends Block
 {
-    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)'];
+    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet'];
 
     public static function name(): string
     {
@@ -78,6 +78,15 @@ class GrilleFonctions extends Block
             ['titre' => 'Style « étapes numérotées »', 'style' => 'etapes', 'colonnes' => 3, 'cartes' => [
                 ['numero' => '01', 'titre' => 'Recenser', 'texte' => 'Importez votre parc.'], ['numero' => '02', 'titre' => 'Planifier', 'texte' => 'Chaque contrôle a sa date.'], ['numero' => '03', 'titre' => 'Prouver', 'texte' => 'Les rapports sont classés.'],
             ], 'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal']]],
+            ['titre' => 'Style « liens texte »', 'style' => 'liens', 'colonnes' => 3, 'cartes' => [
+                ['titre' => 'Sites web', 'texte' => 'Vitrines, catalogues et refontes.', 'lien' => '/sites-web'], ['titre' => 'Applications', 'texte' => 'Web et mobiles, sur iOS et Android.', 'lien' => '/applications'],
+                ['titre' => 'Logiciels métier', 'texte' => 'Plateformes et outils internes.', 'lien' => '/logiciels'],
+            ]],
+            ['titre' => 'Style « lignes »', 'style' => 'lignes', 'cartes' => [
+                ['titre' => 'OSCAR', 'texte' => 'Échéances réglementaires et preuves de contrôle.', 'etiquette' => 'QHSE', 'lien' => '/oscar'],
+                ['titre' => 'Concours en ligne', 'texte' => 'Jeux concours aux couleurs du commerce.', 'etiquette' => 'Commerce', 'lien' => '/concours'],
+                ['titre' => 'Mon-GE', 'texte' => 'Gestion des groupements d\'employeurs.', 'mention' => 'Dès 49 € HT / mois'],
+            ]],
             ['titre' => 'Style « profils »', 'style' => 'profils', 'colonnes' => 3, 'cartes' => [
                 ['surtitre' => 'Responsable QHSE', 'citation' => '« Où en sont nos vérifications ? »', 'texte' => 'Un tableau de bord par site.'],
                 ['surtitre' => 'Chef d\'atelier', 'citation' => '« Ce matériel est-il utilisable ? »', 'texte' => 'L\'état de chaque équipement.'],
