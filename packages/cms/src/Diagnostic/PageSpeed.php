@@ -16,6 +16,9 @@ class PageSpeed
 {
     public const API = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 
+    /** Appels en IPv4 : Google voit l'adresse IPv4 du serveur, celle qu'on autorise dans la restriction de la clé. */
+    public const OPTIONS = ['force_ip_resolve' => 'v4'];
+
     /** @return array{mobile: ?array, ordinateur: ?array} */
     public function mesurer(string $url): array
     {
@@ -25,8 +28,8 @@ class PageSpeed
         ]);
         try {
             $reponses = Http::pool(fn (Pool $pool) => [
-                $pool->as('mobile')->timeout(90)->get(self::API, $requete('mobile')),
-                $pool->as('ordinateur')->timeout(90)->get(self::API, $requete('desktop')),
+                $pool->as('mobile')->withOptions(self::OPTIONS)->timeout(90)->get(self::API, $requete('mobile')),
+                $pool->as('ordinateur')->withOptions(self::OPTIONS)->timeout(90)->get(self::API, $requete('desktop')),
             ]);
         } catch (\Throwable) {
             return ['mobile' => null, 'ordinateur' => null];

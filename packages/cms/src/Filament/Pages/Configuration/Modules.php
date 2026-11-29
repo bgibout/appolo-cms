@@ -63,7 +63,7 @@ class Modules extends PageDeReglages
             return;
         }
         try {
-            $reponse = Http::timeout(90)->get(PageSpeed::API, ['url' => (string) config('app.url'), 'strategy' => 'mobile', 'category' => 'performance', 'key' => $cle]);
+            $reponse = Http::withOptions(PageSpeed::OPTIONS)->timeout(90)->get(PageSpeed::API, ['url' => (string) config('app.url'), 'strategy' => 'mobile', 'category' => 'performance', 'key' => $cle]);
         } catch (\Throwable $e) {
             Notification::make()->danger()->title('Google injoignable')->body($e->getMessage())->send();
 
@@ -82,6 +82,7 @@ class Modules extends PageDeReglages
                 'API_KEY_SERVICE_BLOCKED' => 'La restriction d\'API de la clé n\'inclut pas « PageSpeed Insights API ».',
                 'SERVICE_DISABLED' => 'L\'API PageSpeed Insights n\'est pas activée dans le projet Google Cloud qui porte cette clé.',
                 'API_KEY_INVALID' => 'Clé inconnue de Google : vérifiez la copie.',
+                'ACCESS_DENIED' => 'Refus au niveau du projet ou de la clé (clé liée à un compte de service, règle de l\'organisation Google Cloud…). Essai conseillé : une clé neuve, sans restriction ni compte de service, dans le même projet. Le serveur appelle Google en IPv4.',
             ][$raison] ?? null;
             $corps = trim(($conseil ? $conseil."\n\n" : '').'Google : '.($reponse->json('error.message') ?? 'réponse inattendue')
                 .($raison ? " ($raison".(($info['metadata']['consumer'] ?? null) ? ', '.$info['metadata']['consumer'] : '').')' : ''));
