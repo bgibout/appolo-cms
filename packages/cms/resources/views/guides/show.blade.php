@@ -4,10 +4,14 @@
     {{-- En-tête sur toute la largeur ; ensuite les premiers textes à gauche d'un encadré « En bref » (catégorie, dates,
          temps de lecture, auteur), puis le reste sur toute la largeur. Sans texte au début, ces repères restent sous le chapô. --}}
     {{-- Mise en page « colonne » (Configuration › Rubriques) : colonne de lecture d'origine, repères sous le chapô, sans encadré. --}}
-    @php($colonne = \Appolo\Cms\Models\Setting::get('guides_mise_en_page') === 'colonne')
-    <div @class(['lecture' => ! $colonne])>
+    {{-- Mise en page « article » : en-tête resserré, puis tout le guide dans une colonne de lecture, à côté d'une colonne
+         qui reste visible (sommaire des titres, repères, appel) ; les visuels se placent dans le fil du texte. --}}
+    @php($mise = \Appolo\Cms\Models\Setting::get('guides_mise_en_page'))
+    @php($colonne = $mise === 'colonne')
+    @php($article = $mise === 'article')
+    <div @class(['lecture' => ! $colonne && ! $article, 'article' => $article])>
     @php($blocks = $guide->visibleBlocks())
-    @php([$debut, $suite] = $colonne ? [[], $blocks] : \Appolo\Cms\Support\Lecture::scinder($blocks))
+    @php([$debut, $suite] = ($colonne || $article) ? [[], $blocks] : \Appolo\Cms\Support\Lecture::scinder($blocks))
     <section class="sec esp-compact guide-head">
         <div class="in">
             <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><a href="/guides">Guides</a><span aria-hidden="true">›</span><a href="/guides?categorie={{ $guide->categorie }}">{{ $guide->categorieLabel() }}</a></nav>
@@ -24,11 +28,37 @@
                 </p>
                 @endif
             </div>
-            @if ($guide->cover_media)<figure class="guide-cover"><x-media :id="$guide->cover_media" eager :sizes="$colonne ? '(max-width: 860px) 100vw, 760px' : '(max-width: 1200px) 100vw, 1170px'" /></figure>@endif
+            @php($couverture = \Appolo\Cms\Models\Media::cached($guide->cover_media))
+            {{-- Une couverture en portrait garde une taille d'affiche, quelle que soit la mise en page. --}}
+            @if ($guide->cover_media)<figure @class(['guide-cover', 'portrait' => $couverture && $couverture->height > $couverture->width])><x-media :id="$guide->cover_media" eager :sizes="$colonne ? '(max-width: 860px) 100vw, 760px' : ($article ? '(max-width: 800px) 100vw, 720px' : '(max-width: 1200px) 100vw, 1170px')" /></figure>@endif
         </div>
     </section>
 
-    @if (count($debut))
+    @if ($article)
+        @php([$corps, $sommaire] = \Appolo\Cms\Support\Sommaire::ancrer(view('cms::partials.blocs', ['blocks' => $blocks, 'page' => null, 'avecH1' => true])->render()))
+        <div class="sec esp-normal article-zone">
+            <div class="in article-grille">
+                <div class="article-corps">{!! $corps !!}</div>
+                <aside class="article-cote">
+                    @if (count($sommaire) > 1)
+                        <nav class="sommaire" aria-label="Sommaire">
+                            <p class="en-bref-titre">Sommaire</p>
+                            <ol>@foreach ($sommaire as $entree)<li><a href="#{{ $entree['id'] }}">{{ $entree['titre'] }}</a></li>@endforeach</ol>
+                        </nav>
+                    @endif
+                    @if ($appelCote = \Appolo\Cms\Models\Setting::guidesAppel())
+                        @php($bouton = collect($appelCote['boutons'] ?? [])->first())
+                        @if ($bouton && filled($bouton['lien'] ?? null))
+                            <div class="article-appel">
+                                <p>{{ $appelCote['texte'] ?? $appelCote['titre'] }}</p>
+                                <a class="btn p" href="{{ $bouton['lien'] }}">{{ $bouton['libelle'] ?? '' }}</a>
+                            </div>
+                        @endif
+                    @endif
+                </aside>
+            </div>
+        </div>
+    @elseif (count($debut))
         @include('cms::partials.lecture', ['debut' => $debut, 'suite' => $suite, 'encadre' => view('cms::guides.en-bref', ['guide' => $guide])->render()])
     @else
         @include('cms::partials.blocs', ['blocks' => $blocks, 'page' => null, 'avecH1' => true])

@@ -709,6 +709,50 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .en-bref-sous { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
 .en-bref .real-outils, .en-bref .real-equipe { margin-top: 10px; }
 @media (max-width: 960px) { .lecture-grille { grid-template-columns: minmax(0, 1fr); gap: 32px; } .en-bref { position: static; } }
+/* Guides en mise en page « article » : une colonne de lecture continue, une colonne latérale qui reste visible. */
+.article .guide-head { padding-bottom: 0; }
+.article .guide-titre { max-width: 820px; }
+.article .guide-cover { max-width: 720px; margin-top: 36px; }
+.guide-head .guide-cover.portrait { max-width: min(340px, 100%); }
+.article .guide-cover img { width: 100%; height: auto; }
+.article-grille { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 64px; align-items: start; }
+.article-corps { max-width: 720px; min-width: 0; }
+.article-corps > .sec { padding-block: 0; background: none; color: inherit; }
+.article-corps > .sec + .sec { margin-top: 44px; }
+.article-corps .in { max-width: none; padding-inline: 0; }
+.article-corps .prose { max-width: none; }
+.article-corps h2 { scroll-margin-top: 96px; }
+.article-corps .prose h2, .article-corps .split h2 { font-size: 26px; line-height: 1.25; margin: 0 0 14px; }
+.article-corps .prose h3 { font-size: 20px; }
+.article-corps .prose p, .article-corps .prose li { font-size: 17px; line-height: 1.75; }
+.article-corps .prose li + li { margin-top: 6px; }
+/* Texte et visuel dans le fil : le texte, puis le visuel sur toute la largeur de la colonne. */
+.article-corps .split { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.article-corps .split.rev > :first-child { order: 0; }
+.article-corps .split .lede { font-size: 17px; line-height: 1.75; max-width: none; color: var(--ink); }
+.article-corps > .sec.t { background: var(--tint); border: 1px solid var(--line); border-radius: var(--r); padding: 32px; }
+.article-corps > .sec.t .eyebrow { margin-bottom: 8px; }
+.article-corps .shot, .article-corps figure img { width: 100%; height: auto; }
+.article-corps .screen.portrait { max-width: min(280px, 70%); margin-inline: auto; }
+.article-corps figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.article-corps .bloc-faq, .article-corps .faq { max-width: none; }
+.article-cote { position: sticky; top: 96px; display: grid; gap: 20px; }
+.sommaire { padding: 0 0 0 18px; border-left: 2px solid var(--line); }
+.sommaire ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: sommaire; }
+.sommaire li { counter-increment: sommaire; font-size: 14px; line-height: 1.4; }
+.sommaire a { color: var(--muted); text-decoration: none; display: flex; gap: 8px; }
+.sommaire a::before { content: counter(sommaire) "."; color: var(--accent-text); font-weight: 700; min-width: 1.2em; }
+.sommaire a:hover { color: var(--ink); }
+.article-appel { padding: 20px; border-radius: var(--r); background: var(--tint); border: 1px solid var(--line); }
+.article-appel p { margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+.article-appel .btn { width: 100%; justify-content: center; }
+@media (max-width: 960px) {
+  .article-grille { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .article-cote { position: static; order: -1; margin-bottom: 36px; }
+  .article-appel { display: none; }
+  .article-corps > .sec.t { padding: 22px; }
+  .article-corps .prose h2, .article-corps .split h2 { font-size: 22px; }
+}
 
 /* ── Allure sobre ────────────────────────────────────── */
 /* Option du thème (Configuration › Apparence › Allure) : dessin d'origine des sites IrisPlay, plus léger que l'allure

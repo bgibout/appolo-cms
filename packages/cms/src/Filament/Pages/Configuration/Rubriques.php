@@ -35,7 +35,7 @@ class Rubriques extends PageDeReglages
                 Textarea::make('guides_description')->label('Description pour les moteurs (liste des guides)')->rows(2)->maxLength(300)->columnSpanFull()
                     ->helperText('Vide : la présentation.'),
                 Select::make('guides_mise_en_page')->label('Mise en page d\'un guide')->selectablePlaceholder(false)->default('encadre')
-                    ->options(['encadre' => 'Repères dans un encadré à côté des premiers textes', 'colonne' => 'Colonne de lecture, repères sous le chapô']),
+                    ->options(['encadre' => 'Repères dans un encadré à côté des premiers textes', 'colonne' => 'Colonne de lecture, repères sous le chapô', 'article' => 'Article : colonne de lecture avec sommaire à côté, visuels dans le fil du texte']),
                 Repeater::make('guides_categories')->label('Catégories')->columns(2)->columnSpanFull()->minItems(1)->addActionLabel('Ajouter une catégorie')->schema([
                     TextInput::make('cle')->label('Clé')->required()->maxLength(30)->rule('regex:/^[a-z0-9-]+$/')->helperText('Dans l\'adresse : /guides?categorie=…'),
                     TextInput::make('libelle')->label('Libellé')->required()->maxLength(60),

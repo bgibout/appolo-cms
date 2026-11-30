@@ -83,6 +83,23 @@ class GuidesSeoTest extends TestCase
             ->assertSee('Avec vos exemples.')->assertSee('Voir les tarifs')->assertDontSee('Avec des exemples de votre secteur.');
     }
 
+    public function test_mise_en_page_article_avec_sommaire_et_couverture_portrait(): void
+    {
+        $this->guide(['blocks' => [
+            ['type' => 'texte', 'data' => ['titre' => 'La formule', 'contenu' => '<p>TF = accidents × 1 000 000 / heures.</p>', 'options' => []]],
+            ['type' => 'texte', 'data' => ['titre' => 'La formule', 'contenu' => '<p>Même titre, autre ancre.</p>', 'options' => []]],
+            ['type' => 'texte_visuel', 'data' => ['titre' => 'Dans l\'appli', 'texte' => 'Des tuiles.', 'cadre' => 'image', 'options' => ['fond' => 'teinte']]],
+        ]]);
+        Setting::put(['guides_mise_en_page' => 'article', 'guides_appel' => ['titre' => 'Voyons vos écrans.', 'texte' => 'Une démo de 30 minutes.', 'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal']]]]);
+
+        $html = $this->get('/guides/taux-de-frequence')->assertOk()->assertSee('class="article"', false)->assertSee('class="guide-meta"', false)
+            ->assertDontSee('lecture-grille')->assertSee('<h2 id="s-la-formule"', false)->assertSee('<h2 id="s-la-formule-2"', false)
+            ->assertSee('href="#s-dans-l-appli"', false)->getContent();
+        $cote = substr($html, strpos($html, 'class="article-cote"'));
+        $this->assertStringContainsString('Une démo de 30 minutes.', $cote);
+        $this->assertSame(1, substr_count($html, '<h1'));
+    }
+
     public function test_brouillon_et_programme_invisibles_sauf_apercu(): void
     {
         $brouillon = $this->guide(['status' => 'brouillon']);
