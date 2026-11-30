@@ -81,6 +81,9 @@ class GuidesSeoTest extends TestCase
         // Liste : sa propre description et son propre appel.
         $this->get('/guides')->assertOk()->assertSee('<meta name="description" content="Conseils pratiques pour vos écrans.">', false)
             ->assertSee('Avec vos exemples.')->assertSee('Voir les tarifs')->assertDontSee('Avec des exemples de votre secteur.');
+        // Titre pour les moteurs distinct du titre affiché.
+        Setting::put(['guides_titre' => 'Guides pour réussir', 'guides_titre_seo' => 'Guides pour organiser un jeu']);
+        $this->get('/guides')->assertSee('<title>Guides pour organiser un jeu · ', false)->assertSee('<h1>Guides pour réussir</h1>', false);
     }
 
     public function test_mise_en_page_article_avec_sommaire_et_couverture_portrait(): void

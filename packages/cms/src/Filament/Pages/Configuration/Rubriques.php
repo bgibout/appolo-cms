@@ -32,6 +32,8 @@ class Rubriques extends PageDeReglages
                 TextInput::make('guides_titre')->label('Titre de la rubrique')->required()->maxLength(80),
                 TextInput::make('guides_auteur')->label('Auteur par défaut')->maxLength(120)->placeholder(fn () => 'L\'équipe '.Setting::siteName()),
                 Textarea::make('guides_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300)->columnSpanFull(),
+                TextInput::make('guides_titre_seo')->label('Titre pour les moteurs (liste des guides)')->maxLength(120)->columnSpanFull()
+                    ->helperText('Vide : le titre de la rubrique. Le nom du site s\'ajoute à la fin.'),
                 Textarea::make('guides_description')->label('Description pour les moteurs (liste des guides)')->rows(2)->maxLength(300)->columnSpanFull()
                     ->helperText('Vide : la présentation.'),
                 Select::make('guides_mise_en_page')->label('Mise en page d\'un guide')->selectablePlaceholder(false)->default('encadre')

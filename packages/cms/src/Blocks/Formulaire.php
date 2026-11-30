@@ -58,6 +58,10 @@ class Formulaire extends Block
             ]),
             Repeater::make('etapes')->label('Étapes affichées à côté du formulaire')->simple(TextInput::make('texte')->required()->maxLength(160))
                 ->defaultItems(0)->maxItems(4)->addActionLabel('Ajouter une étape'),
+            Fields::row([
+                TextInput::make('lien_libelle')->label('Lien sous les étapes')->maxLength(60)->placeholder('Plutôt un devis ?'),
+                TextInput::make('lien_url')->label('Adresse du lien')->maxLength(255)->placeholder('/devis')->requiredWith('lien_libelle'),
+            ]),
             Section::make('Structure du formulaire')->compact()->collapsed()->schema([
                 Fields::row([
                     TextInput::make('libelle_societe')->label('Intitulé du champ « Structure »')->maxLength(60)->placeholder('Structure'),
@@ -68,6 +72,7 @@ class Formulaire extends Block
                     Toggle::make('societe_obligatoire')->label('Structure obligatoire')->default(true),
                     TextInput::make('libelle_message')->label('Intitulé du message')->maxLength(60)->placeholder('Votre projet (facultatif)'),
                 ], 3),
+                TextInput::make('exemple_message')->label('Exemple dans le message')->maxLength(160)->placeholder('Par exemple : …'),
                 Fields::row([
                     Toggle::make('message_replie')->label('Message replié dans « Ajouter une précision »')->helperText('Sauf pour une prise de contact.'),
                     Toggle::make('sans_mention_facultatif')->label('Ne pas écrire « (facultatif) » après les champs complémentaires'),
@@ -82,8 +87,9 @@ class Formulaire extends Block
                             Toggle::make('obligatoire')->label('Obligatoire')->inline(false),
                         ], 3),
                         TagsInput::make('choix')->label('Choix proposés')->placeholder('Ajouter un choix')->visible(fn ($get) => in_array($get('type'), ['liste', 'cases'], true))->required(fn ($get) => in_array($get('type'), ['liste', 'cases'], true)),
-                        TextInput::make('defaut')->label('Choix présélectionné')->maxLength(80)->visible(fn ($get) => $get('type') === 'liste')
-                            ->helperText('Un des choix ci-dessus, écrit à l\'identique. Vide : « Choisir… ».'),
+                        TextInput::make('defaut')->label(fn ($get) => $get('type') === 'liste' ? 'Choix présélectionné' : 'Valeur proposée')->maxLength(80)
+                            ->visible(fn ($get) => in_array($get('type'), ['liste', 'nombre'], true))
+                            ->helperText(fn ($get) => $get('type') === 'liste' ? 'Un des choix ci-dessus, écrit à l\'identique. Vide : « Choisir… ».' : 'Un nombre déjà inscrit dans le champ, que le visiteur peut changer.'),
                         Fields::row([
                             TextInput::make('aide')->label('Aide sous le champ')->maxLength(160),
                             Toggle::make('pleine_largeur')->label('Pleine largeur')->inline(false),
@@ -137,7 +143,11 @@ class Formulaire extends Block
                 'choix' => array_values(array_filter(array_map('strval', (array) ($champ['choix'] ?? [])), 'filled')),
                 'aide' => $champ['aide'] ?? null,
                 'pleine_largeur' => (bool) ($champ['pleine_largeur'] ?? false) || in_array($type, ['zone', 'cases'], true),
-                'defaut' => $type === 'liste' && in_array((string) ($champ['defaut'] ?? ''), (array) ($champ['choix'] ?? []), true) ? (string) $champ['defaut'] : null,
+                'defaut' => match (true) {
+                    $type === 'liste' && in_array((string) ($champ['defaut'] ?? ''), (array) ($champ['choix'] ?? []), true) => (string) $champ['defaut'],
+                    $type === 'nombre' && is_numeric($champ['defaut'] ?? null) && $champ['defaut'] >= 0 => (string) $champ['defaut'],
+                    default => null,
+                },
             ];
         }
 

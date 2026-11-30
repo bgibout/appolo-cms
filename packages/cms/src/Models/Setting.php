@@ -60,7 +60,9 @@ class Setting extends Model
         'guides_categories' => [['cle' => 'conseils', 'libelle' => 'Conseils']],
         'guides_auteur' => null,
         'guides_appel' => null,
-        // Liste des guides : description pour les moteurs (vide : la présentation), appel propre (vide : celui des guides).
+        // Liste des guides : titre et description pour les moteurs (vides : le titre de la rubrique, la présentation),
+        // appel propre (vide : celui des guides).
+        'guides_titre_seo' => null,
         'guides_description' => null,
         'guides_appel_liste' => null,
         // En-tête des pages sans visuel : « colonne » (titre et chapô dans une colonne de lecture) ou « large » (toute

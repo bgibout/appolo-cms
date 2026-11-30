@@ -30,6 +30,7 @@
                 @foreach ($etapes as $i => $etape)<div><b>{{ $i + 1 }}</b><p>{{ $etape }}</p></div>@endforeach
             </div>
         @endif
+        @if (filled($data['lien_libelle'] ?? null) && preg_match('~^(/|https?://|#)~', (string) ($data['lien_url'] ?? '')))<p class="next-l"><a href="{{ $data['lien_url'] }}">{{ $data['lien_libelle'] }}</a></p>@endif
     </div>
     @if (session('demande_envoyee') === $type)
         <div class="f-ok" id="formulaire" role="status">
@@ -93,7 +94,7 @@
                     @elseif ($f['type'] === 'zone')
                         <textarea id="{{ $id }}-{{ $n }}" name="{{ $n }}" maxlength="5000" @if ($f['obligatoire']) required aria-required="true" @endif>{{ $old($n) }}</textarea>
                     @else
-                        <input id="{{ $id }}-{{ $n }}" name="{{ $n }}" type="{{ ['nombre' => 'number', 'mois' => 'month', 'date' => 'date'][$f['type']] ?? 'text' }}" @if ($f['type'] === 'nombre') min="0" inputmode="numeric" @endif value="{{ $old($n) }}" @if ($f['obligatoire']) required aria-required="true" @endif @if ($err($n)) aria-invalid="true" @endif>
+                        <input id="{{ $id }}-{{ $n }}" name="{{ $n }}" type="{{ ['nombre' => 'number', 'mois' => 'month', 'date' => 'date'][$f['type']] ?? 'text' }}" @if ($f['type'] === 'nombre') min="0" inputmode="numeric" @endif value="{{ $old($n, $f['defaut']) }}" @if ($f['obligatoire']) required aria-required="true" @endif @if ($err($n)) aria-invalid="true" @endif>
                     @endif
                     @if (filled($f['aide']))<small>{{ $f['aide'] }}</small>@endif
                     @if ($err($n))<small class="e">{{ $err($n) }}</small>@endif
@@ -121,7 +122,7 @@
             </details>
             @php($lienConf = '<a href="'.e(\Appolo\Cms\Models\Page::lienConfidentialite()).'">Confidentialité</a>')
             @php($phrase = \Appolo\Cms\Models\Setting::get('formulaires_consentement'))
-            <label @class(['consent', 'err' => $err('consentement')])><input type="checkbox" name="consentement" value="1" required @checked($old('consentement'))> <span>{!! filled($phrase) ? preg_replace('/Confidentialité/u', $lienConf, e($phrase), 1) : 'J\'accepte que '.e(\Appolo\Cms\Models\Setting::get('raison_sociale')).' utilise ces informations pour me recontacter (voir la page '.$lienConf.').' !!}@if ($err('consentement'))<small class="e">{{ $err('consentement') }}</small>@endif</span></label>
+            <label @class(['consent', 'err' => $err('consentement')])><input type="checkbox" name="consentement" value="1" required @checked($old('consentement'))> <span>{!! filled($phrase) ? preg_replace('/Confidentialité/u', $lienConf, e($phrase), 1) : 'J\'accepte '.e(\Appolo\Cms\Support\Texte::que((string) \Appolo\Cms\Models\Setting::get('raison_sociale'))).' utilise ces informations pour me recontacter (voir la page '.$lienConf.').' !!}@if ($err('consentement'))<small class="e">{{ $err('consentement') }}</small>@endif</span></label>
             <button class="btn p" type="submit">{{ $textes[1] }}</button>
         </form>
     @endif

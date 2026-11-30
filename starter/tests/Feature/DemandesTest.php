@@ -158,6 +158,28 @@ class DemandesTest extends TestCase
         $this->assertSame(1, substr_count($html, 'Choisir…'));
     }
 
+    public function test_lien_sous_les_etapes_exemple_de_message_et_nombre_propose(): void
+    {
+        $page = Page::where('path', '/demo')->sole();
+        $data = self::DEMO;
+        $data['champs'][] = ['libelle' => 'Campagnes par an', 'type' => 'nombre', 'defaut' => '4'];
+        $data['champs'][] = ['libelle' => 'Écrans', 'type' => 'nombre', 'defaut' => 'beaucoup'];
+        $page->update(['blocks' => [['type' => 'formulaire', 'data' => $data + ['etapes' => ['Une étape.'], 'lien_libelle' => 'Plutôt un devis ?', 'lien_url' => '/devis', 'exemple_message' => 'Par exemple : jeu de Noël']]]]);
+        Setting::put(['raison_sociale' => 'APPOLO', 'formulaires_consentement' => null]);
+
+        $html = $this->get('/demo')->assertOk()->assertSee('<p class="next-l"><a href="/devis">Plutôt un devis ?</a></p>', false)
+            ->assertSee('placeholder="Par exemple : jeu de Noël"', false)
+            ->assertSee('J\'accepte qu&#039;APPOLO utilise', false)->getContent();
+        $this->assertMatchesRegularExpression('~name="extra_campagnes_par_an" type="number"[^>]*value="4"~', $html);
+        // Une valeur proposée qui n'est pas un nombre est ignorée.
+        $this->assertMatchesRegularExpression('~name="extra_ecrans" type="number"[^>]*value=""~', $html);
+
+        // Une adresse qui n'est ni un chemin ni une adresse web ne donne pas de lien.
+        $page->update(['blocks' => [['type' => 'formulaire', 'data' => $data + ['lien_libelle' => 'Piège', 'lien_url' => 'javascript:alert(1)']]]]);
+        Setting::put(['raison_sociale' => 'Mon-GE']);
+        $this->get('/demo')->assertOk()->assertDontSee('Piège')->assertSee('J\'accepte que Mon-GE utilise', false);
+    }
+
     public function test_champs_obligatoires(): void
     {
         $this->from('/demo')->post('/formulaires/demo', $this->demo(['telephone' => '', 'consentement' => null, 'email' => 'pas-un-email']))
