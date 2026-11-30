@@ -2,6 +2,8 @@
 
 namespace Appolo\Cms\Support;
 
+use Illuminate\Support\Str;
+
 /**
  * Petites règles de français pour les phrases que le CMS compose avec un nom (raison sociale, nom du site).
  */
@@ -13,5 +15,27 @@ class Texte
         $nom = trim($nom);
 
         return preg_match('/^[aeiouyhàâäéèêëîïôöùûüœæ]/iu', $nom) ? 'qu\''.$nom : 'que '.$nom;
+    }
+
+    /**
+     * Résumé d'un chapô pour une carte : les phrases entières qui tiennent dans $max caractères ; si la première est
+     * déjà trop longue, coupée entre deux mots avec « … ».
+     */
+    public static function resume(?string $texte, int $max): string
+    {
+        $texte = trim(preg_replace('/\s+/u', ' ', (string) $texte));
+        if (mb_strlen($texte) <= $max) {
+            return $texte;
+        }
+        $garde = '';
+        foreach (preg_split('/(?<=[.!?…])\s+/u', $texte) as $phrase) {
+            $suite = $garde === '' ? $phrase : $garde.' '.$phrase;
+            if (mb_strlen($suite) > $max) {
+                break;
+            }
+            $garde = $suite;
+        }
+
+        return $garde !== '' ? $garde : rtrim(Str::limit($texte, $max - 1, '', true), ' ,;:').'…';
     }
 }

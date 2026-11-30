@@ -6,5 +6,5 @@
     @if (count($labels = $realisation->serviceLabels()))<p class="eyebrow">{{ implode(' · ', $labels) }}</p>@endif
     <h3><a href="{{ $realisation->path() }}">{{ $realisation->title }}</a></h3>
     @if (filled($realisation->client))<p class="rcard-client">{{ $realisation->client }}@if ($realisation->annee) · {{ $realisation->annee }}@endif</p>@endif
-    @if (filled($realisation->chapo))<p>{{ \Illuminate\Support\Str::limit($realisation->chapo, 140) }}</p>@endif
+    @if (filled($realisation->chapo))<p>{{ \Appolo\Cms\Support\Texte::resume($realisation->chapo, 140) }}</p>@endif
 </article>

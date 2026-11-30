@@ -6,6 +6,7 @@ use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Models\User;
+use Appolo\Cms\Support\Texte;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
@@ -179,5 +180,13 @@ class GuidesSeoTest extends TestCase
         $this->get('/admin/guides')->assertOk()->assertSee('Taux de fréquence : calcul');
         $this->get('/admin/guides/create')->assertOk();
         $this->get("/admin/guides/{$guide->id}/edit")->assertOk();
+    }
+
+    public function test_resume_du_chapo_par_phrases_entieres(): void
+    {
+        $chapo = 'Un jeu de Noël fait circuler les clients. Voici comment l\'organiser avec les commerçants, du calendrier au bilan boutique par boutique, sans rien oublier en chemin.';
+        $this->assertSame('Un jeu de Noël fait circuler les clients.', Texte::resume($chapo, 120));
+        $this->assertSame($chapo, Texte::resume($chapo, 400));
+        $this->assertSame('Une phrase très…', Texte::resume('Une phrase très longue sans point final', 18));
     }
 }
