@@ -77,6 +77,7 @@ class ConversionTest extends TestCase
             ['type' => 'texte_visuel', 'data' => ['titre' => 'Créer', 'texte' => 'Un éditeur', 'bouton_libelle' => 'Voir', 'bouton_lien' => '/fonctionnalites', 'media' => 7]],
             ['type' => 'bloc_maison', 'data' => ['x' => 1]],
             ['type' => 'ancien_texte', 'data' => ['texte' => '<p>Renommé</p>']],
+            ['type' => 'formulaire', 'data' => ['type' => 'demo', 'titre' => 'Voyons vos écrans']],
         ]);
         $db->prepare("insert into pages values (1, null, 'Accueil', null, '/', 1, 'publiee', '$t', ?, '{\"description\":\"Affichage dynamique\"}', 1, '$t', '$t')")->execute([$blocsAccueil]);
         $db->exec("insert into pages values (2, null, 'Tarifs', 'tarifs', '/tarifs', 0, 'publiee', '$t', '[]', null, 1, '$t', '$t')");
@@ -98,6 +99,10 @@ class ConversionTest extends TestCase
             'theme' => ['preset' => 'irisplay'],
             'fichiers' => ['logo_media' => 'logo.svg'],
             'blocs' => ['ancien_texte' => 'texte'],
+            'donnees' => [
+                ['bloc' => 'formulaire', 'si' => ['type' => 'demo'], 'valeurs' => ['titre' => 'Écrasé ?', 'etapes' => ['Nous vous rappelons.'], 'libelle_societe' => 'Société ou organisme']],
+                ['bloc' => 'formulaire', 'si' => ['type' => 'devis'], 'valeurs' => ['etapes' => ['Devis sous deux jours.']]],
+            ],
         ];
     }
 
@@ -120,6 +125,7 @@ class ConversionTest extends TestCase
         $this->assertSame(['ancien_texte → texte' => 1], $r['blocs_renommes']);
         $this->assertSame([], $r['medias_sans_fichier']);
         $this->assertSame([], $m['references_perdues']);
+        $this->assertSame(['formulaire (pages /)' => ['etapes', 'libelle_societe']], $r['blocs_completes'], 'seules les clés vides, et seulement pour le bon formulaire');
 
         $zip = new ZipArchive;
         $zip->open($sortie);
@@ -156,7 +162,9 @@ class ConversionTest extends TestCase
         Storage::disk('public')->assertExists('media/'.self::UUID.'/original.webp');
         $accueil = Page::where('path', '/')->firstOrFail();
         $this->assertSame($media->id, $accueil->blocks[0]['data']['media'], 'les références suivent le nouvel identifiant du média');
-        $this->assertSame(['hero', 'texte_visuel', 'texte'], array_column($accueil->blocks, 'type'));
+        $this->assertSame(['hero', 'texte_visuel', 'texte', 'formulaire'], array_column($accueil->blocks, 'type'));
+        $formulaire = $accueil->blocks[3]['data'];
+        $this->assertSame(['Voyons vos écrans', ['Nous vous rappelons.'], 'Société ou organisme'], [$formulaire['titre'], $formulaire['etapes'], $formulaire['libelle_societe']]);
         $tarifs = Page::where('path', '/tarifs')->firstOrFail();
         $this->assertSame($tarifs->id, Menu::where('location', 'principal')->first()->items[0]['page']);
         $this->assertSame($media->id, (int) Guide::where('slug', 'bien-choisir')->value('cover_media'));

@@ -709,3 +709,44 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .en-bref-sous { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
 .en-bref .real-outils, .en-bref .real-equipe { margin-top: 10px; }
 @media (max-width: 960px) { .lecture-grille { grid-template-columns: minmax(0, 1fr); gap: 32px; } .en-bref { position: static; } }
+
+/* ── Allure sobre ────────────────────────────────────── */
+/* Option du thème (Configuration › Apparence › Allure) : dessin d'origine des sites IrisPlay, plus léger que l'allure
+   affirmée par défaut. Titres et menu moins gras, logo et boutons plus petits, cadre de navigateur clair, coches. */
+.allure-sobre .btn { font-size: 15px; min-height: 43px; padding: 0 20px; border-width: 1px; }
+.allure-sobre .btn.sm { font-size: 14px; min-height: 34px; padding: 0 14px; }
+.allure-sobre .btn.p:hover { filter: brightness(1.08); box-shadow: none; }
+.allure-sobre .btn.s:hover { background: var(--tint); border-color: var(--line); }
+.allure-sobre .site-h .logo img { height: 26px; }
+.allure-sobre .site-f .brand img { height: 24px; filter: brightness(0) invert(1); }
+.allure-sobre .nav > li > a { font-weight: 500; font-size: 15px; }
+.allure-sobre .eyebrow { font-weight: 600; line-height: 1; letter-spacing: .09em; }
+:where(.allure-sobre) h1 { font-weight: 800; font-size: clamp(36px, 5.2vw, 60px); line-height: 1.03; letter-spacing: -.035em; }
+:where(.allure-sobre) h2 { font-weight: 700; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -.026em; }
+:where(.allure-sobre) h3 { font-weight: 700; font-size: 20px; line-height: 1.25; letter-spacing: 0; }
+@media (min-width: 641px) { .allure-sobre .lede { font-size: 19px; } }
+.allure-sobre .browser { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 0; overflow: hidden; }
+.allure-sobre .browser .bar { background: var(--tint); border-bottom: 1px solid var(--line); padding-inline: 12px; }
+.allure-sobre .browser .bar i, .allure-sobre .browser .bar i + i, .allure-sobre .browser .bar i + i + i { background: var(--line); }
+.allure-sobre .browser .bar span { color: var(--muted); }
+.allure-sobre .browser img { border-radius: 0; }
+.allure-sobre .proof { font-size: 14px; font-weight: 400; }
+.allure-sobre .proof span::before { content: "✓"; display: inline; width: auto; height: auto; border-radius: 0; background: none; color: var(--brand-text); font-weight: 700; margin-right: 7px; vertical-align: baseline; }
+.allure-sobre .checks li { padding-left: 28px; }
+.allure-sobre .checks li::before { top: 6px; width: 16px; height: 16px; background: var(--brand-soft); box-shadow: inset 0 0 0 5px var(--brand); }
+.allure-sobre .checks li::after { content: none; }
+.allure-sobre .step .num { font-weight: 700; color: var(--brand-text); gap: 10px; }
+.allure-sobre .step .num::before { width: 34px; height: 34px; background: var(--brand-soft); color: inherit; font-size: inherit; font-weight: inherit; }
+.allure-sobre .sec.b .btn.p { background: var(--brand-ink); color: var(--brand); }
+.allure-sobre .cta-band { display: block; background: none; color: inherit; border-radius: 0; padding: 0; text-align: center; }
+.allure-sobre .sec .cta-band .lede { color: inherit; font-size: 19px; margin: 18px auto 0; }
+.allure-sobre .cta-band .cta { justify-content: center; margin-top: 28px; }
+.allure-sobre .cta-band .btn.p { background: var(--accent); color: var(--accent-ink); }
+.allure-sobre .cta-band .btn.s { border-color: var(--line); color: var(--ink); }
+.allure-sobre .sec.b .cta-band .btn.p { background: var(--brand-ink); color: var(--brand); }
+.allure-sobre .sec.d .cta-band .btn.s, .allure-sobre .sec.b .cta-band .btn.s { color: inherit; border-color: #ffffff40; }
+@media (max-width: 440px) { .allure-sobre .site-h .logo img { height: 21px; } }
+.allure-sobre .nav > li > a[aria-current], .allure-sobre .nav > .on > a { box-shadow: none; border-radius: 8px; }
+.allure-sobre .sector .screen.phone { width: 44%; max-width: min(300px, 46vh); padding: 5px; border-radius: 10px; box-shadow: none; }
+.allure-sobre .sector .screen.phone img, .allure-sobre .sector .screen.phone .vide { aspect-ratio: 9 / 16; object-position: center; border-radius: 3px; background: none; }
+.allure-sobre .sec.d .feat .ic { background: color-mix(in srgb, var(--brand) 20%, transparent); color: color-mix(in srgb, var(--deep-ink) 85%, var(--brand)); }

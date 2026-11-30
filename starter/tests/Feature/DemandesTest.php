@@ -51,6 +51,7 @@ class DemandesTest extends TestCase
             ['libelle' => 'Campagnes prévues par an', 'type' => 'nombre', 'obligatoire' => true],
             ['libelle' => 'Premier jeu', 'type' => 'mois', 'obligatoire' => false],
             ['libelle' => 'Déjà client', 'type' => 'case', 'obligatoire' => false],
+            ['libelle' => 'Supports', 'type' => 'cases', 'obligatoire' => false, 'choix' => ['Affiches', 'Écrans', 'Réseaux sociaux']],
         ], 'options' => []];
 
     /** Champs d'un envoi depuis le bloc de rang 0 de la page donnée. */
@@ -76,7 +77,8 @@ class DemandesTest extends TestCase
             ->assertSee('name="extra_jeu_envisage"', false)->assertSee('<option value="Roulette"', false)->assertSee('Pendant la démo')
             ->assertSee('On regarde les statistiques.')->assertSee('name="bloc" value="0"', false);
         $this->get('/devis')->assertOk()->assertSee('name="extra_campagnes_prevues_par_an"', false)->assertSee('type="month"', false)
-            ->assertSee('Votre commune')->assertSee('Téléphone (facultatif)')->assertDontSee('name="extra_jeu_envisage"', false);
+            ->assertSee('Votre commune')->assertSee('Téléphone (facultatif)')->assertDontSee('name="extra_jeu_envisage"', false)
+            ->assertSee('name="extra_supports[]" value="Réseaux sociaux"', false);
     }
 
     public function test_une_demande_de_demo_part_dans_gestion_signee(): void
@@ -104,11 +106,12 @@ class DemandesTest extends TestCase
     {
         Http::fake(['gestion.test/*' => Http::response(['id' => 7], 201)]);
 
-        $this->from('/devis')->post('/formulaires/devis', $this->demo(['telephone' => null, 'extra_campagnes_prevues_par_an' => 6, 'extra_premier_jeu' => '2027-03', 'extra_deja_client' => '1'] + $this->depuis('/devis')))
+        $this->from('/devis')->post('/formulaires/devis', $this->demo(['telephone' => null, 'extra_campagnes_prevues_par_an' => 6, 'extra_premier_jeu' => '2027-03', 'extra_deja_client' => '1', 'extra_supports' => ['Réseaux sociaux', 'Affiches']] + $this->depuis('/devis')))
             ->assertRedirect('/devis#formulaire')->assertSessionHas('demande_envoyee', 'devis');
 
         // Seuls les champs du bloc Devis sont gardés : ceux de la démo, envoyés en trop, sont ignorés.
-        $this->assertSame(['Campagnes prévues par an' => '6', 'Premier jeu' => 'mars 2027', 'Déjà client' => 'Oui'], Demande::sole()->details);
+        $this->assertSame(['Campagnes prévues par an' => '6', 'Premier jeu' => 'mars 2027', 'Déjà client' => 'Oui', 'Supports' => 'Affiches, Réseaux sociaux'], Demande::sole()->details,
+            'plusieurs cases : dans l\'ordre des choix');
         Http::assertSent(fn (ClientRequest $r) => json_decode($r->body(), true)['subject'] === 'Devis Exemple'
             && str_contains(json_decode($r->body(), true)['message'], 'Campagnes prévues par an : 6')
             && str_contains(json_decode($r->body(), true)['message'], 'Premier jeu : mars 2027'));
@@ -144,8 +147,8 @@ class DemandesTest extends TestCase
             ->assertRedirect('/demo')->assertSessionHasErrors(['telephone', 'consentement', 'email']);
         $this->from('/demo')->post('/formulaires/demo', $this->demo(['extra_jeu_envisage' => 'Morpion', 'extra_secteur' => 'Autre chose']))
             ->assertSessionHasErrors(['extra_jeu_envisage', 'extra_secteur']);
-        $this->from('/devis')->post('/formulaires/devis', $this->demo(['extra_premier_jeu' => 'mars', 'extra_campagnes_prevues_par_an' => null] + $this->depuis('/devis')))
-            ->assertSessionHasErrors(['extra_premier_jeu', 'extra_campagnes_prevues_par_an'])->assertSessionDoesntHaveErrors('telephone');
+        $this->from('/devis')->post('/formulaires/devis', $this->demo(['extra_premier_jeu' => 'mars', 'extra_campagnes_prevues_par_an' => null, 'extra_supports' => ['Télévision']] + $this->depuis('/devis')))
+            ->assertSessionHasErrors(['extra_premier_jeu', 'extra_campagnes_prevues_par_an', 'extra_supports.0'])->assertSessionDoesntHaveErrors('telephone');
         $this->assertSame(0, Demande::count());
     }
 

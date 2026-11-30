@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="fr">
+@php($theme = \Appolo\Cms\Support\Theme::current())
+<html lang="fr"@if ($allure = \Appolo\Cms\Support\Theme::classe($theme)) class="{{ $allure }}"@endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,7 +21,6 @@
     <link rel="icon" href="{{ $icone->url() }}" @if ($icone->type === 'svg') type="image/svg+xml" @endif>
     <link rel="apple-touch-icon" href="{{ $icone->url() }}">
     @endif
-    @php($theme = \Appolo\Cms\Support\Theme::current())
     @if ($police = \Appolo\Cms\Support\Theme::preloadFont($theme))
         <link rel="preload" href="{{ $police }}" as="font" type="font/woff2" crossorigin>
     @endif

@@ -97,7 +97,16 @@ class BlocsThemeTest extends TestCase
         Setting::put(['theme' => ['preset' => 'irisplay', 'clair' => ['brand' => '#123456']]]);
         $this->page([['type' => 'texte', 'data' => ['contenu' => '<p>Texte</p>']]]);
 
-        $this->get('/essai')->assertSee('--brand: #123456;', false)->assertSee('"Inter"', false);
+        $this->get('/essai')->assertSee('--brand: #123456;', false)->assertSee('"Inter"', false)
+            ->assertSee('<html lang="fr" class="allure-sobre">', false);
+
+        // Allure : celle du préréglage (sobre pour IrisPlay), remplaçable par le réglage.
+        Setting::put(['theme' => ['preset' => 'irisplay', 'allure' => 'affirmee']]);
+        $this->get('/essai')->assertSee('<html lang="fr">', false);
+        Setting::put(['theme' => ['preset' => 'appolo', 'allure' => 'sobre']]);
+        $this->assertSame('allure-sobre', Theme::classe());
+        Setting::put(['theme' => ['preset' => 'appolo', 'allure' => 'inconnue']]);
+        $this->assertSame('', Theme::classe());
     }
 
     public function test_blocs_proposes_par_installation(): void

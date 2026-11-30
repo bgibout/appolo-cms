@@ -24,7 +24,7 @@ use Illuminate\Validation\Rule;
  */
 class Formulaire extends Block
 {
-    public const TYPES_CHAMP = ['texte' => 'Texte court', 'zone' => 'Texte long', 'liste' => 'Liste de choix', 'nombre' => 'Nombre', 'mois' => 'Mois', 'date' => 'Date', 'case' => 'Case à cocher'];
+    public const TYPES_CHAMP = ['texte' => 'Texte court', 'zone' => 'Texte long', 'liste' => 'Liste de choix', 'cases' => 'Cases à cocher (plusieurs choix)', 'nombre' => 'Nombre', 'mois' => 'Mois', 'date' => 'Date', 'case' => 'Case à cocher'];
 
     public static function name(): string
     {
@@ -77,7 +77,7 @@ class Formulaire extends Block
                             Select::make('type')->label('Type')->options(self::TYPES_CHAMP)->default('texte')->required()->live()->selectablePlaceholder(false),
                             Toggle::make('obligatoire')->label('Obligatoire')->inline(false),
                         ], 3),
-                        TagsInput::make('choix')->label('Choix proposés')->placeholder('Ajouter un choix')->visible(fn ($get) => $get('type') === 'liste')->required(fn ($get) => $get('type') === 'liste'),
+                        TagsInput::make('choix')->label('Choix proposés')->placeholder('Ajouter un choix')->visible(fn ($get) => in_array($get('type'), ['liste', 'cases'], true))->required(fn ($get) => in_array($get('type'), ['liste', 'cases'], true)),
                         Fields::row([
                             TextInput::make('aide')->label('Aide sous le champ')->maxLength(160),
                             Toggle::make('pleine_largeur')->label('Pleine largeur')->inline(false),
@@ -130,7 +130,7 @@ class Formulaire extends Block
                 'obligatoire' => (bool) ($champ['obligatoire'] ?? false),
                 'choix' => array_values(array_filter(array_map('strval', (array) ($champ['choix'] ?? [])), 'filled')),
                 'aide' => $champ['aide'] ?? null,
-                'pleine_largeur' => (bool) ($champ['pleine_largeur'] ?? false) || $type === 'zone',
+                'pleine_largeur' => (bool) ($champ['pleine_largeur'] ?? false) || in_array($type, ['zone', 'cases'], true),
             ];
         }
 
@@ -142,6 +142,12 @@ class Formulaire extends Block
     {
         $rules = [];
         foreach (self::extraFields($data) as $f) {
+            if ($f['type'] === 'cases') {
+                $rules[$f['nom']] = [$f['obligatoire'] ? 'required' : 'nullable', 'array'];
+                $rules[$f['nom'].'.*'] = [Rule::in($f['choix'])];
+
+                continue;
+            }
             $rules[$f['nom']] = [$f['obligatoire'] ? 'required' : 'nullable', ...match ($f['type']) {
                 'zone' => ['string', 'max:5000'],
                 'liste' => [Rule::in($f['choix'])],
@@ -159,14 +165,16 @@ class Formulaire extends Block
     /**
      * Valeurs saisies, rangées sous leur libellé (« Secteur » => « Commerce »), pour la demande.
      *
-     * @return array<string, string>
+     * @return array<string, string> plusieurs cases cochées : leurs libellés séparés par des virgules
      */
     public static function extraValues(array $data, array $input): array
     {
         $values = [];
         foreach (self::extraFields($data) as $f) {
             $value = $input[$f['nom']] ?? null;
-            if ($f['type'] === 'case') {
+            if ($f['type'] === 'cases') {
+                $value = implode(', ', array_values(array_intersect($f['choix'], (array) $value)));
+            } elseif ($f['type'] === 'case') {
                 $value = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'Oui' : null;
             } elseif ($f['type'] === 'mois' && preg_match('/^(\d{4})-(\d{2})$/', (string) $value, $m)) {
                 $value = Carbon::create((int) $m[1], (int) $m[2], 1)->locale('fr')->translatedFormat('F Y');

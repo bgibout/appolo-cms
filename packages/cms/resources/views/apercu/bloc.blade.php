@@ -1,6 +1,6 @@
 {{-- Document d'aperçu d'un bloc seul (iframe de l'éditeur) : feuille et thème du site, sans en-tête ni pied de page. --}}
 <!doctype html>
-<html lang="fr">
+<html lang="fr"@if ($allure = \Appolo\Cms\Support\Theme::classe()) class="{{ $allure }}"@endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

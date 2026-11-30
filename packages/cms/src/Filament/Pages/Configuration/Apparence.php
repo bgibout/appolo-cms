@@ -47,6 +47,8 @@ class Apparence extends PageDeReglages
                     Select::make('police_texte')->label('Police du texte')->options(fn (Get $get) => Theme::fontOptions(['polices' => (array) $get('polices')]))->placeholder('Celle du préréglage'),
                     Select::make('police_etiquettes')->label('Police des surtitres')->options(fn (Get $get) => Theme::fontOptions(['polices' => (array) $get('polices')]))->placeholder('Celle du préréglage'),
                     Select::make('boutons')->label('Forme des boutons')->options(Theme::BOUTONS)->placeholder('Celle du préréglage'),
+                    Select::make('allure')->label('Allure')->options(Theme::ALLURES)->placeholder('Celle du préréglage')
+                        ->helperText('Affirmée : titres très gras, grands boutons. Sobre : plus léger, cadres clairs.'),
                     Repeater::make('polices')->label('Polices du site')->columns(3)->columnSpanFull()->defaultItems(0)->addActionLabel('Déposer une police')->live()
                         ->helperText('Une police propre à ce site, au format woff2 (variable de préférence, une graisse sinon). Elle se choisit ensuite dans les listes ci-dessus et part avec le paquet de site.')
                         ->schema([

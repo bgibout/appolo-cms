@@ -51,6 +51,9 @@ class Convertir extends Command
         foreach ($r['blocs_renommes'] as $quoi => $n) {
             $this->line("Bloc renommé $quoi : $n fois");
         }
+        foreach ($r['blocs_completes'] as $quoi => $cles) {
+            $this->line("  Bloc complété : $quoi : ".implode(', ', $cles));
+        }
         foreach ($r['blocs_retires'] as $type => $ou) {
             $this->line("Bloc retiré « $type » : ".implode(', ', array_unique($ou)));
         }

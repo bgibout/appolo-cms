@@ -39,7 +39,7 @@ class Convertisseur
 
     /** @var array<string, mixed> */
     private array $rapport = ['lignes' => [], 'tables_ignorees' => [], 'colonnes_ignorees' => [], 'reglages_ignores' => [],
-        'blocs_inconnus' => [], 'blocs_renommes' => [], 'blocs_retires' => [], 'medias_sans_fichier' => [], 'complements' => []];
+        'blocs_inconnus' => [], 'blocs_renommes' => [], 'blocs_retires' => [], 'blocs_completes' => [], 'medias_sans_fichier' => [], 'complements' => []];
 
     /**
      * @param  string  $base  base SQLite de l'ancien site (lue seulement)
@@ -159,10 +159,41 @@ class Convertisseur
             if (! Catalogue::find($type)) {
                 $this->rapport['blocs_inconnus'][$type][] = $ou;
             }
-            $garder[] = $bloc;
+            $garder[] = $this->completer($bloc, $ou);
         }
 
         return json_encode($garder, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * Complément « donnees » : ce que l'ancien site codait en dur dans le gabarit d'un bloc (champs d'un formulaire,
+     * étapes…) devient des données du bloc. Chaque règle vise un type de bloc, éventuellement filtré par des valeurs
+     * (« si »), et n'écrit que les clés absentes ou vides : une donnée déjà saisie n'est jamais écrasée.
+     */
+    private function completer(array $bloc, string $ou): array
+    {
+        foreach ((array) ($this->complements['donnees'] ?? []) as $regle) {
+            if (($regle['bloc'] ?? null) !== ($bloc['type'] ?? null)) {
+                continue;
+            }
+            foreach ((array) ($regle['si'] ?? []) as $cle => $valeur) {
+                if (($bloc['data'][$cle] ?? null) !== $valeur) {
+                    continue 2;
+                }
+            }
+            $ajoutees = [];
+            foreach ((array) ($regle['valeurs'] ?? []) as $cle => $valeur) {
+                if (blank($bloc['data'][$cle] ?? null)) {
+                    $bloc['data'][$cle] = $valeur;
+                    $ajoutees[] = $cle;
+                }
+            }
+            if ($ajoutees) {
+                $this->rapport['blocs_completes'][$bloc['type'].' ('.$ou.')'] = $ajoutees;
+            }
+        }
+
+        return $bloc;
     }
 
     private function copierFichiers(): void

@@ -65,6 +65,9 @@ class Theme
 
     public const BOUTONS = ['pilule' => 'Pilule', 'arrondi' => 'Arrondi', 'carre' => 'Presque carré'];
 
+    /** Allure générale : affirmée (titres très gras, grands boutons) ou sobre (dessin d'origine des sites IrisPlay). */
+    public const ALLURES = ['affirmee' => 'Affirmée', 'sobre' => 'Sobre'];
+
     public const MODES = ['auto' => 'Selon l\'appareil (clair ou sombre)', 'clair' => 'Toujours clair', 'sombre' => 'Toujours sombre'];
 
     /** Préréglages repris des trois sites d'origine. Les clés de couleur sont les jetons CSS sans « -- ». */
@@ -105,7 +108,7 @@ class Theme
                 'ok' => '#4ade80', 'warn' => '#fbbf24', 'no' => '#f87171', 'shadow' => self::OMBRE_SOMBRE,
             ],
             'police_titres' => 'inter', 'police_texte' => 'inter', 'police_etiquettes' => 'inter',
-            'rayon' => 'doux', 'boutons' => 'arrondi', 'graisse_boutons' => 600, 'taille_texte' => 16,
+            'rayon' => 'doux', 'boutons' => 'arrondi', 'graisse_boutons' => 600, 'taille_texte' => 16, 'allure' => 'sobre',
         ],
         'oscar' => [
             'label' => 'OSCAR (encre et menthe)',
@@ -170,6 +173,7 @@ class Theme
     {
         $preset = self::PRESETS[$settings['preset'] ?? 'appolo'] ?? self::PRESETS['appolo'];
         $theme = $preset;
+        $theme['allure'] ??= 'affirmee';
         $theme['preset'] = isset(self::PRESETS[$settings['preset'] ?? '']) ? $settings['preset'] : 'appolo';
         $theme['mode'] = isset(self::MODES[$settings['mode'] ?? '']) ? $settings['mode'] : 'auto';
         $theme['polices'] = self::polices($settings);
@@ -178,7 +182,7 @@ class Theme
                 $theme[$key] = $settings[$key];
             }
         }
-        foreach (['rayon' => self::RAYONS, 'boutons' => self::BOUTONS] as $key => $choices) {
+        foreach (['rayon' => self::RAYONS, 'boutons' => self::BOUTONS, 'allure' => self::ALLURES] as $key => $choices) {
             if (isset($choices[$settings[$key] ?? ''])) {
                 $theme[$key] = $settings[$key];
             }
@@ -210,6 +214,14 @@ class Theme
             'sombre' => $common.":root { {$dark} }",
             default => $common.":root { {$light} }\n@media (prefers-color-scheme: dark) { :root:not([data-theme=\"light\"]) { {$dark} } }\n:root[data-theme=\"dark\"] { {$dark} }",
         };
+    }
+
+    /** Classe de la balise <html> selon l'allure (« allure-sobre »), vide pour l'allure par défaut. */
+    public static function classe(?array $theme = null): string
+    {
+        $theme ??= self::current();
+
+        return ($theme['allure'] ?? 'affirmee') === 'sobre' ? 'allure-sobre' : '';
     }
 
     /** Préréglages pour une liste de choix. */

@@ -73,6 +73,15 @@
                     <label @class(['consent', 'w', 'err' => $err($n)])><input type="checkbox" name="{{ $n }}" value="1" @checked($old($n)) @if ($f['obligatoire']) required @endif> <span>{{ $f['libelle'] }}@if (filled($f['aide']))<small>{{ $f['aide'] }}</small>@endif @if ($err($n))<small class="e">{{ $err($n) }}</small>@endif</span></label>
                     @continue
                 @endif
+                @if ($f['type'] === 'cases')
+                    <fieldset @class(['fld', 'w', 'choix', 'err' => $err($n)])>
+                        <legend>{{ $f['libelle'] }}@unless ($f['obligatoire']) (facultatif)@endunless</legend>
+                        @foreach ($f['choix'] as $choix)<label><input type="checkbox" name="{{ $n }}[]" value="{{ $choix }}" @checked(in_array($choix, (array) $old($n, []), true))> {{ $choix }}</label>@endforeach
+                        @if (filled($f['aide']))<small>{{ $f['aide'] }}</small>@endif
+                        @if ($err($n))<small class="e">{{ $err($n) }}</small>@endif
+                    </fieldset>
+                    @continue
+                @endif
                 <div @class(['fld', 'w' => $f['pleine_largeur'], 'err' => $err($n)])>
                     <label for="{{ $id }}-{{ $n }}">{{ $f['libelle'] }}@unless ($f['obligatoire']) (facultatif)@endunless</label>
                     @if ($f['type'] === 'liste')
