@@ -51,6 +51,8 @@ img, video { max-width: 100%; height: auto; display: block; }
 }
 .nav .sub a { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 10px 12px; }
 .nav .sub a > :not(.ic) { grid-column: 2; }
+.nav .sub a:not(:has(> .ic)) { grid-template-columns: minmax(0, 1fr); }
+.nav .sub a:not(:has(> .ic)) > * { grid-column: 1; }
 .nav .sub .ic { grid-row: span 2; width: 34px; height: 34px; border-radius: 9px; background: var(--brand-soft); color: var(--brand-text); display: grid; place-items: center; }
 .nav .sub .ic .icone { width: 18px; height: 18px; margin: 0; }
 .nav .sub small { color: var(--muted); font-size: 13px; font-weight: 400; }

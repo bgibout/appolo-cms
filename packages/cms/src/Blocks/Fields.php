@@ -26,6 +26,7 @@ class Fields
         'palette' => 'Couleurs', 'qrcode' => 'QR code', 'localisation' => 'Lieu', 'telephone' => 'Téléphone', 'mail' => 'E-mail',
         'euro' => 'Prix', 'support' => 'Support', 'france' => 'France', 'usine' => 'Industrie', 'boutique' => 'Commerce',
         'batiment' => 'Bâtiment', 'casque' => 'Sécurité', 'liste' => 'Liste',
+        'mobile' => 'Mobile', 'code' => 'Code', 'cadeau' => 'Cadeau', 'megaphone' => 'Communication',
     ];
 
     /** Options communes à tous les blocs, rangées sous « options » dans les données du bloc. */
