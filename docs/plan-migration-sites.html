@@ -50,7 +50,7 @@ footer{font:13px var(--mono);color:var(--muted);border-top:1px solid var(--line)
   <div class="sur">APPOLO CMS · lots L8 à L10</div>
   <h1>Migration des sites vers APPOLO CMS</h1>
   <p class="lede">Plan de préparation pour faire passer les six sites marketing d'APPOLO sur le CMS commun : IrisPlay, Concours en ligne, OSCAR, Mon-GE, portail.pro et Popoton.</p>
-  <div class="meta"><span>Version 2 · 30/11/2026</span><span>Complète la note de cadrage du CMS v1.9</span><span>Statut : L8 fait, L9a en cours</span></div>
+  <div class="meta"><span>Version 2 · 30/11/2026</span><span>Complète la note de cadrage du CMS v1.9</span><span>Statut : L8 et L9a faits</span></div>
 </header>
 
 <section>
@@ -70,7 +70,7 @@ footer{font:13px var(--mono);color:var(--muted);border-top:1px solid var(--line)
   <div class="tab"><table>
     <tr><th>Site</th><th>Aujourd'hui</th><th class="num">URL du sitemap</th><th>Ce qui demande de l'attention</th></tr>
     <tr><td>www.irisplay.fr</td><td>irisv2-site, Laravel + Filament, FrankenPHP sur le serveur de l'appli</td><td class="num">23</td><td>Basculé sur jessie le 30/11/2026 (L8). Commandes propres remplacées par les visuels à adresse constante du CMS ; guides réécrits ensuite.</td></tr>
-    <tr><td>www.concours-en-ligne.fr</td><td>Copie divergente d'irisv2-site, ISPConfig sur groot (web55)</td><td class="num">27</td><td>9 blocs modifiés par rapport à IrisPlay, 6 guides, 22 pages et 31 captures.</td></tr>
+    <tr><td>www.concours-en-ligne.fr</td><td>Sur jessie depuis le 30/11/2026 (ancien site : web55 sur groot, gardé 30 jours)</td><td class="num">27</td><td>9 blocs modifiés par rapport à IrisPlay, 6 guides, 22 pages et 31 captures.</td></tr>
     <tr><td>www.demande-a-oscar.fr</td><td>Copie plus ancienne, 16 blocs, VM ISPConfig</td><td class="num">32</td><td>Blocs à convertir : Cartes, Entête, Alternance, Colonnes, Liens vers des pages. 10 guides. Formulaire /demo puis /demo/merci. Ne pas réintroduire les images effacées de l'historique le 29/11.</td></tr>
     <tr><td>mon-ge.fr</td><td>7 vues Blade dans l'appli (accueil, fonctionnalités, groupements saisonniers, formules, contact, merci, mentions)</td><td class="num">1</td><td>La racine ne doit jamais rediriger vers une connexion (alerte Safe Browsing du 20/11). console.mon-ge.fr et les sous-domaines des groupements restent sur l'appli.</td></tr>
     <tr><td>portail.pro</td><td>Vitrine Blade dans l'appli : accueil, pages par thème, guides, pages légales</td><td class="num">0</td><td>Formulaire relié au suivi des prospects. Restent dans l'appli : CGV versionnées (<code>/cgv/version-N</code>), désinscription, image de partage. Le DNS générique <code>*.portail.pro</code> sert d'autres projets.</td></tr>
@@ -111,7 +111,7 @@ footer{font:13px var(--mono);color:var(--muted);border-top:1px solid var(--line)
   <h2>Lots</h2>
   <div class="lot"><b>P</b><div><h3>Préalables</h3><p>L7c, mémoire de jessie, convertisseur, outil de comparaison, destination « appli » des formulaires.</p></div></div>
   <div class="lot"><b>L8</b><div><h3>IrisPlay, site pilote <span class="pill p-ok">fait le 30/11/2026</span></h3><p>Procédure complète. Convertisseur et tolérance ajustés sur ce premier site. Le site témoin des versions reste cms-essai.appolo.fr.</p></div></div>
-  <div class="lot"><b>L9a</b><div><h3>Concours en ligne <span class="pill p-wait">en cours</span></h3><p>Même procédure. Les 9 blocs qui avaient divergé passent sans changement ; le CMS gagne quatre options de formulaire (lien sous les étapes, exemple dans le message, nombre proposé, élision du consentement) et un titre pour les moteurs sur la liste des guides. Contenu identique sur les 27 URL ; les 6 guides sont étoffés avec les captures de l'appli.</p></div></div>
+  <div class="lot"><b>L9a</b><div><h3>Concours en ligne <span class="pill p-ok">basculé le 30/11/2026</span></h3><p>Même procédure. Les 9 blocs qui avaient divergé passent sans changement ; le CMS gagne quatre options de formulaire (lien sous les étapes, exemple dans le message, nombre proposé, élision du consentement) et un titre pour les moteurs sur la liste des guides. Contenu identique sur les 27 URL ; les 6 guides sont étoffés avec les captures de l'appli. DNS basculé par la console le 30/11/2026, site installé sur jessie en 0.13.2 ; web55 sur groot gardé jusqu'au 30/12/2026.</p></div></div>
   <div class="lot"><b>L9b</b><div><h3>OSCAR</h3><p>Conversion des 5 blocs propres à OSCAR, des 10 guides et du formulaire de démo.</p></div></div>
   <div class="lot"><b>L10a</b><div><h3>Mon-GE</h3><p>Les 7 vues Blade sont refaites en blocs, puis l'apex et www passent sur jessie avec des 301 depuis l'appli. La console et les sous-domaines ne bougent pas.</p></div></div>
   <div class="lot"><b>L10b</b><div><h3>portail.pro</h3><p>Pages par thème et guides en blocs. Le formulaire est relié à l'appli. Les pages qui restent dans l'appli changent d'adresse, avec des 301. Le DNS générique reste en place.</p></div></div>
