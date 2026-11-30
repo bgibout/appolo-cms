@@ -153,6 +153,10 @@ p { margin: 0 0 12px; }
 .hero.centre .visuel { max-width: 900px; margin-inline: auto; width: 100%; }
 .hero.visuel-gauche .grid > :first-child { order: 2; }
 .sec.hero.sans-visuel { padding-block: 88px 24px; }
+.hero.entete-large .grid > div:first-child { max-width: none; }
+.hero.entete-large .lede { max-width: none; }
+.sec.hero.entete-large + .sec.bloc-texte .prose:not(.encadre):not(.c) { max-width: none; }
+.sec.hero.entete-large + .sec.bloc-texte:not(.t):not(.d):not(.b) { padding-top: 48px; }
 .proof { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; font-size: 14px; color: var(--muted); }
 .proof { font-weight: 600; font-size: 15px; }
 .proof span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }

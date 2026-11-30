@@ -63,6 +63,9 @@ class Setting extends Model
         // Liste des guides : description pour les moteurs (vide : la présentation), appel propre (vide : celui des guides).
         'guides_description' => null,
         'guides_appel_liste' => null,
+        // En-tête des pages sans visuel : « colonne » (titre et chapô dans une colonne de lecture) ou « large » (toute
+        // la largeur, comme une réalisation ; le texte qui suit s'élargit aussi).
+        'pages_entete' => 'colonne',
         // Mise en page d'un guide : « encadre » (repères dans un encadré à côté des premiers textes), « colonne » ou « article » (sommaire à côté).
         'guides_mise_en_page' => 'encadre',
         // Phrase de la case de consentement des formulaires ; vide : la phrase du CMS.

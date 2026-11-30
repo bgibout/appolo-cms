@@ -42,6 +42,17 @@ class BlocsThemeTest extends TestCase
             ->assertDontSee('inter-latin.woff2', false);
     }
 
+    public function test_entete_pleine_largeur_des_pages_sans_visuel(): void
+    {
+        $this->page([['type' => 'hero', 'data' => ['titre' => 'Bonjour', 'visuel' => 'aucun']], ['type' => 'texte', 'data' => ['titre' => 'Suite', 'contenu' => '<p>Texte.</p>']]]);
+        $this->page([['type' => 'hero', 'data' => ['titre' => 'Avec visuel', 'visuel' => 'image']]], ['title' => 'Visuel', 'slug' => 'visuel']);
+
+        $this->get('/essai')->assertOk()->assertSee('hero sans-visuel', false)->assertDontSee('entete-large');
+        Setting::put(['pages_entete' => 'large']);
+        $this->get('/essai')->assertOk()->assertSee('hero sans-visuel entete-large', false);
+        $this->get('/visuel')->assertOk()->assertDontSee('entete-large', false);
+    }
+
     public function test_preselections_polices_et_couleurs_remplacees(): void
     {
         $oscar = Theme::css(Theme::resolve(['preset' => 'oscar']));

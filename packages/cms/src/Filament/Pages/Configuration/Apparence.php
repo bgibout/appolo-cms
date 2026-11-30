@@ -60,6 +60,11 @@ class Apparence extends PageDeReglages
                     Fieldset::make('Couleurs en thème clair')->statePath('clair')->columns(4)->columnSpanFull()->schema(self::colorFields('clair')),
                     Fieldset::make('Couleurs en thème sombre')->statePath('sombre')->columns(4)->columnSpanFull()->schema(self::colorFields('sombre')),
                 ]),
+            Section::make('Pages')->schema([
+                Select::make('pages_entete')->label('En-tête des pages sans visuel')->selectablePlaceholder(false)->default('colonne')
+                    ->options(['colonne' => 'Dans une colonne de lecture', 'large' => 'Sur toute la largeur, comme une réalisation'])
+                    ->helperText('Pleine largeur : titre et chapô s\'étendent sur la page, et le texte qui suit l\'en-tête aussi.'),
+            ]),
             Section::make('Blocs proposés')
                 ->description('Les blocs que les rédacteurs peuvent ajouter. Un bloc décoché reste affiché dans les pages qui l\'emploient déjà. Les blocs d\'un module désactivé (Configuration › Modules) ne sont pas proposés.')->schema([
                     CheckboxList::make('blocs')->hiddenLabel()->columns(3)->bulkToggleable()

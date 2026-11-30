@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Blocks;
 
+use Appolo\Cms\Models\Setting;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -38,7 +39,9 @@ class Hero extends Block
     {
         $visuel = $data['visuel'] ?? 'image';
 
-        return trim('hero '.($visuel === 'aucun' ? 'sans-visuel' : '').' '.match ($data['mise_en_page'] ?? 'texte-gauche') {
+        $large = $visuel === 'aucun' && Setting::get('pages_entete') === 'large';
+
+        return trim('hero '.($visuel === 'aucun' ? 'sans-visuel' : '').($large ? ' entete-large' : '').' '.match ($data['mise_en_page'] ?? 'texte-gauche') {
             'texte-droite' => 'visuel-gauche',
             'centre' => 'centre',
             default => '',
