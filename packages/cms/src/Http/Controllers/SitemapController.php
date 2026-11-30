@@ -3,8 +3,11 @@
 namespace Appolo\Cms\Http\Controllers;
 
 use Appolo\Cms\Models\Guide;
+use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Realisation;
+use Appolo\Cms\Models\Setting;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 
 /**
@@ -48,5 +51,14 @@ class SitemapController
             : ['User-agent: *', 'Disallow: /'];
 
         return response(implode("\n", $lines)."\n")->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /** /favicon.ico : redirection vers l'icône réglée en admin, 404 sans icône. */
+    public function favicon(): RedirectResponse
+    {
+        $icone = Media::cached(Setting::get('icone_media'));
+        abort_unless($icone, 404);
+
+        return redirect()->away($icone->url(), 301);
     }
 }

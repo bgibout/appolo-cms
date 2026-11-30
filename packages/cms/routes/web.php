@@ -31,6 +31,8 @@ Route::get('/_cms/sante', SanteController::class)->name('cms.sante');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots']);
+// Adresse demandée d'office par les navigateurs et les moteurs : renvoie vers l'icône du site (Configuration › Identité).
+Route::get('/favicon.ico', [SitemapController::class, 'favicon']);
 
 // Formulaires de démo, de devis et de contact (bloc « Formulaire », posé sur n'importe quelle page).
 Route::post('/formulaires/{type}', [DemandeController::class, 'store'])->whereIn('type', array_keys(Demande::FORMULAIRES))

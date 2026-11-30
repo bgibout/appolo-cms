@@ -164,4 +164,16 @@ class MediaTest extends TestCase
 
         $this->artisan('cms:visuels', ['dossier' => $dossier])->expectsOutputToContain('Visuels déjà à jour')->assertSuccessful();
     }
+
+    public function test_favicon_renvoie_vers_l_icone_du_site(): void
+    {
+        $this->get('/favicon.ico')->assertNotFound();
+
+        $svg = tempnam(sys_get_temp_dir(), 'ico').'.svg';
+        file_put_contents($svg, '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64"/></svg>');
+        $icone = MediaStore::create($svg, 'favicon.svg');
+        Setting::put(['icone_media' => $icone->id]);
+
+        $this->get('/favicon.ico')->assertStatus(301)->assertRedirect($icone->url());
+    }
 }
