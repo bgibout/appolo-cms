@@ -11,6 +11,7 @@ use Appolo\Cms\Http\Controllers\RealisationController;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Longueur;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -122,10 +123,10 @@ class RealisationResource extends Resource
                 ]),
                 Tab::make('Référencement')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
                     Section::make()->statePath('seo')->columns(2)->schema([
-                        TextInput::make('title')->label('Titre pour Google')->maxLength(60)->live(debounce: 400)
-                            ->helperText(fn (?string $state) => mb_strlen((string) $state).' / 60 caractères. Vide : titre de la réalisation suivi de « · '.Setting::siteName().' ».'),
-                        Textarea::make('description')->label('Description pour Google')->maxLength(155)->rows(2)->live(debounce: 400)
-                            ->helperText(fn (?string $state) => mb_strlen((string) $state).' / 155 caractères. Vide : le chapô.'),
+                        TextInput::make('title')->label('Titre pour Google')->maxLength(200)->live(debounce: 400)
+                            ->helperText(fn (?string $state) => Longueur::conseil($state, 60, 'du titre').' Vide : titre de la réalisation suivi de « · '.Setting::siteName().' ».'),
+                        Textarea::make('description')->label('Description pour Google')->maxLength(320)->rows(2)->live(debounce: 400)
+                            ->helperText(fn (?string $state) => Longueur::conseil($state, 155, 'de la description').' Vide : le chapô.'),
                         Fields::media('image_media', 'Image de partage (1200 × 630)'),
                         Toggle::make('noindex')->label('Ne pas indexer cette réalisation')->inline(false),
                     ]),

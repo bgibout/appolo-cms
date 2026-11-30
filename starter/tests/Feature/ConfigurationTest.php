@@ -6,6 +6,7 @@ use Appolo\Cms\Blocks\Catalogue;
 use Appolo\Cms\Filament\Pages\Configuration\Apparence;
 use Appolo\Cms\Filament\Pages\Configuration\Liaisons;
 use Appolo\Cms\Filament\Pages\Configuration\Modules;
+use Appolo\Cms\Filament\Resources\Pages\Pages\EditPage;
 use Appolo\Cms\Gestion\GestionLeads;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Setting;
@@ -37,6 +38,16 @@ class ConfigurationTest extends TestCase
         Livewire::test(Apparence::class)->fillForm(['pages_entete' => 'large'])->call('save')->assertHasNoFormErrors();
 
         $this->assertSame('large', Setting::get('pages_entete'));
+    }
+
+    public function test_titre_et_description_trop_longs_s_enregistrent_avec_un_avertissement(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $page = Page::create(['title' => 'Longue', 'slug' => 'longue', 'status' => 'publiee', 'blocks' => [],
+            'seo' => ['title' => str_repeat('Titre long ', 7), 'description' => str_repeat('Description longue. ', 9)]]);
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->call('save')->assertHasNoFormErrors()->assertSee('Google coupera sans doute la fin du titre', false);
     }
 
     public function test_module_diagnostic_desactive_par_defaut(): void
