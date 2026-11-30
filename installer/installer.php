@@ -130,9 +130,11 @@ final class Installateur
         $sortie = $this->artisan($release, [
             ['migrate', ['--force' => true]],
             ['db:seed', ['--force' => true]],
-            ['optimize', []],
             ['cms:administrateur', ['email' => $p['email']]],
             ...(! empty($p['paquet']) ? [['cms:importer', ['fichier' => $p['paquet'], '--mode' => 'installation', '--oui' => true]]] : []),
+            // Toujours en dernier : config:cache recrée une application dans ce processus ; une commande lancée
+            // après écrirait par une seconde connexion SQLite (« database is locked », import à moitié fait).
+            ['optimize', []],
         ], trim((string) ($p['nom_site'] ?? '')));
         preg_match('#https?://\S+/(reset-password|password-reset)/\S+#', $sortie, $m);
         file_put_contents($this->dossier.'/shared/.installe', $version.' '.date('c')."\n");

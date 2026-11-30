@@ -137,6 +137,10 @@ class DistributionTest extends TestCase
         require_once base_path('../installer/installer.php');
         $this->assertSame(trim((string) file_get_contents(base_path('../packages/cms/resources/distribution/cle-publique.txt'))),
             \CMS_CLE_PUBLIQUE, 'l\'installateur porte la clé publique du paquet');
+        // config:cache recrée l'application dans le processus de l'installateur : rien ne doit écrire en base après
+        // (import du paquet du 30/11/2026 sur IrisPlay arrêté à mi-chemin, « database is locked »).
+        preg_match_all("#\\['(migrate|db:seed|optimize|cms:administrateur|cms:importer)'#", (string) file_get_contents(base_path('../installer/installer.php')), $m);
+        $this->assertSame(['migrate', 'db:seed', 'cms:administrateur', 'cms:importer', 'optimize'], $m[1], 'optimize en dernier');
 
         $i = new \Installateur($this->dossier, $this->dossier);
         $prerequis = collect($i->prerequis())->keyBy(0);
