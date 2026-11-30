@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Appolo\Cms\Blocks\Catalogue;
+use Appolo\Cms\Filament\Pages\Configuration\Apparence;
 use Appolo\Cms\Filament\Pages\Configuration\Liaisons;
 use Appolo\Cms\Filament\Pages\Configuration\Modules;
 use Appolo\Cms\Gestion\GestionLeads;
@@ -28,6 +29,14 @@ class ConfigurationTest extends TestCase
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
         config(['cms.gestion.url' => null, 'cms.gestion.secret' => null, 'cms.diagnostic.pagespeed_key' => null]);
+    }
+
+    public function test_en_tete_des_pages_regle_dans_apparence(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Livewire::test(Apparence::class)->fillForm(['pages_entete' => 'large'])->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame('large', Setting::get('pages_entete'));
     }
 
     public function test_module_diagnostic_desactive_par_defaut(): void
