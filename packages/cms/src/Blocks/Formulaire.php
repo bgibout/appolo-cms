@@ -68,6 +68,10 @@ class Formulaire extends Block
                     Toggle::make('societe_obligatoire')->label('Structure obligatoire')->default(true),
                     TextInput::make('libelle_message')->label('Intitulé du message')->maxLength(60)->placeholder('Votre projet (facultatif)'),
                 ], 3),
+                Fields::row([
+                    Toggle::make('message_replie')->label('Message replié dans « Ajouter une précision »')->helperText('Sauf pour une prise de contact.'),
+                    Toggle::make('sans_mention_facultatif')->label('Ne pas écrire « (facultatif) » après les champs complémentaires'),
+                ]),
                 Repeater::make('champs')->label('Champs complémentaires')->defaultItems(0)->maxItems(8)->reorderable()->collapsible()
                     ->itemLabel(fn (array $state) => filled($state['libelle'] ?? null) ? $state['libelle'] : null)
                     ->addActionLabel('Ajouter un champ')
@@ -78,6 +82,8 @@ class Formulaire extends Block
                             Toggle::make('obligatoire')->label('Obligatoire')->inline(false),
                         ], 3),
                         TagsInput::make('choix')->label('Choix proposés')->placeholder('Ajouter un choix')->visible(fn ($get) => in_array($get('type'), ['liste', 'cases'], true))->required(fn ($get) => in_array($get('type'), ['liste', 'cases'], true)),
+                        TextInput::make('defaut')->label('Choix présélectionné')->maxLength(80)->visible(fn ($get) => $get('type') === 'liste')
+                            ->helperText('Un des choix ci-dessus, écrit à l\'identique. Vide : « Choisir… ».'),
                         Fields::row([
                             TextInput::make('aide')->label('Aide sous le champ')->maxLength(160),
                             Toggle::make('pleine_largeur')->label('Pleine largeur')->inline(false),
@@ -108,7 +114,7 @@ class Formulaire extends Block
     /**
      * Champs complémentaires valides du bloc, avec un nom de champ stable dérivé du libellé (« extra_secteur »).
      *
-     * @return list<array{nom: string, libelle: string, type: string, obligatoire: bool, choix: list<string>, aide: ?string, pleine_largeur: bool}>
+     * @return list<array{nom: string, libelle: string, type: string, obligatoire: bool, choix: list<string>, aide: ?string, pleine_largeur: bool, defaut: ?string}>
      */
     public static function extraFields(array $data): array
     {
@@ -131,6 +137,7 @@ class Formulaire extends Block
                 'choix' => array_values(array_filter(array_map('strval', (array) ($champ['choix'] ?? [])), 'filled')),
                 'aide' => $champ['aide'] ?? null,
                 'pleine_largeur' => (bool) ($champ['pleine_largeur'] ?? false) || in_array($type, ['zone', 'cases'], true),
+                'defaut' => $type === 'liste' && in_array((string) ($champ['defaut'] ?? ''), (array) ($champ['choix'] ?? []), true) ? (string) $champ['defaut'] : null,
             ];
         }
 

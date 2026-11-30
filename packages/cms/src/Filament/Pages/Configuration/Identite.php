@@ -3,6 +3,7 @@
 namespace Appolo\Cms\Filament\Pages\Configuration;
 
 use Appolo\Cms\Blocks\Fields;
+use Appolo\Cms\Models\Setting;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -27,6 +28,8 @@ class Identite extends PageDeReglages
             Section::make('Identité du site')->columns(2)->description('Nom affiché dans l\'onglet, les partages, les e-mails et l\'admin ; logos de l\'en-tête et du pied de page.')->schema([
                 TextInput::make('nom_site')->label('Nom du site')->required()->maxLength(80),
                 TextInput::make('accroche')->label('Accroche du pied de page')->maxLength(160),
+                TextInput::make('mention_editeur')->label('Mention de l\'éditeur (pied de page)')->maxLength(160)
+                    ->placeholder(fn () => 'Édité par '.Setting::get('raison_sociale').'.'),
                 Fields::media('logo_media', 'Logo (fond clair)'),
                 Fields::media('logo_negatif_media', 'Logo négatif (fond sombre)'),
                 Fields::media('icone_media', 'Icône d\'onglet (carrée, 192 px au moins)'),

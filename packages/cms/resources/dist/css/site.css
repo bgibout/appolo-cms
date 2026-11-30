@@ -693,8 +693,8 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 
 /* Guides et réalisations : en-tête et textes sur toute la largeur ; les premiers textes à gauche d'un encadré
    « En bref » qui reste visible au défilement. */
-.real-titre, .real-head .lede, .guide-head .lede { max-width: none; }
-.guide-cover { max-width: none; }
+.lecture .real-titre, .lecture .real-head .lede, .lecture .guide-head .lede { max-width: none; }
+.lecture .guide-cover { max-width: none; }
 .lecture .bloc-texte .prose:not(.encadre) { max-width: none; }
 .lecture-grille { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start; }
 .lecture-textes > .sec { padding-block: 0; }

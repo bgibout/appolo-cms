@@ -23,7 +23,7 @@ class GuideController
             'categorie' => $categorie,
             'categories' => array_intersect_key(Guide::categories(), array_flip(Guide::published()->distinct()->pluck('categorie')->all())),
             'title' => ($categorie ? Guide::categories()[$categorie].' : guides' : Setting::get('guides_titre')).' · '.Setting::siteName(),
-            'description' => Setting::get('guides_intro'),
+            'description' => Setting::get('guides_description') ?: Setting::get('guides_intro'),
             // Une seule adresse indexée pour la liste : les filtres par catégorie renvoient vers /guides.
             'canonical' => url('/guides'),
             'noindex' => $categorie !== null,

@@ -3,13 +3,15 @@
 @section('content')
     {{-- En-tête sur toute la largeur ; ensuite les premiers textes à gauche d'un encadré « En bref » (catégorie, dates,
          temps de lecture, auteur), puis le reste sur toute la largeur. Sans texte au début, ces repères restent sous le chapô. --}}
-    <div class="lecture">
+    {{-- Mise en page « colonne » (Configuration › Rubriques) : colonne de lecture d'origine, repères sous le chapô, sans encadré. --}}
+    @php($colonne = \Appolo\Cms\Models\Setting::get('guides_mise_en_page') === 'colonne')
+    <div @class(['lecture' => ! $colonne])>
     @php($blocks = $guide->visibleBlocks())
-    @php([$debut, $suite] = \Appolo\Cms\Support\Lecture::scinder($blocks))
+    @php([$debut, $suite] = $colonne ? [[], $blocks] : \Appolo\Cms\Support\Lecture::scinder($blocks))
     <section class="sec esp-compact guide-head">
         <div class="in">
             <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><a href="/guides">Guides</a><span aria-hidden="true">›</span><a href="/guides?categorie={{ $guide->categorie }}">{{ $guide->categorieLabel() }}</a></nav>
-            <div class="guide-titre">
+            <div @class(['guide-titre' => ! $colonne, 'prose' => $colonne])>
                 <p class="eyebrow">{{ $guide->categorieLabel() }}</p>
                 <h1>{{ $guide->title }}</h1>
                 @if (filled($guide->chapo))<p class="lede chapo">{{ $guide->chapo }}</p>@endif
@@ -22,7 +24,7 @@
                 </p>
                 @endif
             </div>
-            @if ($guide->cover_media)<figure class="guide-cover"><x-media :id="$guide->cover_media" eager sizes="(max-width: 1200px) 100vw, 1170px" /></figure>@endif
+            @if ($guide->cover_media)<figure class="guide-cover"><x-media :id="$guide->cover_media" eager :sizes="$colonne ? '(max-width: 860px) 100vw, 760px' : '(max-width: 1200px) 100vw, 1170px'" /></figure>@endif
         </div>
     </section>
 

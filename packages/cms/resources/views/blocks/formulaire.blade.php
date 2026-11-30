@@ -12,6 +12,7 @@
     'contact' => ['Nous écrire', 'Envoyer mon message', 'Votre message'],
 ][$type])
 @php($extras = $F::extraFields($data))
+@php($sansFacultatif = ! empty($data['sans_mention_facultatif']))
 {{-- Rang du bloc parmi les formulaires de la page : le contrôleur y relit la structure, jamais dans ce qui est envoyé. --}}
 @php($rang = $page ? collect($page->blocks ?? [])->where('type', 'formulaire')->values()->search(fn ($b) => ($b['data'] ?? []) == $data) : false)
 {{-- Le formulaire envoyé ou en erreur revient sur cette page : seuls ses propres champs reprennent leur valeur. --}}
@@ -75,7 +76,7 @@
                 @endif
                 @if ($f['type'] === 'cases')
                     <fieldset @class(['fld', 'w', 'choix', 'err' => $err($n)])>
-                        <legend>{{ $f['libelle'] }}@unless ($f['obligatoire']) (facultatif)@endunless</legend>
+                        <legend>{{ $f['libelle'] }}@unless ($f['obligatoire'] || $sansFacultatif) (facultatif)@endunless</legend>
                         @foreach ($f['choix'] as $choix)<label><input type="checkbox" name="{{ $n }}[]" value="{{ $choix }}" @checked(in_array($choix, (array) $old($n, []), true))> {{ $choix }}</label>@endforeach
                         @if (filled($f['aide']))<small>{{ $f['aide'] }}</small>@endif
                         @if ($err($n))<small class="e">{{ $err($n) }}</small>@endif
@@ -83,11 +84,11 @@
                     @continue
                 @endif
                 <div @class(['fld', 'w' => $f['pleine_largeur'], 'err' => $err($n)])>
-                    <label for="{{ $id }}-{{ $n }}">{{ $f['libelle'] }}@unless ($f['obligatoire']) (facultatif)@endunless</label>
+                    <label for="{{ $id }}-{{ $n }}">{{ $f['libelle'] }}@unless ($f['obligatoire'] || $sansFacultatif) (facultatif)@endunless</label>
                     @if ($f['type'] === 'liste')
                         <select id="{{ $id }}-{{ $n }}" name="{{ $n }}" @if ($f['obligatoire']) required aria-required="true" @endif>
-                            <option value="">Choisir…</option>
-                            @foreach ($f['choix'] as $choix)<option value="{{ $choix }}" @selected($old($n) === $choix)>{{ $choix }}</option>@endforeach
+                            @unless (filled($f['defaut']))<option value="">Choisir…</option>@endunless
+                            @foreach ($f['choix'] as $choix)<option value="{{ $choix }}" @selected($old($n, $f['defaut']) === $choix)>{{ $choix }}</option>@endforeach
                         </select>
                     @elseif ($f['type'] === 'zone')
                         <textarea id="{{ $id }}-{{ $n }}" name="{{ $n }}" maxlength="5000" @if ($f['obligatoire']) required aria-required="true" @endif>{{ $old($n) }}</textarea>
@@ -99,23 +100,28 @@
                 </div>
             @endforeach
 
-            <div @class(['fld', 'w', 'err' => $err('message')])>
-                <label for="{{ $id }}-message">{{ ($data['libelle_message'] ?? null) ?: $textes[2] }}</label>
-                <textarea id="{{ $id }}-message" name="message" maxlength="5000" @if ($contact) required aria-required="true" @endif @if ($err('message')) aria-invalid="true" @endif>{{ $old('message') }}</textarea>
-                @if ($err('message'))<small class="e">{{ $err('message') }}</small>@endif
-            </div>
+            {{-- Message replié avec la fonction (réglage du bloc), sauf pour une prise de contact où il est obligatoire. --}}
+            @php($replie = ! $contact && ! empty($data['message_replie']))
+            @unless ($replie)
+                @include('cms::blocks.formulaire.message', ['id' => $id, 'data' => $data, 'textes' => $textes, 'contact' => $contact, 'err' => $err, 'old' => $old])
+            @endunless
 
-            {{-- Champ facultatif replié : le formulaire paraît plus court, rien n'est retiré. --}}
-            <details class="fld w plus" @if (filled($old('fonction'))) open @endif>
-                <summary>Ajouter une précision <span>(fonction)</span></summary>
+            {{-- Champs facultatifs repliés : le formulaire paraît plus court, rien n'est retiré. --}}
+            <details class="fld w plus" @if (filled($old('fonction')) || ($replie && filled($old('message')))) open @endif>
+                <summary>Ajouter une précision <span>({{ $replie ? 'fonction, message' : 'fonction' }})</span></summary>
                 <div class="plus-in">
                     <div class="fld">
                         <label for="{{ $id }}-fonction">Fonction (facultatif)</label>
                         <input id="{{ $id }}-fonction" name="fonction" type="text" value="{{ $old('fonction') }}" autocomplete="organization-title">
                     </div>
+                    @if ($replie)
+                        @include('cms::blocks.formulaire.message', ['id' => $id, 'data' => $data, 'textes' => $textes, 'contact' => $contact, 'err' => $err, 'old' => $old])
+                    @endif
                 </div>
             </details>
-            <label @class(['consent', 'err' => $err('consentement')])><input type="checkbox" name="consentement" value="1" required @checked($old('consentement'))> <span>J'accepte que {{ \Appolo\Cms\Models\Setting::get('raison_sociale') }} utilise ces informations pour me recontacter (voir la page <a href="{{ \Appolo\Cms\Models\Page::lienConfidentialite() }}">Confidentialité</a>).@if ($err('consentement'))<small class="e">{{ $err('consentement') }}</small>@endif</span></label>
+            @php($lienConf = '<a href="'.e(\Appolo\Cms\Models\Page::lienConfidentialite()).'">Confidentialité</a>')
+            @php($phrase = \Appolo\Cms\Models\Setting::get('formulaires_consentement'))
+            <label @class(['consent', 'err' => $err('consentement')])><input type="checkbox" name="consentement" value="1" required @checked($old('consentement'))> <span>{!! filled($phrase) ? preg_replace('/Confidentialité/u', $lienConf, e($phrase), 1) : 'J\'accepte que '.e(\Appolo\Cms\Models\Setting::get('raison_sociale')).' utilise ces informations pour me recontacter (voir la page '.$lienConf.').' !!}@if ($err('consentement'))<small class="e">{{ $err('consentement') }}</small>@endif</span></label>
             <button class="btn p" type="submit">{{ $textes[1] }}</button>
         </form>
     @endif

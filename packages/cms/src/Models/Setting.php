@@ -26,6 +26,8 @@ class Setting extends Model
         // Identité du site : nom affiché (onglet, partage, données structurées), logos et icône (médiathèque).
         'nom_site' => 'Mon site',
         'accroche' => null,
+        // Ligne de l'éditeur dans le pied de page ; vide : « Édité par {raison sociale}. »
+        'mention_editeur' => null,
         'logo_media' => null,
         'logo_negatif_media' => null,
         'icone_media' => null,
@@ -58,6 +60,13 @@ class Setting extends Model
         'guides_categories' => [['cle' => 'conseils', 'libelle' => 'Conseils']],
         'guides_auteur' => null,
         'guides_appel' => null,
+        // Liste des guides : description pour les moteurs (vide : la présentation), appel propre (vide : celui des guides).
+        'guides_description' => null,
+        'guides_appel_liste' => null,
+        // Mise en page d'un guide : « encadre » (repères dans un encadré à côté des premiers textes) ou « colonne ».
+        'guides_mise_en_page' => 'encadre',
+        // Phrase de la case de consentement des formulaires ; vide : la phrase du CMS.
+        'formulaires_consentement' => null,
         // Réalisations (portfolio) : rubrique activée ou non, titre, présentation, services, appel à l'action.
         'realisations_actives' => false,
         'realisations_titre' => 'Réalisations',
@@ -102,9 +111,10 @@ class Setting extends Model
         return is_array($appel) && filled($appel['titre'] ?? null) ? $appel : null;
     }
 
-    public static function guidesAppel(): ?array
+    public static function guidesAppel(bool $liste = false): ?array
     {
-        $appel = self::get('guides_appel');
+        $propre = $liste ? self::get('guides_appel_liste') : null;
+        $appel = is_array($propre) && filled($propre['titre'] ?? null) ? $propre : self::get('guides_appel');
 
         return is_array($appel) && filled($appel['titre'] ?? null) ? $appel : null;
     }

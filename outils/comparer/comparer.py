@@ -224,6 +224,8 @@ def main() -> int:
     p.add_argument("--tolerance", type=float, default=2.0, help="écart aligné admis, en %% des pixels (2)")
     p.add_argument("--seuil", type=int, default=32, help="différence de couleur ignorée sur un canal, 0 à 255 (32)")
     p.add_argument("--limite", type=int, default=0, help="nombre maximal de pages (0 : toutes)")
+    p.add_argument("--ancien-ip", help="adresse IP où joindre l'ancien site (même nom de domaine que le nouveau, après une bascule)")
+    p.add_argument("--nouveau-ip", help="adresse IP où joindre le nouveau site")
     args = p.parse_args()
 
     debut = time.time()
@@ -233,6 +235,9 @@ def main() -> int:
         vieux.unlink()
 
     manquants = {}
+    if (args.ancien_ip or args.nouveau_ip) and not args.chemins:
+        print("Avec --ancien-ip ou --nouveau-ip, donner la liste des adresses (--chemins) : le sitemap est lu par le DNS public.", file=sys.stderr)
+        return 2
     if args.chemins:
         chemins = [l.strip() for l in Path(args.chemins).read_text().splitlines() if l.strip() and not l.startswith("#")]
     else:
@@ -253,12 +258,18 @@ def main() -> int:
     lignes = []
     with sync_playwright() as pw:
         # Un site local (localhost) tourne sur le poste, pas dans le conteneur : Chromium y envoie ces noms.
-        regles = "MAP localhost host.docker.internal, MAP 127.0.0.1 host.docker.internal"
-        nav = pw.chromium.launch(args=[f"--host-resolver-rules={regles}"] if Path("/.dockerenv").exists() else [])
+        # Un même nom de domaine des deux côtés (après une bascule) : un navigateur par côté, chacun envoyé sur son serveur.
+        def lancer(base, ip):
+            regles = ["MAP localhost host.docker.internal", "MAP 127.0.0.1 host.docker.internal"] if Path("/.dockerenv").exists() else []
+            if ip:
+                regles.append(f"MAP {urllib.parse.urlsplit(base).hostname} {ip}")
+            return pw.chromium.launch(args=[f"--host-resolver-rules={', '.join(regles)}"] if regles else [])
+
+        navs = {"ancien": lancer(args.ancien, args.ancien_ip), "nouveau": lancer(args.nouveau, args.nouveau_ip)}
         for nom in args.formats.split(","):
             reglages = FORMATS[nom]
-            contextes = {cote: nav.new_context(**reglages, reduced_motion="reduce", locale="fr-FR", ignore_https_errors=True,
-                                               user_agent=None) for cote in ("ancien", "nouveau")}
+            contextes = {cote: navs[cote].new_context(**reglages, reduced_motion="reduce", locale="fr-FR", ignore_https_errors=True,
+                                                      user_agent=None) for cote in ("ancien", "nouveau")}
             for i, chemin in enumerate(chemins):
                 ident = f'{nom}-{i:03d}-' + (re.sub(r"[^a-z0-9]+", "-", chemin.lower()).strip("-") or "accueil")[:60]
                 ligne = {"id": ident, "chemin": chemin, "format": nom}
@@ -275,7 +286,8 @@ def main() -> int:
                 lignes.append(ligne)
             for c in contextes.values():
                 c.close()
-        nav.close()
+        for n in navs.values():
+            n.close()
 
     (sortie / "resultats.json").write_text(json.dumps({"ancien": args.ancien, "nouveau": args.nouveau, "tolerance": args.tolerance,
                                                        "seuil": args.seuil, "manquants": manquants, "pages": lignes},

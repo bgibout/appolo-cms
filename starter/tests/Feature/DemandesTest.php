@@ -6,6 +6,7 @@ use Appolo\Cms\Filament\Resources\Demandes\Pages\ManageDemandes;
 use Appolo\Cms\Mail\DemandeRecue;
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Models\User;
 use Appolo\Cms\Support\AntiSpam;
 use Database\Seeders\DatabaseSeeder;
@@ -139,6 +140,22 @@ class DemandesTest extends TestCase
         Http::assertSent(fn (ClientRequest $r) => json_decode($r->body(), true)['subject'] === 'Contact Exemple'
             && str_starts_with(json_decode($r->body(), true)['message'], 'Prise de contact Exemple.')
             && ! array_key_exists('company', json_decode($r->body(), true)));
+    }
+
+    public function test_choix_preselectionne_message_replie_et_consentement_regle(): void
+    {
+        $page = Page::where('path', '/demo')->sole();
+        $data = self::DEMO;
+        $data['champs'][1]['defaut'] = 'Roulette';
+        $data['champs'][0]['defaut'] = 'Inconnu';
+        $page->update(['blocks' => [['type' => 'formulaire', 'data' => $data + ['message_replie' => true, 'sans_mention_facultatif' => true]]]]);
+        Setting::put(['formulaires_consentement' => 'J\'accepte, comme expliqué dans la page Confidentialité.']);
+
+        $html = $this->get('/demo')->assertOk()->assertSee('<option value="Roulette" selected>', false)
+            ->assertSee('<details', false)->assertSee('Ajouter une précision')->assertDontSee('Secteur (facultatif)')
+            ->assertSee('comme expliqué dans la page <a', false)->getContent();
+        // Un défaut absent des choix est ignoré : la liste garde « Choisir… ».
+        $this->assertSame(1, substr_count($html, 'Choisir…'));
     }
 
     public function test_champs_obligatoires(): void

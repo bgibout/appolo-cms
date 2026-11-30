@@ -28,7 +28,7 @@
             @endif
         </div>
     </section>
-    @if ($appel = \Appolo\Cms\Models\Setting::guidesAppel())
+    @if ($appel = \Appolo\Cms\Models\Setting::guidesAppel(liste: true))
         <section class="sec d esp-normal">
             @include('cms::blocks.appel-action', ['data' => $appel, 'options' => []])
         </section>

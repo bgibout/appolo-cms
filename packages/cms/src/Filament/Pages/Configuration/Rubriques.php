@@ -7,6 +7,7 @@ use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Group;
@@ -31,12 +32,21 @@ class Rubriques extends PageDeReglages
                 TextInput::make('guides_titre')->label('Titre de la rubrique')->required()->maxLength(80),
                 TextInput::make('guides_auteur')->label('Auteur par défaut')->maxLength(120)->placeholder(fn () => 'L\'équipe '.Setting::siteName()),
                 Textarea::make('guides_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300)->columnSpanFull(),
+                Textarea::make('guides_description')->label('Description pour les moteurs (liste des guides)')->rows(2)->maxLength(300)->columnSpanFull()
+                    ->helperText('Vide : la présentation.'),
+                Select::make('guides_mise_en_page')->label('Mise en page d\'un guide')->selectablePlaceholder(false)->default('encadre')
+                    ->options(['encadre' => 'Repères dans un encadré à côté des premiers textes', 'colonne' => 'Colonne de lecture, repères sous le chapô']),
                 Repeater::make('guides_categories')->label('Catégories')->columns(2)->columnSpanFull()->minItems(1)->addActionLabel('Ajouter une catégorie')->schema([
                     TextInput::make('cle')->label('Clé')->required()->maxLength(30)->rule('regex:/^[a-z0-9-]+$/')->helperText('Dans l\'adresse : /guides?categorie=…'),
                     TextInput::make('libelle')->label('Libellé')->required()->maxLength(60),
                 ]),
                 Group::make()->statePath('guides_appel')->columnSpanFull()->schema([
                     TextInput::make('titre')->label('Appel à l\'action sous les guides : titre')->maxLength(140)->helperText('Vide : pas d\'appel à l\'action.'),
+                    Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300),
+                    Fields::buttons(),
+                ]),
+                Group::make()->statePath('guides_appel_liste')->columnSpanFull()->schema([
+                    TextInput::make('titre')->label('Appel à l\'action sous la liste des guides : titre')->maxLength(140)->helperText('Vide : le même que sous les guides.'),
                     Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300),
                     Fields::buttons(),
                 ]),

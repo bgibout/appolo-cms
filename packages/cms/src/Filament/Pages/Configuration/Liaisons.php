@@ -2,9 +2,11 @@
 
 namespace Appolo\Cms\Filament\Pages\Configuration;
 
+use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Support\Integrations;
 use BackedEnum;
 use Closure;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
@@ -43,6 +45,11 @@ class Liaisons extends PageDeReglages
                     TextInput::make('appli_nom')->label('Nom affiché')->maxLength(60)->placeholder('Application reliée')
                         ->helperText('Repris dans la liste des demandes (ex. « Portail »).'),
                 ]),
+            Section::make('Case de consentement')->schema([
+                Textarea::make('formulaires_consentement')->label('Phrase de la case')->rows(2)->maxLength(300)
+                    ->placeholder(fn () => 'J\'accepte que '.Setting::get('raison_sociale').' utilise ces informations pour me recontacter (voir la page Confidentialité).')
+                    ->helperText('Le mot « Confidentialité » devient le lien vers la page de confidentialité. Vide : la phrase du CMS.'),
+            ]),
             Section::make('E-mails des demandes')->schema([
                 TextInput::make('demandes_destinataires')->label('Destinataires')->maxLength(500)
                     ->placeholder(fn () => implode(', ', Integrations::destinataires()))

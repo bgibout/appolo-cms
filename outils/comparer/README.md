@@ -10,7 +10,7 @@ outils/comparer/lancer.sh --ancien https://www.irisplay.fr --nouveau http://loca
 ```
 
 - Adresses : sitemap de l'ancien site ; celui du nouveau sert à signaler les pages présentes d'un seul côté.
-  `--chemins fichier.txt` (une adresse par ligne, `#` pour un commentaire) à la place ; `--limite 3` pour un essai.
+  `--chemins fichier.txt` (une adresse par ligne, `#` pour un commentaire) à la place ; `--limite 3` pour un essai. Après une bascule (même nom des deux côtés) : `--ancien-ip 51.68.92.126 --nouveau-ip 51.210.129.130` avec `--chemins` (un navigateur par côté, chacun envoyé sur son serveur).
 - `--formats ordinateur,mobile`, `--tolerance 2` (écart aligné admis, en % des pixels), `--seuil 32` (différence de
   couleur ignorée sur un canal).
 - Deux mesures : l'**écart brut** (pixel contre pixel) et l'**écart aligné** (bandes de 64 px recalées sur l'ancien site

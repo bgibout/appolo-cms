@@ -66,6 +66,23 @@ class GuidesSeoTest extends TestCase
         $this->get('/guides/sans-texte')->assertOk()->assertSee('class="guide-meta"', false)->assertDontSee('lecture-grille');
     }
 
+    public function test_mise_en_page_colonne_description_et_appel_de_la_liste(): void
+    {
+        $this->guide();
+        Setting::put(['guides_mise_en_page' => 'colonne', 'guides_description' => 'Conseils pratiques pour vos écrans.',
+            'guides_appel' => ['titre' => 'Voyons vos écrans.', 'texte' => 'Avec des exemples de votre secteur.', 'boutons' => []],
+            'guides_appel_liste' => ['titre' => 'Voyons vos écrans.', 'texte' => 'Avec vos exemples.', 'boutons' => [['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'principal']]],
+            'mention_editeur' => 'Édité par APPOLO, Artix (64).']);
+
+        // Colonne d'origine : repères sous le chapô, sans encadré, textes à la suite.
+        $this->get('/guides/taux-de-frequence')->assertOk()->assertSee('class="guide-meta"', false)->assertSee('La formule')
+            ->assertDontSee('lecture-grille')->assertDontSee('class="lecture"', false)->assertSee('Avec des exemples de votre secteur.')
+            ->assertSee('Édité par APPOLO, Artix (64).');
+        // Liste : sa propre description et son propre appel.
+        $this->get('/guides')->assertOk()->assertSee('<meta name="description" content="Conseils pratiques pour vos écrans.">', false)
+            ->assertSee('Avec vos exemples.')->assertSee('Voir les tarifs')->assertDontSee('Avec des exemples de votre secteur.');
+    }
+
     public function test_brouillon_et_programme_invisibles_sauf_apercu(): void
     {
         $brouillon = $this->guide(['status' => 'brouillon']);
