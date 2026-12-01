@@ -120,4 +120,15 @@ class ApercuTest extends TestCase
         $this->assertStringContainsString('Bien démarrer', $page['html']);
         $this->assertStringContainsString('Premier conseil', $page['html']);
     }
+
+    public function test_apercu_d_un_guide_publie_puis_mis_a_jour(): void
+    {
+        $guide = Guide::create(['title' => 'Bien démarrer', 'slug' => 'bien-demarrer', 'categorie' => 'organiser', 'chapo' => 'Le chapô.', 'status' => 'publiee',
+            'published_at' => now()->subDays(3), 'blocks' => [['type' => 'texte', 'data' => ['contenu' => '<p>Premier conseil</p>']]]]);
+
+        $page = $this->appel(Livewire::test(EditGuide::class, ['record' => $guide->id]), 'cmsApercuPage');
+
+        $this->assertStringNotContainsString('Aperçu indisponible', $page['html']);
+        $this->assertStringContainsString('Mis à jour le', $page['html']);
+    }
 }

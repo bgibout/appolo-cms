@@ -22,7 +22,7 @@
                 @if (! count($debut))
                 <p class="guide-meta">
                     @if ($guide->published_at)<span>Publié le <time datetime="{{ $guide->published_at->toDateString() }}">{{ $guide->published_at->translatedFormat('j F Y') }}</time></span>@endif
-                    @if ($guide->published_at && $guide->updated_at->startOfDay()->gt($guide->published_at->copy()->startOfDay()))<span>Mis à jour le {{ $guide->updated_at->translatedFormat('j F Y') }}</span>@endif
+                    @if ($guide->published_at && $guide->updated_at?->copy()->startOfDay()->gt($guide->published_at->copy()->startOfDay()))<span>Mis à jour le {{ $guide->updated_at->translatedFormat('j F Y') }}</span>@endif
                     <span>{{ $guide->readingMinutes() }} min de lecture</span>
                     <span>{{ $guide->authorName() }}</span>
                 </p>

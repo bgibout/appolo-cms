@@ -177,7 +177,10 @@ class RealisationResource extends Resource
     {
         $modele = $record ? $record->replicate() : new Realisation;
         if ($record) {
-            $modele->setAttribute($modele->getKeyName(), $record->getKey());
+            // replicate() laisse de côté l'identifiant et les dates : l'aperçu les reprend (« Mis à jour le »).
+            foreach ([$record->getKeyName(), $record->getCreatedAtColumn(), $record->getUpdatedAtColumn()] as $colonne) {
+                $modele->setAttribute($colonne, $record->getAttribute($colonne));
+            }
         }
         $modele->forceFill(Arr::only($etat, $modele->getFillable()));
 
