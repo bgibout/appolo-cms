@@ -296,8 +296,13 @@ figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; text-align:
 /* ── FAQ ─────────────────────────────────────────────── */
 .faq { max-width: 820px; margin-inline: auto; display: grid; gap: 10px; }
 .faq details { border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; background: var(--bg); color: var(--ink); }
-.faq summary { font-weight: 600; cursor: pointer; }
-.faq details p { margin: 10px 0 0; color: var(--muted); }
+.faq details { transition: border-color .2s ease; }
+.faq details[open] { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.faq summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; line-height: 1.4; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 4px; border-right: 2px solid var(--brand-text); border-bottom: 2px solid var(--brand-text); transform: translateY(-3px) rotate(45deg); transition: transform .2s ease; }
+.faq details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.faq details p { margin: 12px 0 0; color: var(--muted); line-height: 1.65; }
 
 /* ── Texte riche ─────────────────────────────────────── */
 .prose { max-width: 760px; }
@@ -307,8 +312,13 @@ figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; text-align:
 .prose p, .prose li { font-size: 17px; line-height: 1.7; }
 .prose a { color: var(--brand-text); }
 .prose blockquote { margin: 20px 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--brand); color: var(--muted); }
-.prose table { border-collapse: collapse; width: 100%; margin: 18px 0; display: block; overflow-x: auto; }
-.prose th, .prose td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; }
+.prose table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 24px 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--bg); color: var(--ink); font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { padding: 13px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.45; }
+.prose th { background: var(--tint); font-size: 14px; font-weight: 700; }
+.prose tbody tr:last-child > * { border-bottom: 0; }
+.prose tbody tr:hover > td { background: color-mix(in srgb, var(--tint) 55%, var(--bg)); }
+.prose td:first-child { font-weight: 600; }
+@media (max-width: 680px) { .prose table { display: block; overflow-x: auto; font-size: 14.5px; } .prose th, .prose td { padding: 11px 14px; min-width: 130px; } }
 
 /* ── Références, témoignage ──────────────────────────── */
 .refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
@@ -326,12 +336,16 @@ a.ref:hover { border-color: var(--brand-text); transform: translateY(-3px); }
 .sec.d .quote footer b, .sec.b .quote footer b { color: inherit; }
 
 /* ── Appel à l'action ────────────────────────────────── */
-.cta-band { background: var(--accent); color: var(--accent-ink); border-radius: 28px; padding: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: center; }
-.sec .cta-band .lede { color: color-mix(in srgb, var(--accent-ink) 80%, var(--accent)); font-size: 18px; margin-top: 10px; }
-.cta-band .cta { margin-top: 0; grid-column: 2; grid-row: 1 / span 2; }
+/* Bandeau d'appel : un panneau centré (titre, phrase, boutons), équilibré quelle que soit la longueur des textes. */
+.cta-band { background: var(--accent); color: var(--accent-ink); border-radius: 28px; padding: clamp(40px, 6vw, 72px) clamp(24px, 5vw, 64px); display: grid; justify-items: center; text-align: center; }
+.cta-band h2 { max-width: 820px; text-wrap: balance; }
+.sec .cta-band .lede { color: color-mix(in srgb, var(--accent-ink) 82%, var(--accent)); font-size: 18px; line-height: 1.6; max-width: 600px; margin: 16px auto 0; text-wrap: pretty; }
+.cta-band .cta { margin-top: 30px; justify-content: center; }
+/* Appel de fin de guide ou de réalisation : le panneau se pose sur la page, sans bande sombre autour (sauf allure sobre). */
+html:not(.allure-sobre) .sec.d.appel-fin { background: transparent; color: var(--ink); }
 .cta-band .btn.p { background: var(--accent-ink); color: var(--accent); }
 .cta-band .btn.s { border-color: color-mix(in srgb, var(--accent-ink) 25%, transparent); color: var(--accent-ink); }
-@media (max-width: 760px) { .cta-band { grid-template-columns: minmax(0, 1fr); } .cta-band .cta { grid-column: auto; grid-row: auto; margin-top: 18px; } }
+@media (max-width: 760px) { .cta-band .cta { margin-top: 24px; } }
 
 /* ── Formulaires ─────────────────────────────────────── */
 .form-wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
@@ -720,34 +734,57 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .en-bref-sous { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
 .en-bref .real-outils, .en-bref .real-equipe { margin-top: 10px; }
 @media (max-width: 960px) { .lecture-grille { grid-template-columns: minmax(0, 1fr); gap: 32px; } .en-bref { position: static; } }
-/* Guides en mise en page « article » : une colonne de lecture continue, une colonne latérale qui reste visible. */
+/* Guides (mises en page « encadre » et « article ») : en-tête resserré, puis une colonne de lecture continue (couverture,
+   textes, tableaux, encadrés, FAQ) à côté d'une colonne qui reste visible (« En bref », sommaire, appel). */
 .article .guide-head { padding-bottom: 0; }
-.article .guide-titre { max-width: 820px; }
-.article .guide-cover { max-width: 720px; margin-top: 36px; }
-.guide-head .guide-cover.portrait { max-width: min(340px, 100%); }
+.article .guide-head .ariane { margin-bottom: 34px; }
+.article .guide-titre { max-width: 860px; }
+.article .guide-head h1 { font-size: clamp(32px, 4vw, 52px); line-height: 1.1; text-wrap: balance; }
+.article .guide-head .chapo { max-width: 760px; font-size: 20px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+.article .guide-head .guide-cover { max-width: 760px; margin-top: 36px; }
+.guide-head .guide-cover.portrait, .article-corps > .guide-cover.portrait { max-width: min(340px, 100%); }
 .article .guide-cover img { width: 100%; height: auto; }
-.article-grille { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 64px; align-items: start; }
-.article-corps { max-width: 720px; min-width: 0; }
+.article-corps > .guide-cover { margin: 0 0 52px; max-width: none; }
+.article-corps > .guide-cover:not(.portrait) img { aspect-ratio: 16 / 9; object-fit: cover; }
+.article-grille { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 760px) 280px; justify-content: space-between; gap: 72px; align-items: start; }
+.article-corps { min-width: 0; }
 .article-corps > .sec { padding-block: 0; background: none; color: inherit; }
-.article-corps > .sec + .sec { margin-top: 44px; }
+.article-corps > .sec + .sec, .article-corps > .sec + .guide-faq { margin-top: 56px; }
 .article-corps .in { max-width: none; padding-inline: 0; }
 .article-corps .prose { max-width: none; }
 .article-corps h2 { scroll-margin-top: 96px; }
-.article-corps .prose h2, .article-corps .split h2 { font-size: 26px; line-height: 1.25; margin: 0 0 14px; }
-.article-corps .prose h3 { font-size: 20px; }
-.article-corps .prose p, .article-corps .prose li { font-size: 17px; line-height: 1.75; }
+.article-corps :is(.prose, .split, .sec-head) h2 { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.22; letter-spacing: -.02em; margin: 0 0 16px; text-wrap: balance; }
+.article-corps .sec-head { margin-bottom: 24px; }
+.article-corps .sec-head .lede { font-size: 17px; max-width: none; }
+.article-corps .prose h3 { font-size: 20px; margin: 32px 0 10px; }
+.article-corps .prose p, .article-corps .prose li { font-size: 17.5px; line-height: 1.75; }
+.article-corps .prose > p:first-child { margin-top: 0; }
 .article-corps .prose li + li { margin-top: 6px; }
+.article-corps .prose ul, .article-corps .prose ol { padding-left: 1.3em; }
+.article-corps .prose li::marker { color: var(--accent-text); }
+.article-corps .prose strong { color: var(--ink); }
+/* Encadré (conseil, attention) : sur toute la largeur de la colonne, plus léger qu'une section. */
+.article-corps .prose.encadre { max-width: none; margin-inline: 0; padding: 22px 26px; }
+.article-corps .prose.encadre p, .article-corps .prose.encadre li { font-size: 16.5px; line-height: 1.65; }
+.article-corps .prose.encadre h2 { font-size: 20px; margin: 0 0 8px; }
 /* Texte et visuel dans le fil : le texte, puis le visuel sur toute la largeur de la colonne. */
 .article-corps .split { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .article-corps .split.rev > :first-child { order: 0; }
-.article-corps .split .lede { font-size: 17px; line-height: 1.75; max-width: none; color: var(--ink); }
+.article-corps .split .lede { font-size: 17.5px; line-height: 1.75; max-width: none; color: var(--ink); }
 .article-corps > .sec.t { background: var(--tint); border: 1px solid var(--line); border-radius: var(--r); padding: 32px; }
 .article-corps > .sec.t .eyebrow { margin-bottom: 8px; }
 .article-corps .shot, .article-corps figure img { width: 100%; height: auto; }
 .article-corps .screen.portrait { max-width: min(280px, 70%); margin-inline: auto; }
 .article-corps figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
 .article-corps .bloc-faq, .article-corps .faq { max-width: none; }
-.article-cote { position: sticky; top: 96px; display: grid; gap: 20px; }
+.article-corps > .guide-faq { margin-top: 64px; padding-top: 48px; border-top: 1px solid var(--line); }
+.article-cote { position: sticky; top: 96px; display: grid; gap: 24px; max-height: calc(100vh - 120px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.article-cote .en-bref { position: static; padding: 20px 22px; }
+.article-cote .en-bref-titre { margin-bottom: 14px; }
+.article-cote .en-bref-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.article-cote .en-bref-liste > div:first-child { grid-column: 1 / -1; }
+.article-cote .en-bref-liste dt { font-size: 11px; }
+.article-cote .en-bref-liste dd { font-size: 15px; }
 .sommaire { padding: 0 0 0 18px; border-left: 2px solid var(--line); }
 .sommaire ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: sommaire; }
 .sommaire li { counter-increment: sommaire; font-size: 14px; line-height: 1.4; }
@@ -757,12 +794,23 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .article-appel { padding: 20px; border-radius: var(--r); background: var(--tint); border: 1px solid var(--line); }
 .article-appel p { margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
 .article-appel .btn { width: 100%; justify-content: center; }
+@media (max-width: 1100px) { .article-grille { grid-template-columns: minmax(0, 1fr) 250px; gap: 48px; } }
 @media (max-width: 960px) {
-  .article-grille { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .article-cote { position: static; order: -1; margin-bottom: 36px; }
+  .article-grille { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 32px; }
+  .article-cote { position: static; order: -1; margin-bottom: 36px; max-height: none; overflow: visible; }
+  /* « En bref » devient une ligne de repères sous le chapô : le texte arrive vite. */
+  .article-cote .en-bref { padding: 0 0 20px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+  .article-cote .en-bref-titre { display: none; }
+  .article-cote .en-bref-liste { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px 16px; }
+  .article-cote .en-bref-liste > div:first-child { grid-column: auto; }
+  .article-cote .en-bref-liste dt { font-size: 10.5px; }
+  .article-cote .en-bref-liste dd { font-size: 14px; }
+  .article .guide-head .chapo { font-size: 18px; }
   .article-appel { display: none; }
+  .article-corps > .guide-cover { margin-bottom: 36px; }
   .article-corps > .sec.t { padding: 22px; }
-  .article-corps .prose h2, .article-corps .split h2 { font-size: 22px; }
+  .article-corps > .sec + .sec, .article-corps > .sec + .guide-faq { margin-top: 44px; }
+  .article-corps .prose p, .article-corps .prose li, .article-corps .split .lede { font-size: 17px; }
 }
 
 /* ── Allure sobre ────────────────────────────────────── */
@@ -912,6 +960,8 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .allure-dessinee .sec.b .eyebrow, .allure-dessinee .sec.d .eyebrow { color: inherit; }
 /* Dans les cartes (réalisations, guides), le surtitre reste droit et plus petit : il ne déborde pas sur la photo. */
 .allure-dessinee :is(.rcard, .gcard) .eyebrow { font-size: 20px; transform: none; margin: 0 0 6px; }
+/* En-tête de guide : surtitre moins penché, il ne remonte pas sur le fil d'Ariane. */
+.allure-dessinee .guide-head .eyebrow { font-size: 23px; transform: rotate(-4deg); margin-bottom: 12px; }
 .allure-dessinee .emphase { color: var(--brand); }
 .allure-dessinee .sec.b .emphase, .allure-dessinee .sec.d .emphase { color: inherit; }
 /* Le trait à la main : un SVG en masque, peint dans la couleur du mot. */

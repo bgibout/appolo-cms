@@ -46,7 +46,7 @@ class Texte
      */
     public static function emphase(?string $titre): HtmlString
     {
-        $html = e((string) $titre);
+        $html = e(self::insecables((string) $titre));
 
         return new HtmlString(preg_replace('/\*([^*\n]+?)\*/u', '<em class="emphase">$1</em>', $html));
     }
@@ -55,5 +55,14 @@ class Texte
     public static function sansEmphase(?string $titre): string
     {
         return preg_replace('/\*([^*\n]+?)\*/u', '$1', (string) $titre);
+    }
+
+    /** Typographie française : une espace insécable avant « : ; ! ? € % », entre les milliers et à l'intérieur des guillemets, pour qu'aucun signe ne commence une ligne. */
+    public static function insecables(?string $texte): string
+    {
+        $texte = preg_replace('/ +([:;!?»€%])/u', "\u{00A0}$1", (string) $texte);
+        $texte = preg_replace('/(?<=\d) (?=\d{3}(?!\d))/u', "\u{00A0}", $texte);
+
+        return preg_replace('/« +/u', "«\u{00A0}", $texte);
     }
 }

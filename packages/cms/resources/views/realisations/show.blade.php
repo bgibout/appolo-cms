@@ -53,7 +53,7 @@
     @endif
 
     @if (! collect($blocks)->contains('type', 'appel_action') && ($appel = \Appolo\Cms\Models\Setting::realisationsAppel()))
-        <section class="sec d esp-normal">
+        <section class="sec d esp-normal appel-fin">
             @include('cms::blocks.appel-action', ['data' => $appel, 'options' => []])
         </section>
     @endif

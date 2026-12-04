@@ -6,7 +6,7 @@
 @php($id = 'diag')
 <div class="in form-wrap">
     <div>
-        <h2>{{ ($data['titre'] ?? null) ?: 'Le diagnostic offert de votre site' }}</h2>
+        <h2>{{ \Appolo\Cms\Support\Texte::emphase(($data['titre'] ?? null) ?: 'Le diagnostic offert de votre site') }}</h2>
         @if (filled($data['texte'] ?? null))<p class="lede">{{ $data['texte'] }}</p>@endif
         @if (count($etapes = array_values(array_filter((array) ($data['etapes'] ?? []), 'filled'))))
             @if (filled($data['etapes_titre'] ?? null))<h3 class="next-t">{{ $data['etapes_titre'] }}</h3>@endif

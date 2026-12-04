@@ -1,25 +1,29 @@
 @extends('cms::layouts.site')
 
 @section('content')
-    {{-- En-tête sur toute la largeur ; ensuite les premiers textes à gauche d'un encadré « En bref » (catégorie, dates,
-         temps de lecture, auteur), puis le reste sur toute la largeur. Sans texte au début, ces repères restent sous le chapô. --}}
+    {{-- Mises en page « encadre » (par défaut) et « article » : en-tête resserré (catégorie, titre, chapô), puis une seule
+         colonne de lecture (couverture, textes, tableaux, encadrés, FAQ) à côté d'une colonne qui reste visible :
+         encadré « En bref » (mise en page « encadre » seulement), sommaire tiré des H2, appel. En « article », les repères
+         (dates, lecture, auteur) restent sous le chapô. Sans contenu à lire, repères sous le chapô et couverture en tête. --}}
     {{-- Mise en page « colonne » (Configuration › Rubriques) : colonne de lecture d'origine, repères sous le chapô, sans encadré. --}}
-    {{-- Mise en page « article » : en-tête resserré, puis tout le guide dans une colonne de lecture, à côté d'une colonne
-         qui reste visible (sommaire des titres, repères, appel) ; les visuels se placent dans le fil du texte. --}}
     @php($mise = \Appolo\Cms\Models\Setting::get('guides_mise_en_page'))
     @php($colonne = $mise === 'colonne')
-    @php($article = $mise === 'article')
-    <div @class(['lecture' => ! $colonne && ! $article, 'article' => $article])>
     @php($blocks = $guide->visibleBlocks())
-    @php([$debut, $suite] = ($colonne || $article) ? [[], $blocks] : \Appolo\Cms\Support\Lecture::scinder($blocks))
+    @php($questions = $guide->questions())
+    @php($grille = ! $colonne && (count($blocks) || count($questions)))
+    @php($encadre = $grille && $mise !== 'article')
+    @php($couverture = \Appolo\Cms\Models\Media::cached($guide->cover_media))
+    {{-- Une couverture en portrait garde une taille d'affiche, quelle que soit la mise en page. --}}
+    @php($figure = $guide->cover_media ? view('cms::guides.couverture', ['guide' => $guide, 'portrait' => $couverture && $couverture->height > $couverture->width, 'sizes' => $colonne ? '(max-width: 860px) 100vw, 760px' : '(max-width: 960px) 100vw, 760px'])->render() : '')
+    <div @class(['article' => ! $colonne, 'avec-encadre' => $encadre])>
     <section class="sec esp-compact guide-head">
         <div class="in">
             <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><a href="/guides">Guides</a><span aria-hidden="true">›</span><a href="/guides?categorie={{ $guide->categorie }}">{{ $guide->categorieLabel() }}</a></nav>
             <div @class(['guide-titre' => ! $colonne, 'prose' => $colonne])>
                 <p class="eyebrow">{{ $guide->categorieLabel() }}</p>
-                <h1>{{ $guide->title }}</h1>
-                @if (filled($guide->chapo))<p class="lede chapo">{{ $guide->chapo }}</p>@endif
-                @if (! count($debut))
+                <h1>{{ \Appolo\Cms\Support\Texte::insecables($guide->title) }}</h1>
+                @if (filled($guide->chapo))<p class="lede chapo">{{ \Appolo\Cms\Support\Texte::insecables($guide->chapo) }}</p>@endif
+                @if (! $encadre)
                 <p class="guide-meta">
                     @if ($guide->published_at)<span>Publié le <time datetime="{{ $guide->published_at->toDateString() }}">{{ $guide->published_at->translatedFormat('j F Y') }}</time></span>@endif
                     @if ($guide->published_at && $guide->updated_at?->copy()->startOfDay()->gt($guide->published_at->copy()->startOfDay()))<span>Mis à jour le {{ $guide->updated_at->translatedFormat('j F Y') }}</span>@endif
@@ -28,18 +32,20 @@
                 </p>
                 @endif
             </div>
-            @php($couverture = \Appolo\Cms\Models\Media::cached($guide->cover_media))
-            {{-- Une couverture en portrait garde une taille d'affiche, quelle que soit la mise en page. --}}
-            @if ($guide->cover_media)<figure @class(['guide-cover', 'portrait' => $couverture && $couverture->height > $couverture->width])><x-media :id="$guide->cover_media" eager :sizes="$colonne ? '(max-width: 860px) 100vw, 760px' : ($article ? '(max-width: 800px) 100vw, 720px' : '(max-width: 1200px) 100vw, 1170px')" /></figure>@endif
+            @if (! $grille){!! $figure !!}@endif
         </div>
     </section>
 
-    @if ($article)
-        @php([$corps, $sommaire] = \Appolo\Cms\Support\Sommaire::ancrer(view('cms::partials.blocs', ['blocks' => $blocks, 'page' => null, 'avecH1' => true])->render()))
+    @if ($grille)
+        @php($faq = count($questions) ? view('cms::guides.faq', ['questions' => $questions])->render() : '')
+        @php([$corps, $sommaire] = \Appolo\Cms\Support\Sommaire::ancrer(view('cms::partials.blocs', ['blocks' => $blocks, 'page' => null, 'avecH1' => true])->render().$faq))
         <div class="sec esp-normal article-zone">
             <div class="in article-grille">
-                <div class="article-corps">{!! $corps !!}</div>
+                <div class="article-corps">{!! $figure !!}{!! $corps !!}</div>
                 <aside class="article-cote">
+                    @if ($encadre)
+                        <div class="en-bref" aria-label="En bref">@include('cms::guides.en-bref', ['guide' => $guide])</div>
+                    @endif
                     @if (count($sommaire) > 1)
                         <nav class="sommaire" aria-label="Sommaire">
                             <p class="en-bref-titre">Sommaire</p>
@@ -58,28 +64,15 @@
                 </aside>
             </div>
         </div>
-    @elseif (count($debut))
-        @include('cms::partials.lecture', ['debut' => $debut, 'suite' => $suite, 'encadre' => view('cms::guides.en-bref', ['guide' => $guide])->render()])
     @else
         @include('cms::partials.blocs', ['blocks' => $blocks, 'page' => null, 'avecH1' => true])
-    @endif
-
-    @if (count($guide->questions()))
-        <section class="sec t esp-normal bloc-faq">
-            {{-- Le balisage FAQPage du guide est déjà dans l'en-tête de la page. --}}
-            <div class="in">
-                <x-tete titre="Questions fréquentes" :options="['titre_centre' => true]" />
-                <div class="faq">
-                    @foreach ($guide->questions() as $q)
-                        <details @if ($loop->first) open @endif><summary>{{ $q['question'] }}</summary><p>{!! nl2br(e($q['reponse'])) !!}</p></details>
-                    @endforeach
-                </div>
-            </div>
-        </section>
+        @if (count($questions))
+            <section class="sec t esp-normal bloc-faq"><div class="in">{!! view('cms::guides.faq', ['questions' => $questions, 'centre' => true])->render() !!}</div></section>
+        @endif
     @endif
 
     @if (! collect($blocks)->contains('type', 'appel_action') && ($appel = \Appolo\Cms\Models\Setting::guidesAppel()))
-        <section class="sec d esp-normal">
+        <section class="sec d esp-normal appel-fin">
             @include('cms::blocks.appel-action', ['data' => $appel, 'options' => []])
         </section>
     @endif

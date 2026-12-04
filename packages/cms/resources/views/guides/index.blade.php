@@ -29,7 +29,7 @@
         </div>
     </section>
     @if ($appel = \Appolo\Cms\Models\Setting::guidesAppel(liste: true))
-        <section class="sec d esp-normal">
+        <section class="sec d esp-normal appel-fin">
             @include('cms::blocks.appel-action', ['data' => $appel, 'options' => []])
         </section>
     @endif

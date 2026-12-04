@@ -57,14 +57,21 @@ class GuidesSeoTest extends TestCase
         $this->guide();
 
         $html = $this->get('/guides/taux-de-frequence')->assertOk()->getContent();
-        $zone = substr($html, strpos($html, 'lecture-grille'), strpos($html, '</aside>') - strpos($html, 'lecture-grille'));
-        $this->assertStringContainsString('La formule', $zone);
-        $this->assertStringContainsString('<dt>Lecture</dt>', $zone);
+        // Une seule colonne de lecture (textes puis FAQ) ; « En bref » et le sommaire dans la colonne d'à côté.
+        $corps = substr($html, strpos($html, 'class="article-corps"'), strpos($html, 'class="article-cote"') - strpos($html, 'class="article-corps"'));
+        $cote = substr($html, strpos($html, 'class="article-cote"'), strpos($html, '</aside>') - strpos($html, 'class="article-cote"'));
+        $this->assertStringContainsString('La formule', $corps);
+        $this->assertStringContainsString('Les trajets comptent-ils ?', $corps);
+        $this->assertStringContainsString('<dt>Lecture</dt>', $cote);
+        $this->assertStringContainsString('href="#s-questions-frequentes"', $cote);
+        $this->assertStringContainsString('class="article avec-encadre"', $html);
         $this->assertStringNotContainsString('class="guide-meta"', $html);
+        // Titre en typographie française : pas de deux-points en début de ligne.
+        $this->assertStringContainsString("Taux de fréquence\u{00A0}: calcul", $html);
 
-        // Sans texte au début, les repères restent sous le chapô.
-        $this->guide(['slug' => 'sans-texte', 'blocks' => []]);
-        $this->get('/guides/sans-texte')->assertOk()->assertSee('class="guide-meta"', false)->assertDontSee('lecture-grille');
+        // Sans rien à lire, les repères restent sous le chapô.
+        $this->guide(['slug' => 'sans-texte', 'blocks' => [], 'faq' => []]);
+        $this->get('/guides/sans-texte')->assertOk()->assertSee('class="guide-meta"', false)->assertDontSee('article-grille');
     }
 
     public function test_mise_en_page_colonne_description_et_appel_de_la_liste(): void
@@ -77,7 +84,7 @@ class GuidesSeoTest extends TestCase
 
         // Colonne d'origine : repères sous le chapô, sans encadré, textes à la suite.
         $this->get('/guides/taux-de-frequence')->assertOk()->assertSee('class="guide-meta"', false)->assertSee('La formule')
-            ->assertDontSee('lecture-grille')->assertDontSee('class="lecture"', false)->assertSee('Avec des exemples de votre secteur.')
+            ->assertDontSee('article-grille')->assertDontSee('class="lecture"', false)->assertSee('Avec des exemples de votre secteur.')
             ->assertSee('Édité par APPOLO, Artix (64).');
         // Liste : sa propre description et son propre appel.
         $this->get('/guides')->assertOk()->assertSee('<meta name="description" content="Conseils pratiques pour vos écrans.">', false)
@@ -97,7 +104,7 @@ class GuidesSeoTest extends TestCase
         Setting::put(['guides_mise_en_page' => 'article', 'guides_appel' => ['titre' => 'Voyons vos écrans.', 'texte' => 'Une démo de 30 minutes.', 'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal']]]]);
 
         $html = $this->get('/guides/taux-de-frequence')->assertOk()->assertSee('class="article"', false)->assertSee('class="guide-meta"', false)
-            ->assertDontSee('lecture-grille')->assertSee('<h2 id="s-la-formule"', false)->assertSee('<h2 id="s-la-formule-2"', false)
+            ->assertDontSee('avec-encadre')->assertSee('<h2 id="s-la-formule"', false)->assertSee('<h2 id="s-la-formule-2"', false)
             ->assertSee('href="#s-dans-l-appli"', false)->getContent();
         $cote = substr($html, strpos($html, 'class="article-cote"'));
         $this->assertStringContainsString('Une démo de 30 minutes.', $cote);
