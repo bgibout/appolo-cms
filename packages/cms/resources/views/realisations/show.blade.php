@@ -19,7 +19,8 @@
                 @if (filled($realisation->chapo))<p class="lede chapo">{{ $realisation->chapo }}</p>@endif
             </div>
             @if (! count($debut))<dl class="real-meta">{!! $meta !!}</dl>@endif
-            @if ($realisation->cover_media)<figure class="real-cover"><x-media :id="$realisation->cover_media" eager sizes="(max-width: 1200px) 100vw, 1170px" /></figure>@endif
+            @php($couverture = \Appolo\Cms\Models\Media::cached($realisation->cover_media))
+            @if ($realisation->cover_media)<figure @class(['real-cover', 'portrait' => $couverture && $couverture->height > $couverture->width])><x-media :id="$realisation->cover_media" eager sizes="(max-width: 1200px) 100vw, 1170px" /></figure>@endif
         </div>
     </section>
 

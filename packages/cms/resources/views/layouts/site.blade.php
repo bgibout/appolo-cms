@@ -62,7 +62,7 @@
         const regles = [
             // Amplitude en pixels : positive = premier plan, qui monte plus vite que la page ; négative = arrière-plan, plus lent.
             ['.hero .pph > img', -20], ['.pst li:nth-child(1)', 30], ['.pst li:nth-child(2)', 50], ['.pst li:nth-child(3)', 70], ['.pst li:nth-child(4)', 90],
-            ['.incruste > img.plain', -16], ['.incruste > img.mini', 60], ['.autour .centre img', 36], ['.portrait > img', -26],
+            ['.incruste > img.plain', -16], ['.incruste > img.mini', 60], ['.autour .centre img', 36], ['.carte-photo > img', -26],
             ['.decalees .col:nth-child(3n+1)', 36], ['.decalees .col:nth-child(3n)', -24],
         ];
         const cibles = regles.flatMap(([sel, amp]) => [...document.querySelectorAll(sel)].map((el) => [el, amp]));

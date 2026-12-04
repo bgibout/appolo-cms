@@ -9,7 +9,7 @@
         <div class="portraits c{{ $colonnes }}">
             @foreach ($data['cartes'] ?? [] as $c)
                 @php($tag = filled($c['lien'] ?? null) ? 'a' : 'div')
-                <{{ $tag }} class="portrait" @if ($tag === 'a') href="{{ $c['lien'] }}" @endif>
+                <{{ $tag }} class="carte-photo" @if ($tag === 'a') href="{{ $c['lien'] }}" @endif>
                     <x-media class="plain" :id="$c['media'] ?? null" sizes="(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 300px" />
                     <span class="bas">
                         @if (filled($c['icone'] ?? null))<x-icone :nom="$c['icone']" />@endif
