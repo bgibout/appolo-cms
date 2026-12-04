@@ -149,6 +149,7 @@ p { margin: 0 0 12px; }
 .hero .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
 .hero.sans-visuel .grid, .hero.centre .grid { grid-template-columns: minmax(0, 1fr); }
 .hero.sans-visuel .grid > div:first-child { max-width: 760px; }
+.hero.centre .grid > div:first-child { margin-inline: auto; }
 .hero.centre { text-align: center; }
 .hero.centre .lede { margin-inline: auto; }
 .hero.centre .cta, .hero.centre .proof { justify-content: center; }
