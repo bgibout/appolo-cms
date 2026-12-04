@@ -966,7 +966,7 @@ a.portrait:hover > img { transform: scale(1.04); }
 .form-wrap.pleine form.f { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: clamp(24px, 4vw, 44px); gap: 20px 24px; }
 .form-wrap.pleine form.f > * { grid-column: span 3; }
 .form-wrap.pleine form.f > .fld:not(.w) { grid-column: span 2; }
-.form-wrap.pleine form.f > :is(.w, .piege, .f-err, button, .btn, p, details) { grid-column: 1 / -1; }
+.form-wrap.pleine form.f > :is(.w, .consent, .piege, .f-err, button, .btn, p, details) { grid-column: 1 / -1; }
 .form-wrap.pleine form.f > :is(button, .btn) { justify-self: start; }
 /* La structure (nom de l'établissement…) partage la ligne du téléphone. */
 .form-wrap.pleine form.f > .fld.w:has(> [name="societe"]) { grid-column: span 4; }
