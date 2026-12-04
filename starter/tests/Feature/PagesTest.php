@@ -9,6 +9,7 @@ use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\PageRevision;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
+use Appolo\Cms\Support\Texte;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
@@ -155,7 +156,7 @@ class PagesTest extends TestCase
             $title = $block['data']['titre'] ?? null;
             // Sans média ni page choisie, ces blocs n'ont rien à montrer et ne s'affichent pas.
             if ($title && ! in_array($block['type'], ['derniers_guides', 'dernieres_realisations', 'galerie', 'video'], true) && ! ($block['type'] === 'cartes_secteurs' && empty($block['data']['autres']))) {
-                $response->assertSee(e($title), false);
+                $response->assertSee((string) Texte::emphase($title), false);
             }
         }
         $this->assertCount(26, Catalogue::BLOCKS);

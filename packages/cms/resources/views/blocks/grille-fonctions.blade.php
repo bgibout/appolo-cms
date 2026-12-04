@@ -1,10 +1,77 @@
-{{-- Grille de cartes : icônes en mosaïque (style d'origine), cartes, étapes numérotées, profils, liens texte ou lignes. --}}
+{{-- Grille de cartes : icônes en mosaïque (style d'origine), cartes, étapes numérotées, profils, liens texte, lignes,
+     cartes photo, autour du visuel, cartes décalées ou bulles de témoignage. --}}
 @php($style = $data['style'] ?? 'icones')
 @php($colonnes = in_array((int) ($data['colonnes'] ?? 3), [2, 3, 4], true) ? (int) ($data['colonnes'] ?? 3) : 3)
 @php($liens = \Appolo\Cms\Blocks\CartesSecteurs::items(['source' => 'choix', 'pages' => $data['liens'] ?? []]))
 <div class="in">
     <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :intro="$data['intro'] ?? null" :options="$options" />
-    @if ($style === 'icones')
+    @if ($style === 'portraits')
+        <div class="portraits c{{ $colonnes }}">
+            @foreach ($data['cartes'] ?? [] as $c)
+                @php($tag = filled($c['lien'] ?? null) ? 'a' : 'div')
+                <{{ $tag }} class="portrait" @if ($tag === 'a') href="{{ $c['lien'] }}" @endif>
+                    <x-media class="plain" :id="$c['media'] ?? null" sizes="(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 300px" />
+                    <span class="bas">
+                        @if (filled($c['icone'] ?? null))<x-icone :nom="$c['icone']" />@endif
+                        <h3>{{ $c['titre'] ?? '' }}</h3>
+                        @if (filled($c['texte'] ?? null))<p>{{ $c['texte'] }}</p>@endif
+                    </span>
+                </{{ $tag }}>
+            @endforeach
+        </div>
+    @elseif ($style === 'autour')
+        @php($cartes = array_values($data['cartes'] ?? []))
+        @php($moitie = (int) ceil(count($cartes) / 2))
+        <div class="autour">
+            @foreach ([array_slice($cartes, 0, $moitie), array_slice($cartes, $moitie)] as $cote => $groupe)
+                @if ($cote === 1 && \Appolo\Cms\Models\Media::cached($data['media'] ?? null))
+                    <figure class="centre"><x-media class="plain" :id="$data['media']" sizes="260px" />@if (filled($data['legende'] ?? null))<figcaption>{{ $data['legende'] }}</figcaption>@endif</figure>
+                @endif
+                <div class="cote">
+                    @foreach ($groupe as $c)
+                        <div class="aut">
+                            @if (filled($c['icone'] ?? null))<x-icone :nom="$c['icone']" />@endif
+                            <h3>@if (filled($c['lien'] ?? null))<a href="{{ $c['lien'] }}">{{ $c['titre'] ?? '' }}</a>@else{{ $c['titre'] ?? '' }}@endif</h3>
+                            @if (filled($c['texte'] ?? null))<p>{{ $c['texte'] }}</p>@endif
+                            @if (filled($c['mention'] ?? null))<p class="mention">{{ $c['mention'] }}</p>@endif
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    @elseif ($style === 'decalees')
+        @php($cartes = array_values($data['cartes'] ?? []))
+        <div class="decalees c{{ $colonnes }}">
+            @for ($col = 0; $col < $colonnes; $col++)
+                <div class="col">
+                    @foreach ($cartes as $i => $c)
+                        @continue($i % $colonnes !== $col)
+                        @php($tag = filled($c['lien'] ?? null) ? 'a' : 'div')
+                        <{{ $tag }} class="dec" @if ($tag === 'a') href="{{ $c['lien'] }}" @endif>
+                            @if (filled($c['icone'] ?? null))<x-icone :nom="$c['icone']" />@endif
+                            <h3>{{ $c['titre'] ?? '' }}@if (filled($c['etiquette'] ?? null)) <span class="etiq">{{ $c['etiquette'] }}</span>@endif</h3>
+                            @if (filled($c['texte'] ?? null))<p>{{ $c['texte'] }}</p>@endif
+                            @if (filled($c['mention'] ?? null))<p class="mention">{{ $c['mention'] }}</p>@endif
+                        </{{ $tag }}>
+                    @endforeach
+                </div>
+            @endfor
+        </div>
+    @elseif ($style === 'bulles')
+        @php($cartes = array_values($data['cartes'] ?? []))
+        {{-- La première carte est en avant, au milieu ; la deuxième à sa gauche, les suivantes à sa droite. --}}
+        <div class="bulles">
+            @foreach ($cartes as $i => $c)
+                <figure @class(['bulle', 'avant' => $i === 0, 'g' => $i === 1])>
+                    <blockquote><p>{{ $c['texte'] ?? '' }}</p></blockquote>
+                    <figcaption>
+                        <b>@if (filled($c['lien'] ?? null))<a href="{{ $c['lien'] }}">{{ $c['titre'] ?? '' }}</a>@else{{ $c['titre'] ?? '' }}@endif</b>
+                        @if (filled($c['mention'] ?? null))<span>{{ $c['mention'] }}</span>@endif
+                    </figcaption>
+                </figure>
+            @endforeach
+        </div>
+    @elseif ($style === 'icones')
         <div class="features c{{ $colonnes }}">
             @foreach ($data['cartes'] ?? [] as $carte)
                 <div class="feat">
@@ -55,7 +122,7 @@
             @endforeach
         </div>
     @endif
-    @if (\Appolo\Cms\Models\Media::cached($data['media'] ?? null))
+    @if ($style !== 'autour' && \Appolo\Cms\Models\Media::cached($data['media'] ?? null))
         <figure class="sous-visuel"><x-media class="shot" :id="$data['media']" sizes="(max-width: 1200px) 100vw, 1170px" />@if (filled($data['legende'] ?? null))<figcaption>{{ $data['legende'] }}</figcaption>@endif</figure>
     @endif
     <x-boutons :boutons="$data['boutons'] ?? []" />

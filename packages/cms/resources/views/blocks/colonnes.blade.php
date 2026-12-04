@@ -4,7 +4,7 @@
         @php($questions = collect($col['questions'] ?? [])->filter(fn ($q) => filled($q['question'] ?? null))->values()->all())
         <div @class(['col', 'card' => ! empty($col['carte'])])>
             @if (filled($col['surtitre'] ?? null))<p class="eyebrow">{{ $col['surtitre'] }}</p>@endif
-            @if (filled($col['titre'] ?? null))<h2 class="t-{{ $col['taille'] ?? 'moyen' }}">{{ $col['titre'] }}</h2>@endif
+            @if (filled($col['titre'] ?? null))<h2 class="t-{{ $col['taille'] ?? 'moyen' }}">{{ \Appolo\Cms\Support\Texte::emphase($col['titre']) }}</h2>@endif
             @if (filled($col['intro'] ?? null))<p class="lede">{{ $col['intro'] }}</p>@endif
             @if (filled($col['texte'] ?? null))<div class="prose">{!! str($col['texte'])->sanitizeHtml() !!}</div>@endif
             @if (count($col['puces'] ?? []))<ul class="checks">@foreach ($col['puces'] as $p)<li>{{ is_array($p) ? ($p['texte'] ?? '') : $p }}</li>@endforeach</ul>@endif

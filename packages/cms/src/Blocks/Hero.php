@@ -12,11 +12,14 @@ use Filament\Forms\Components\Toggle;
 /**
  * Haut de page : surtitre, titre (H1 de la page), texte, deux boutons, arguments courts et un visuel.
  * Visuels : aucun, image, un ou deux téléphones inclinés sur des confettis (accueil de la maquette), capture dans un cadre, « diffusion » (l'éditeur dans un navigateur et le slide
- * sur deux écrans, comme sur l'accueil de la maquette), vidéo, tableau d'exemple ou carte de diagnostic (score sur 100 et points relevés, sur fond foncé).
+ * sur deux écrans, comme sur l'accueil de la maquette), vidéo, tableau d'exemple, carte de diagnostic (score sur 100 et points relevés, sur fond foncé)
+ * ou photo carrée avec des pastilles qui débordent sur son bord droit (les étapes d'un parcours, la dernière en vert).
  */
 class Hero extends Block
 {
-    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)'];
+    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)', 'pastilles' => 'Photo avec des pastilles sur son bord (étapes d\'un parcours)'];
+
+    public const ETATS_PASTILLE = ['normal' => 'Normale', 'ok' => 'Réussite (verte, décalée)'];
 
     public const STATUTS = ['late' => 'En retard (rouge)', 'soon' => 'À venir (orange)', 'ok' => 'Conforme (vert)'];
 
@@ -52,7 +55,7 @@ class Hero extends Block
     {
         return [
             Fields::row([TextInput::make('surtitre')->label('Surtitre')->maxLength(80), Select::make('mise_en_page')->label('Mise en page')->options(['texte-gauche' => 'Texte à gauche, visuel à droite', 'texte-droite' => 'Visuel à gauche', 'centre' => 'Centré'])->default('texte-gauche')->selectablePlaceholder(false)]),
-            TextInput::make('titre')->label('Titre')->required()->maxLength(140)->helperText('C\'est le titre principal (H1) de la page.'),
+            TextInput::make('titre')->label('Titre')->required()->maxLength(140)->helperText('C\'est le titre principal (H1) de la page. Entourez un mot d\'astérisques pour le mettre en valeur : « pour les *bars* ».'),
             Fields::row([
                 TextInput::make('emphase')->label('Fin du titre mise en valeur')->maxLength(80)->helperText('Affichée dans la couleur des actions, après le titre.'),
                 TextInput::make('etiquette')->label('Étiquette au-dessus du titre')->maxLength(60)->placeholder('Nouveau · disponible en 2027'),
@@ -65,7 +68,7 @@ class Hero extends Block
                 Fields::screenFormat()->visible(fn ($get) => $get('visuel') === 'ecran'),
             ]),
             Fields::row([
-                Fields::media('media', 'Image ou capture')->visible(fn ($get) => in_array($get('visuel'), ['image', 'ecran', 'diffusion', 'telephones'], true)),
+                Fields::media('media', 'Image ou capture')->visible(fn ($get) => in_array($get('visuel'), ['image', 'ecran', 'diffusion', 'telephones', 'pastilles'], true)),
                 Fields::media('second_media', 'Second téléphone (facultatif)')->visible(fn ($get) => $get('visuel') === 'telephones'),
                 TextInput::make('legende_ecran')->label('Légende sous l\'écran')->maxLength(60)->placeholder('Vitrine centre-ville')->visible(fn ($get) => in_array($get('visuel'), ['ecran', 'diffusion'], true)),
             ]),
@@ -103,6 +106,14 @@ class Hero extends Block
                     TextInput::make('valeur')->label('Valeur')->required()->maxLength(20)->placeholder('4,8 s'),
                     Select::make('statut')->label('État')->options(self::STATUTS)->default('ok')->selectablePlaceholder(false),
                 ]),
+            Repeater::make('pastilles')->label('Pastilles sur le bord de la photo')->visible(fn ($get) => $get('visuel') === 'pastilles')
+                ->columns(2)->maxItems(4)->defaultItems(0)->reorderable()->addActionLabel('Ajouter une pastille')
+                ->schema([
+                    TextInput::make('titre')->label('Texte en gras')->required()->maxLength(30)->placeholder('Je souffle'),
+                    TextInput::make('detail')->label('Suite, en petit')->maxLength(40)->placeholder('dans l\'éthylotest'),
+                    Fields::icon(),
+                    Select::make('etat')->label('Présentation')->options(self::ETATS_PASTILLE)->default('normal')->selectablePlaceholder(false),
+                ]),
             TextInput::make('diag_note')->label('Note sous la carte')->maxLength(120)->visible(fn ($get) => $get('visuel') === 'diagnostic'),
         ];
     }
@@ -125,6 +136,10 @@ class Hero extends Block
                 'boutons' => [['libelle' => 'Lancer le diagnostic', 'lien' => '/diagnostic', 'style' => 'principal'], ['libelle' => 'Voir les réalisations', 'lien' => '/realisations', 'style' => 'secondaire']],
                 'diag_score' => 72, 'diag_titre' => 'Lent sur mobile', 'diag_detail' => '3 points à corriger', 'diag_note' => 'Exemple de résultat.',
                 'diag_lignes' => [['libelle' => 'Affichage sur mobile', 'valeur' => '4,8 s', 'statut' => 'late'], ['libelle' => 'Balises de titre', 'valeur' => '2 manquantes', 'statut' => 'soon'], ['libelle' => 'HTTPS', 'valeur' => 'OK', 'statut' => 'ok']]],
+            ['titre' => 'Borne éthylotest pour les *bars* et *discothèques*', 'texte' => 'Visuel « photo avec pastilles ».', 'visuel' => 'pastilles',
+                'boutons' => [['libelle' => 'Demander un devis', 'lien' => '/devis', 'style' => 'principal']], 'preuves' => ['Homologué NF EN 16280', 'Étalonnage inclus'],
+                'pastilles' => [['titre' => 'J\'ai consommé', 'detail' => 'de l\'alcool', 'icone' => 'verre', 'etat' => 'normal'], ['titre' => 'Je souffle', 'detail' => 'dans l\'éthylotest', 'icone' => 'souffle', 'etat' => 'normal'],
+                    ['titre' => 'Test négatif', 'detail' => 'Je peux reprendre la route !', 'icone' => 'pouce', 'etat' => 'ok']]],
             ['titre' => 'Tarifs', 'etiquette' => 'Mise en service début 2027', 'texte' => 'Un abonnement selon le nombre de ressources suivies.', 'visuel' => 'aucun', 'ariane' => true, 'boutons' => []],
             ['surtitre' => 'Démonstration', 'titre' => 'Un titre centré, sans visuel.', 'texte' => 'Mise en page « centré ».', 'visuel' => 'aucun', 'mise_en_page' => 'centre',
                 'boutons' => [['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']], 'preuves' => ['Sans engagement', 'Hébergé en France']],

@@ -9,7 +9,7 @@
                     <div>
                         @if (filled($r['etiquette'] ?? null))<span class="etiq">{{ $r['etiquette'] }}</span>@endif
                         @if (filled($r['surtitre'] ?? null))<p class="eyebrow">{{ ! empty($data['numeroter']) ? ($i + 1).' · ' : '' }}{{ $r['surtitre'] }}</p>@endif
-                        <h2 class="t-moyen">{{ $r['titre'] ?? '' }}</h2>
+                        <h2 class="t-moyen">{{ \Appolo\Cms\Support\Texte::emphase($r['titre'] ?? '') }}</h2>
                         @if (filled($r['texte'] ?? null))<p class="lede">{{ $r['texte'] }}</p>@endif
                     </div>
                     <figure><x-media :class="($data['cadre'] ?? 'capture') === 'image' ? 'plain' : 'shot'" :id="$r['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />@if (filled($r['legende'] ?? null))<figcaption>{{ $r['legende'] }}</figcaption>@endif</figure>
@@ -22,7 +22,7 @@
     <div>
         @if (filled($data['etiquette'] ?? null))<span class="etiq">{{ $data['etiquette'] }}</span>@endif
         @if (filled($data['surtitre'] ?? null))<p class="eyebrow">{{ $data['surtitre'] }}</p>@endif
-        <h2 @class(['t-moyen' => ($data['taille'] ?? 'grand') === 'moyen'])>{{ $data['titre'] ?? '' }}</h2>
+        <h2 @class(['t-moyen' => ($data['taille'] ?? 'grand') === 'moyen'])>{{ \Appolo\Cms\Support\Texte::emphase($data['titre'] ?? '') }}</h2>
         @if (filled($data['texte'] ?? null))<p class="lede">{{ $data['texte'] }}</p>@endif
         @if (count($data['puces'] ?? []))
             <ul class="checks">@foreach ($data['puces'] as $puce)<li>{{ $puce }}</li>@endforeach</ul>
@@ -53,7 +53,14 @@
             <x-media class="shot" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />
             @break
         @default
-            <x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />
+            @if (\Appolo\Cms\Models\Media::cached($data['incruste_media'] ?? null))
+                <div class="incruste">
+                    <x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />
+                    <x-media class="mini" :id="$data['incruste_media']" sizes="220px" />
+                </div>
+            @else
+                <x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />
+            @endif
     @endswitch
 </div>
 @endif

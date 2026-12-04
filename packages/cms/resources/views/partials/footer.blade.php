@@ -3,7 +3,7 @@
     <div class="in">
         <div class="brand">
             @include('cms::partials.logo', ['negatif' => true])
-            @if (filled($s::get('accroche')))<p>{{ $s::get('accroche') }}</p>@endif
+            @if (filled($s::get('accroche')))<p class="accroche">{{ $s::get('accroche') }}</p>@endif
             <p>{{ filled($s::get('mention_editeur')) ? $s::get('mention_editeur') : 'Édité par '.$s::get('raison_sociale').'.' }}</p>
             @php($reseaux = array_filter(['LinkedIn' => $s::get('linkedin'), 'Facebook' => $s::get('facebook'), 'Instagram' => $s::get('instagram'), 'YouTube' => $s::get('youtube')]))
             @if ($reseaux)

@@ -27,6 +27,9 @@ class Fields
         'euro' => 'Prix', 'support' => 'Support', 'france' => 'France', 'usine' => 'Industrie', 'boutique' => 'Commerce',
         'batiment' => 'Bâtiment', 'casque' => 'Sécurité', 'liste' => 'Liste',
         'mobile' => 'Mobile', 'code' => 'Code', 'cadeau' => 'Cadeau', 'megaphone' => 'Communication',
+        'verre' => 'Verre', 'souffle' => 'Souffle', 'pouce' => 'Pouce levé', 'musique' => 'Musique', 'ballon' => 'Ballon',
+        'mairie' => 'Mairie', 'voiture' => 'Voiture', 'balance' => 'Balance', 'coeur' => 'Cœur', 'message' => 'Message',
+        'outil' => 'Outil', 'etiquette' => 'Étiquette de prix',
     ];
 
     /** Options communes à tous les blocs, rangées sous « options » dans les données du bloc. */

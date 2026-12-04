@@ -11,7 +11,7 @@
             @endif
             @if (filled($data['etiquette'] ?? null))<span class="etiq">{{ $data['etiquette'] }}</span>@endif
             @if (filled($data['surtitre'] ?? null))<p class="eyebrow">{{ $data['surtitre'] }}</p>@endif
-            <h1>{{ $data['titre'] ?? '' }}@if (filled($data['emphase'] ?? null)) <em class="emphase">{{ $data['emphase'] }}</em>@endif</h1>
+            <h1>{{ \Appolo\Cms\Support\Texte::emphase($data['titre'] ?? '') }}@if (filled($data['emphase'] ?? null)) <em class="emphase">{{ $data['emphase'] }}</em>@endif</h1>
             @if (filled($data['texte'] ?? null))<p class="lede">{{ $data['texte'] }}</p>@endif
             <x-boutons :boutons="$data['boutons'] ?? []" />
             @if (count($data['preuves'] ?? []))
@@ -66,6 +66,21 @@
                                 <div class="diag-points">@foreach ($points as $p)<div><span>{{ $p['libelle'] ?? '' }}</span><span class="v {{ $p['statut'] ?? 'ok' }}">{{ $p['valeur'] ?? '' }}</span></div>@endforeach</div>
                             @endif
                             @if (filled($data['diag_note'] ?? null))<p class="diag-note">{{ $data['diag_note'] }}</p>@endif
+                        </div>
+                        @break
+                    @case('pastilles')
+                        <div class="pph">
+                            <x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 600px" eager />
+                            @if (count($data['pastilles'] ?? []))
+                                <ol class="pst">
+                                    @foreach ($data['pastilles'] as $p)
+                                        <li @class(['ok' => ($p['etat'] ?? 'normal') === 'ok'])>
+                                            @if (filled($p['icone'] ?? null))<span class="ic"><x-icone :nom="$p['icone']" /></span>@endif
+                                            <span><b>{{ $p['titre'] ?? '' }}</b>@if (filled($p['detail'] ?? null))<small>{{ $p['detail'] }}</small>@endif</span>
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            @endif
                         </div>
                         @break
                     @case('video')

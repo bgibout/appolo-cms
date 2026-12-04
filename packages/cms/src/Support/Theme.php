@@ -43,6 +43,8 @@ class Theme
         'geist' => ['nom' => 'Geist', 'repli' => 'system-ui, -apple-system, "Segoe UI", sans-serif', 'graisses' => '100 900'],
         'geist-mono' => ['nom' => 'Geist Mono', 'repli' => 'ui-monospace, Menlo, monospace', 'graisses' => '100 900'],
         'jetbrains-mono' => ['nom' => 'JetBrains Mono', 'repli' => 'ui-monospace, Menlo, monospace', 'graisses' => '100 800'],
+        'plus-jakarta-sans' => ['nom' => 'Plus Jakarta Sans', 'repli' => 'system-ui, -apple-system, "Segoe UI", sans-serif', 'graisses' => '200 800'],
+        'caveat' => ['nom' => 'Caveat', 'repli' => '"Segoe Print", "Bradley Hand", cursive', 'graisses' => '400 700'],
         'systeme' => ['nom' => null, 'repli' => 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', 'graisses' => null],
     ];
 
@@ -65,8 +67,11 @@ class Theme
 
     public const BOUTONS = ['pilule' => 'Pilule', 'arrondi' => 'Arrondi', 'carre' => 'Presque carré'];
 
-    /** Allure générale : affirmée (titres très gras, grands boutons) ou sobre (dessin d'origine des sites IrisPlay). */
-    public const ALLURES = ['affirmee' => 'Affirmée', 'sobre' => 'Sobre'];
+    /**
+     * Allure générale : affirmée (titres très gras, grands boutons), sobre (dessin d'origine des sites IrisPlay) ou dessinée
+     * (mots clés soulignés d'un trait à la main, surtitres manuscrits, bandes de couleur en panneaux arrondis, cartes ombrées).
+     */
+    public const ALLURES = ['affirmee' => 'Affirmée', 'sobre' => 'Sobre', 'dessinee' => 'Dessinée'];
 
     public const MODES = ['auto' => 'Selon l\'appareil (clair ou sombre)', 'clair' => 'Toujours clair', 'sombre' => 'Toujours sombre'];
 
@@ -148,6 +153,26 @@ class Theme
             'police_titres' => 'geist', 'police_texte' => 'geist', 'police_etiquettes' => 'geist-mono',
             'rayon' => 'doux', 'boutons' => 'arrondi', 'graisse_boutons' => 600, 'taille_texte' => 17,
         ],
+        // « titres » : couleur des titres, propre à ce préréglage (les autres gardent celle du texte).
+        'ethylia' => [
+            'label' => 'Violet et marine, dessiné (d\'après ethylia)',
+            'clair' => [
+                'bg' => '#f8f8f8', 'tint' => '#ffffff', 'ink' => '#14152b', 'muted' => '#4b4d63', 'line' => '#e4e4ec', 'titres' => '#02074e',
+                'brand' => '#7861ff', 'brand-ink' => '#ffffff', 'brand-soft' => '#e1ddff', 'brand-text' => '#5b42e8',
+                'accent' => '#6c52f5', 'accent-ink' => '#ffffff', 'accent-text' => '#5b42e8', 'accent-soft' => '#e1ddff',
+                'deep' => '#02074e', 'deep-ink' => '#ffffff', 'deep-muted' => '#c9cbea', 'bezel' => '#1b1b1f',
+                'ok' => '#178a4c', 'warn' => '#b45309', 'no' => '#b91c1c', 'shadow' => '0 1px 0 rgba(0, 0, 0, .04), 0 2px 7px rgba(0, 0, 0, .05), 0 12px 22px rgba(0, 0, 0, .06)',
+            ],
+            'sombre' => [
+                'bg' => '#0b0d24', 'tint' => '#13163a', 'ink' => '#e8e9f7', 'muted' => '#a9abc8', 'line' => '#262a55', 'titres' => '#ffffff',
+                'brand' => '#7861ff', 'brand-ink' => '#ffffff', 'brand-soft' => '#262059', 'brand-text' => '#b3a8ff',
+                'accent' => '#7861ff', 'accent-ink' => '#ffffff', 'accent-text' => '#b3a8ff', 'accent-soft' => '#262059',
+                'deep' => '#02052e', 'deep-ink' => '#ffffff', 'deep-muted' => '#b9bbe0', 'bezel' => '#000000',
+                'ok' => '#4ade80', 'warn' => '#fbbf24', 'no' => '#f87171', 'shadow' => self::OMBRE_SOMBRE,
+            ],
+            'police_titres' => 'plus-jakarta-sans', 'police_texte' => 'plus-jakarta-sans', 'police_etiquettes' => 'caveat',
+            'rayon' => 'doux', 'boutons' => 'pilule', 'graisse_boutons' => 600, 'taille_texte' => 16, 'allure' => 'dessinee',
+        ],
     ];
 
     /** Réglages du thème, complétés par le préréglage choisi. */
@@ -216,12 +241,16 @@ class Theme
         };
     }
 
-    /** Classe de la balise <html> selon l'allure (« allure-sobre »), vide pour l'allure par défaut. */
+    /** Classe de la balise <html> selon l'allure (« allure-sobre », « allure-dessinee »), vide pour l'allure par défaut. */
     public static function classe(?array $theme = null): string
     {
         $theme ??= self::current();
 
-        return ($theme['allure'] ?? 'affirmee') === 'sobre' ? 'allure-sobre' : '';
+        return match ($theme['allure'] ?? 'affirmee') {
+            'sobre' => 'allure-sobre',
+            'dessinee' => 'allure-dessinee',
+            default => '',
+        };
     }
 
     /** Préréglages pour une liste de choix. */

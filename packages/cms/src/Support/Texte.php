@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Support;
 
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 /**
@@ -37,5 +38,22 @@ class Texte
         }
 
         return $garde !== '' ? $garde : rtrim(Str::limit($texte, $max - 1, '', true), ' ,;:').'…';
+    }
+
+    /**
+     * Titre avec un ou plusieurs mots mis en valeur, entourés d'astérisques dans la saisie (« pour les *bars* ») :
+     * affichés dans la couleur principale, et soulignés d'un trait à la main dans l'allure « dessinée ».
+     */
+    public static function emphase(?string $titre): HtmlString
+    {
+        $html = e((string) $titre);
+
+        return new HtmlString(preg_replace('/\*([^*\n]+?)\*/u', '<em class="emphase">$1</em>', $html));
+    }
+
+    /** Le même titre sans les astérisques de mise en valeur (attributs, résumés, titre de la page). */
+    public static function sansEmphase(?string $titre): string
+    {
+        return preg_replace('/\*([^*\n]+?)\*/u', '$1', (string) $titre);
     }
 }

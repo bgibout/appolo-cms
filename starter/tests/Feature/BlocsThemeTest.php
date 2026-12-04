@@ -9,6 +9,7 @@ use Appolo\Cms\Blocks\Schema;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Models\User;
+use Appolo\Cms\Support\Texte;
 use Appolo\Cms\Support\Theme;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -118,6 +119,20 @@ class BlocsThemeTest extends TestCase
         $this->assertSame('allure-sobre', Theme::classe());
         Setting::put(['theme' => ['preset' => 'appolo', 'allure' => 'inconnue']]);
         $this->assertSame('', Theme::classe());
+    }
+
+    public function test_preselection_dessinee_et_mots_mis_en_valeur(): void
+    {
+        Setting::put(['theme' => ['preset' => 'ethylia']]);
+        $this->page([['type' => 'grille_fonctions', 'data' => ['titre' => 'Adaptée à votre *secteur* <b>', 'style' => 'decalees', 'colonnes' => 3,
+            'cartes' => [['icone' => 'verre', 'titre' => 'Test rapide', 'texte' => 'Un souffle suffit.']]]]]);
+
+        $this->get('/essai')->assertSee('<html lang="fr" class="allure-dessinee">', false)
+            ->assertSee('"Plus Jakarta Sans"', false)->assertSee('"Caveat"', false)->assertSee('--titres: #02074e;', false)
+            // Les astérisques deviennent une mise en valeur, le reste du titre reste échappé.
+            ->assertSee('Adaptée à votre <em class="emphase">secteur</em> &lt;b&gt;', false)
+            ->assertSee('class="dec"', false);
+        $this->assertSame('Adaptée à votre secteur', Texte::sansEmphase('Adaptée à votre *secteur*'));
     }
 
     public function test_blocs_proposes_par_installation(): void

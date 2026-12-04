@@ -72,6 +72,7 @@ class TexteVisuel extends Block
                 TextInput::make('barre')->label('Texte de la barre du navigateur')->maxLength(80)->visible(fn ($get) => $get('cadre') === 'navigateur'),
                 TextInput::make('legende_ecran')->label('Légende sous l\'écran')->maxLength(60)->visible(fn ($get) => $get('cadre') === 'ecran'),
                 Fields::screenFormat()->visible(fn ($get) => $get('cadre') === 'ecran'),
+                Fields::media('incruste_media', 'Petit visuel incrusté (coin bas)')->helperText('Une capture d\'écran posée sur le coin de l\'image, du côté du texte.')->visible(fn ($get) => $get('cadre') === 'image'),
             ])->visible(fn ($get) => $get('cadre') !== 'prix'),
             Fields::row([
                 TextInput::make('prix')->label('Prix')->maxLength(20)->placeholder('29 €'),
@@ -109,6 +110,8 @@ class TexteVisuel extends Block
     public static function variants(): array
     {
         return [
+            ['surtitre' => 'Simple, rapide et efficace', 'titre' => 'Une image et une capture incrustée', 'texte' => 'Cadre « image seule » avec un petit visuel posé sur son coin.', 'cote' => 'gauche', 'cadre' => 'image',
+                'puces' => ['Un test en libre accès', 'Un résultat instantané', 'Une décision éclairée'], 'boutons' => [['libelle' => 'Découvrir la borne', 'lien' => '/la-borne', 'style' => 'principal']]],
             ['surtitre' => 'Avec le logiciel', 'etiquette' => 'Nouveau', 'titre' => 'Une capture à gauche, un titre moyen', 'taille' => 'moyen', 'texte' => 'Côté « gauche », cadre navigateur, note et deux boutons.',
                 'puces' => ['Une fiche par équipement', 'Rappel avant l\'échéance'], 'note' => '<p><em>Données fictives.</em></p>', 'cote' => 'gauche', 'cadre' => 'navigateur', 'barre' => 'app.exemple.fr',
                 'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal'], ['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']]],

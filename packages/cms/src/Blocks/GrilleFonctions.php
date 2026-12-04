@@ -7,10 +7,17 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 
-/** De 3 à 12 cartes : icône, titre, texte, lien. Styles sans cadre : liens texte (titre fléché et texte) et lignes séparées par un filet. */
+/**
+ * De 3 à 12 cartes : icône, titre, texte, lien. Styles sans cadre : liens texte (titre fléché et texte) et lignes séparées par un filet.
+ * Styles illustrés : cartes photo en hauteur (photo, icône et titre en bas), cartes autour du visuel du bloc (moitié à gauche,
+ * moitié à droite), cartes ombrées décalées en hauteur, et bulles de témoignage (la première en avant, entre les deux suivantes).
+ */
 class GrilleFonctions extends Block
 {
-    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet'];
+    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage'];
+
+    /** Styles où chaque carte a une icône. */
+    public const AVEC_ICONE = ['icones', 'portraits', 'autour', 'decalees'];
 
     public static function name(): string
     {
@@ -40,17 +47,18 @@ class GrilleFonctions extends Block
             Repeater::make('cartes')->label('Cartes')->minItems(1)->maxItems(12)->columns(2)->addActionLabel('Ajouter une carte')
                 ->itemLabel(fn (array $state) => $state['titre'] ?? $state['citation'] ?? null)->collapsible()->cloneable()->reorderable()
                 ->schema([
-                    Fields::icon()->visible(fn ($get) => in_array($get('../../style'), ['icones', null], true)),
+                    Fields::icon()->visible(fn ($get) => in_array($get('../../style'), [...self::AVEC_ICONE, null], true)),
+                    Fields::media('media', 'Photo')->visible(fn ($get) => $get('../../style') === 'portraits'),
                     TextInput::make('numero')->label('Numéro')->maxLength(4)->visible(fn ($get) => in_array($get('../../style'), ['cartes', 'etapes'], true)),
                     TextInput::make('surtitre')->label('Qui')->maxLength(40)->visible(fn ($get) => $get('../../style') === 'profils'),
                     TextInput::make('citation')->label('Question ou citation')->maxLength(120)->visible(fn ($get) => $get('../../style') === 'profils'),
-                    TextInput::make('titre')->label('Titre')->maxLength(80)->required(fn ($get) => $get('../../style') !== 'profils')->visible(fn ($get) => $get('../../style') !== 'profils'),
-                    Textarea::make('texte')->label('Texte')->rows(2)->maxLength(400)->columnSpanFull(),
+                    TextInput::make('titre')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Qui (sous la bulle)' : 'Titre')->maxLength(80)->required(fn ($get) => $get('../../style') !== 'profils')->visible(fn ($get) => $get('../../style') !== 'profils'),
+                    Textarea::make('texte')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Texte de la bulle' : 'Texte')->rows(2)->maxLength(400)->columnSpanFull(),
                     TextInput::make('etiquette')->label('Étiquette après le titre')->maxLength(40)->placeholder('Début 2027'),
                     TextInput::make('mention')->label('Mention en petit (prix…)')->maxLength(60),
                     Fields::link()->helperText('Le titre devient un lien (toute la carte, hors style « icônes »).'),
                 ]),
-            Fields::row([Fields::media('media', 'Visuel sous les cartes'), TextInput::make('legende')->label('Légende du visuel')->maxLength(160)]),
+            Fields::row([Fields::media('media', 'Visuel sous les cartes')->helperText('Au centre des cartes en style « autour du visuel ».'), TextInput::make('legende')->label('Légende du visuel')->maxLength(160)]),
             Fields::buttons(),
             Fields::row([TextInput::make('liens_titre')->label('Titre des liens')->maxLength(80), Fields::pages('liens', 'Liens vers des pages, en pastilles')]),
         ];
@@ -91,6 +99,24 @@ class GrilleFonctions extends Block
                 ['surtitre' => 'Responsable QHSE', 'citation' => '« Où en sont nos vérifications ? »', 'texte' => 'Un tableau de bord par site.'],
                 ['surtitre' => 'Chef d\'atelier', 'citation' => '« Ce matériel est-il utilisable ? »', 'texte' => 'L\'état de chaque équipement.'],
                 ['surtitre' => 'Direction', 'citation' => '« Sommes-nous en règle ? »', 'texte' => 'Une synthèse prête pour l\'audit.'],
+            ]],
+            ['titre' => 'Style « cartes photo » : la prévention adaptée à votre *secteur*', 'style' => 'portraits', 'colonnes' => 4, 'options' => ['titre_centre' => true], 'cartes' => [
+                ['icone' => 'musique', 'titre' => 'Bars et discothèques', 'texte' => 'Achat ou abonnement', 'lien' => '/bars'], ['icone' => 'ballon', 'titre' => 'Organisateurs d\'événements', 'texte' => 'Location pour 3 jours', 'lien' => '/evenements'],
+                ['icone' => 'mairie', 'titre' => 'Collectivités', 'texte' => 'Dispositifs clés en main'], ['icone' => 'voiture', 'titre' => 'Acteurs de la prévention', 'texte' => 'Appli de dépistage'],
+            ]],
+            ['titre' => 'Style « autour du visuel »', 'intro' => 'Quatre cartes, deux de chaque côté du visuel.', 'style' => 'autour', 'options' => ['fond' => 'bleu', 'titre_centre' => true], 'cartes' => [
+                ['icone' => 'balance', 'titre' => 'Une aide face à la réglementation', 'texte' => 'Un éthylotest homologué.'], ['icone' => 'coeur', 'titre' => 'Des clients rassurés', 'texte' => 'Un test discret.'],
+                ['icone' => 'ecran', 'titre' => 'Un écran qui travaille', 'texte' => 'Vos offres entre deux tests.'], ['icone' => 'horloge', 'titre' => 'Une installation rapide', 'texte' => 'Livrée configurée.'],
+            ], 'boutons' => [['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']]],
+            ['titre' => 'Style « cartes décalées »', 'style' => 'decalees', 'colonnes' => 3, 'cartes' => [
+                ['icone' => 'eclair', 'titre' => 'Test rapide', 'texte' => 'Un résultat en quelques secondes.'], ['icone' => 'message', 'titre' => 'Messages adaptés', 'texte' => 'Selon le taux et le permis.'],
+                ['icone' => 'voiture', 'titre' => 'Aide à la décision', 'texte' => 'Taxis, VTC, transports.'], ['icone' => 'graphique', 'titre' => 'Statistiques', 'texte' => 'L\'usage de la borne.'],
+                ['icone' => 'outil', 'titre' => 'Installation express', 'texte' => 'Au comptoir ou au mur.'], ['icone' => 'ecran', 'titre' => 'Écran publicitaire', 'texte' => 'Vos visuels en veille.'],
+            ]],
+            ['titre' => 'Style « bulles de témoignage »', 'style' => 'bulles', 'options' => ['titre_centre' => true], 'cartes' => [
+                ['titre' => 'Collectivité locale', 'texte' => 'Cinq jours de maraudes et 1 615 dépistages volontaires.', 'mention' => 'Fêtes de Bayonne 2026'],
+                ['titre' => 'Événement d\'entreprise', 'texte' => '2 500 participants, environ 250 tests sur la soirée.'],
+                ['titre' => 'Festival', 'texte' => 'Environ 500 festivaliers testés sur le stand.'],
             ]],
         ];
     }

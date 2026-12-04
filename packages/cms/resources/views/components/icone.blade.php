@@ -33,6 +33,18 @@
     'code' => '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/>',
     'cadeau' => '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
     'megaphone' => '<path d="M3 10v4a1 1 0 0 0 1 1h3l8 5V4L7 9H4a1 1 0 0 0-1 1z"/><path d="M19 9a4 4 0 0 1 0 6M7 15l1.5 5h3L10 16"/>',
+    'verre' => '<path d="M4 4h16l-8 9v7M8 20h8M6.5 7h11"/>',
+    'souffle' => '<circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="6.5" r="1.1"/><circle cx="12" cy="17.5" r="1.1"/><circle cx="6.5" cy="12" r="1.1"/><circle cx="17.5" cy="12" r="1.1"/><circle cx="8.2" cy="8.2" r="1"/><circle cx="15.8" cy="8.2" r="1"/><circle cx="8.2" cy="15.8" r="1"/><circle cx="15.8" cy="15.8" r="1"/><circle cx="12" cy="2.5" r=".6"/><circle cx="12" cy="21.5" r=".6"/><circle cx="2.5" cy="12" r=".6"/><circle cx="21.5" cy="12" r=".6"/>',
+    'pouce' => '<path d="M7 10v11M3 10h4v11H3zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/>',
+    'musique' => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    'ballon' => '<circle cx="12" cy="12" r="9"/><path d="m12 7 4 2.9-1.5 4.6h-5L8 9.9zM12 3v4M20.6 9.2l-4.6.7M17.3 19.4l-2.8-4.9M6.7 19.4l2.8-4.9M3.4 9.2l4.6.7"/>',
+    'mairie' => '<path d="M3 9 12 4l9 5zM5 9v10M9.5 9v10M14.5 9v10M19 9v10M2.5 21h19"/>',
+    'voiture' => '<path d="m4 14 2-5.6A2 2 0 0 1 7.9 7h8.2a2 2 0 0 1 1.9 1.4L20 14"/><rect x="2.5" y="14" width="19" height="5" rx="1.5"/><path d="M5.5 19v2M18.5 19v2"/><circle cx="7" cy="16.5" r=".6"/><circle cx="17" cy="16.5" r=".6"/>',
+    'balance' => '<path d="M12 3v18M7 21h10M4 7h16M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',
+    'coeur' => '<path d="M12 20s-8-4.8-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z"/>',
+    'message' => '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/>',
+    'outil' => '<path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3 18l3 3 6.4-6.4a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    'etiquette' => '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
 ])
 @if (isset($paths[$nom]))
     <svg {{ $attributes->merge(['class' => 'icone']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$nom] !!}</svg>
