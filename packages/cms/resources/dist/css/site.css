@@ -959,3 +959,17 @@ a.portrait:hover > img { transform: scale(1.04); }
 /* Parallaxe de l'allure dessinée (script de la mise en page) : la photo d'une carte dépasse un peu pour pouvoir glisser. */
 .allure-dessinee .portrait > img { top: -6%; height: 112%; }
 .allure-dessinee :is(.pst li, .incruste > img, .autour .centre img, .portrait > img, .decalees .col, .hero .pph > img) { will-change: translate; }
+/* Formulaire : un cadre qui se détache du fond de la page, et la disposition « pleine largeur » (titre au-dessus, champs sur trois colonnes). */
+.sec:not(.t) form.f, .sec:not(.t) .f-ok { background: var(--tint); }
+.form-wrap.pleine { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+.form-wrap.pleine > :first-child { max-width: 720px; }
+.form-wrap.pleine form.f { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: clamp(24px, 4vw, 44px); gap: 20px 24px; }
+.form-wrap.pleine form.f > * { grid-column: span 3; }
+.form-wrap.pleine form.f > .fld:not(.w) { grid-column: span 2; }
+.form-wrap.pleine form.f > :is(.w, .piege, .f-err, button, .btn, p, details) { grid-column: 1 / -1; }
+.form-wrap.pleine form.f > :is(button, .btn) { justify-self: start; }
+/* La structure (nom de l'établissement…) partage la ligne du téléphone. */
+.form-wrap.pleine form.f > .fld.w:has(> [name="societe"]) { grid-column: span 4; }
+@media (max-width: 900px) { .form-wrap.pleine form.f > .fld:not(.w), .form-wrap.pleine form.f > .fld.w:has(> [name="societe"]) { grid-column: span 3; } }
+@media (max-width: 560px) { .form-wrap.pleine form.f { grid-template-columns: minmax(0, 1fr); } .form-wrap.pleine form.f > * { grid-column: 1 / -1 !important; } }
+.allure-dessinee form.f, .allure-dessinee .f-ok { border: 0; border-radius: var(--r); box-shadow: var(--shadow); }

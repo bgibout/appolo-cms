@@ -20,9 +20,9 @@
 @php($old = fn (string $k, $defaut = null) => $cible ? old($k, $defaut) : $defaut)
 @php($err = fn (string $k) => $cible ? $errors->first($k) : null)
 @php($origine = request()->headers->get('referer'))
-<div class="in form-wrap">
+<div @class(['in', 'form-wrap', 'pleine' => ($data['disposition'] ?? 'cote') === 'pleine'])>
     <div>
-        <h2>{{ ($data['titre'] ?? null) ?: $textes[0] }}</h2>
+        <h2>{{ \Appolo\Cms\Support\Texte::emphase(($data['titre'] ?? null) ?: $textes[0]) }}</h2>
         @if (filled($data['texte'] ?? null))<p class="lede">{{ $data['texte'] }}</p>@endif
         @if (count($etapes = array_values(array_filter((array) ($data['etapes'] ?? []), 'filled'))))
             @if (filled($data['etapes_titre'] ?? null))<h3 class="next-t">{{ $data['etapes_titre'] }}</h3>@endif

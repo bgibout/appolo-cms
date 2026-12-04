@@ -24,6 +24,8 @@ use Illuminate\Validation\Rule;
  */
 class Formulaire extends Block
 {
+    public const DISPOSITIONS = ['cote' => 'Texte à gauche, formulaire à droite', 'pleine' => 'Titre au-dessus, formulaire pleine largeur'];
+
     public const TYPES_CHAMP = ['texte' => 'Texte court', 'zone' => 'Texte long', 'liste' => 'Liste de choix', 'cases' => 'Cases à cocher (plusieurs choix)', 'nombre' => 'Nombre', 'mois' => 'Mois', 'date' => 'Date', 'case' => 'Case à cocher'];
 
     public static function name(): string
@@ -50,7 +52,10 @@ class Formulaire extends Block
                     $set('telephone_obligatoire', $state === 'demo');
                     $set('societe_obligatoire', $state !== 'contact');
                 })->selectablePlaceholder(false), Select::make('page_merci')->label('Page de remerciement')->options(fn () => Page::query()->orderBy('path')->pluck('path', 'id')->all())->searchable()]),
-            TextInput::make('titre')->label('Titre')->maxLength(140),
+            Fields::row([
+                TextInput::make('titre')->label('Titre')->maxLength(140),
+                Select::make('disposition')->label('Disposition')->options(self::DISPOSITIONS)->default('cote')->selectablePlaceholder(false),
+            ]),
             Textarea::make('texte')->label('Texte d\'accompagnement')->rows(2)->maxLength(400),
             Fields::row([
                 TextInput::make('etapes_titre')->label('Titre au-dessus des étapes')->maxLength(80)->placeholder('Pendant la démo'),
@@ -114,7 +119,9 @@ class Formulaire extends Block
     public static function variants(): array
     {
         return [['type' => 'contact', 'titre' => 'Nous écrire', 'texte' => 'Une question, un projet ? Nous répondons sous un jour ouvré.',
-            'telephone_obligatoire' => false, 'societe_obligatoire' => false, 'libelle_message' => 'Votre message']];
+            'telephone_obligatoire' => false, 'societe_obligatoire' => false, 'libelle_message' => 'Votre message'],
+            ['type' => 'devis', 'disposition' => 'pleine', 'titre' => 'Formulaire en pleine largeur', 'texte' => 'Le titre et le texte au-dessus, les champs sur trois colonnes.',
+                'champs' => [['libelle' => 'Type d\'établissement', 'type' => 'liste', 'obligatoire' => true, 'choix' => ['Bar', 'Discothèque']], ['libelle' => 'Code postal', 'type' => 'texte']]]];
     }
 
     /**
