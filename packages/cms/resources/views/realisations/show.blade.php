@@ -10,8 +10,11 @@
     @php($membres = $realisation->membres())
     @php($outils = $realisation->outilsListe())
     @php($meta = view('cms::realisations.meta', ['realisation' => $realisation, 'labels' => $labels])->render())
+    @php($couverture = \Appolo\Cms\Models\Media::cached($realisation->cover_media))
+    @php($portrait = $couverture && $couverture->height > $couverture->width)
     <section class="sec esp-compact real-head">
-        <div class="in">
+        {{-- Couverture en portrait : à droite du titre et du chapô (dessous sur mobile). --}}
+        <div @class(['in', 'avec-portrait' => $portrait])>
             <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><a href="/realisations">{{ $rubrique }}</a><span aria-hidden="true">›</span><span aria-current="page">{{ $realisation->title }}</span></nav>
             <div class="real-titre">
                 @if (count($labels))<p class="eyebrow">{{ implode(' · ', $labels) }}</p>@endif
@@ -19,8 +22,7 @@
                 @if (filled($realisation->chapo))<p class="lede chapo">{{ $realisation->chapo }}</p>@endif
             </div>
             @if (! count($debut))<dl class="real-meta">{!! $meta !!}</dl>@endif
-            @php($couverture = \Appolo\Cms\Models\Media::cached($realisation->cover_media))
-            @if ($realisation->cover_media)<figure @class(['real-cover', 'portrait' => $couverture && $couverture->height > $couverture->width])><x-media :id="$realisation->cover_media" eager sizes="(max-width: 1200px) 100vw, 1170px" /></figure>@endif
+            @if ($realisation->cover_media)<figure @class(['real-cover', 'portrait' => $portrait])><x-media :id="$realisation->cover_media" eager sizes="(max-width: 1200px) 100vw, 1170px" /></figure>@endif
         </div>
     </section>
 

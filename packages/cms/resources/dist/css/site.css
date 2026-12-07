@@ -751,6 +751,12 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .real-cover img { width: auto; max-width: 100%; border-radius: var(--r); border: 1px solid var(--line); }
 /* Couverture en hauteur : taille d'affiche plutôt que toute la largeur (même règle que les guides). */
 .real-cover.portrait img { max-width: min(420px, 100%); }
+.real-head .in.avec-portrait { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 380px); column-gap: clamp(32px, 5vw, 72px); align-items: start; }
+.real-head .avec-portrait > .ariane { grid-column: 1 / -1; }
+.real-head .avec-portrait > .real-titre, .real-head .avec-portrait > .real-meta { grid-column: 1; }
+.real-head .avec-portrait > .real-cover { grid-column: 2; grid-row: 2 / span 2; margin: 0; }
+.real-head .avec-portrait > .real-cover img { width: 100%; max-width: 100%; }
+@media (max-width: 860px) { .real-head .in.avec-portrait { display: block; } .real-head .avec-portrait > .real-cover { margin-top: 28px; } .real-head .avec-portrait > .real-cover img { max-width: min(420px, 100%); } }
 .real-fiche { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
 @media (max-width: 760px) { .real-fiche { grid-template-columns: minmax(0, 1fr); } }
 .real-equipe { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
