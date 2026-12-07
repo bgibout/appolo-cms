@@ -118,4 +118,10 @@ class Media extends Model
     {
         return $this->size >= 1048576 ? number_format($this->size / 1048576, 1, ',', ' ').' Mo' : max(1, (int) round($this->size / 1024)).' Ko';
     }
+
+    /** Image aux proportions d'un écran en hauteur (téléphone, tablette : 10/16 ou plus étroit), à montrer entière dans un cadre. */
+    public function estEcranEnHauteur(): bool
+    {
+        return $this->width > 0 && $this->height >= 1.5 * $this->width;
+    }
 }

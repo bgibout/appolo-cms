@@ -14,7 +14,7 @@
     @php($encadre = $grille && $mise !== 'article')
     @php($couverture = \Appolo\Cms\Models\Media::cached($guide->cover_media))
     {{-- Une couverture en portrait garde une taille d'affiche, quelle que soit la mise en page. --}}
-    @php($figure = $guide->cover_media ? view('cms::guides.couverture', ['guide' => $guide, 'portrait' => $couverture && $couverture->height > $couverture->width, 'sizes' => $colonne ? '(max-width: 860px) 100vw, 760px' : '(max-width: 960px) 100vw, 760px'])->render() : '')
+    @php($figure = $guide->cover_media ? view('cms::guides.couverture', ['guide' => $guide, 'portrait' => $couverture && $couverture->height > $couverture->width, 'ecran' => $couverture?->estEcranEnHauteur(), 'sizes' => $colonne ? '(max-width: 860px) 100vw, 760px' : '(max-width: 960px) 100vw, 760px'])->render() : '')
     <div @class(['article' => ! $colonne, 'avec-encadre' => $encadre])>
     <section class="sec esp-compact guide-head">
         <div class="in">

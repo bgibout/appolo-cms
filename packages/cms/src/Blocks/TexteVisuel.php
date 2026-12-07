@@ -119,6 +119,10 @@ class TexteVisuel extends Block
                 ['surtitre' => 'Recenser', 'titre' => 'Recensez votre matériel et vos équipes', 'texte' => 'Par site et par service.'],
                 ['surtitre' => 'Planifier', 'etiquette' => 'Début 2027', 'titre' => 'Chaque échéance a sa date', 'texte' => 'Les rappels partent seuls.'],
             ]],
+            ['disposition' => 'rangees', 'numeroter' => false, 'cadre' => 'ecran', 'format' => 'tablette', 'rangees' => [
+                ['surtitre' => 'Sur la tablette', 'titre' => 'Des captures dans un cadre de tablette', 'texte' => 'Le cadre garde les proportions de chaque capture.'],
+                ['surtitre' => 'À l\'écran', 'titre' => 'Lisibles sur un fond clair', 'texte' => 'Cadre sombre et ombre marquée.'],
+            ]],
             ['titre' => 'Un prix simple', 'texte' => 'Encadré de prix à droite.', 'cadre' => 'prix', 'prix' => '29 €', 'prix_mention' => 'HT par mois', 'prix_texte' => 'Sans engagement.', 'prix_bouton_libelle' => 'Demander une démo', 'prix_bouton_lien' => '/demo'],
         ];
     }

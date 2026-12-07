@@ -12,7 +12,14 @@
                         <h2 class="t-moyen">{{ \Appolo\Cms\Support\Texte::emphase($r['titre'] ?? '') }}</h2>
                         @if (filled($r['texte'] ?? null))<p class="lede">{{ $r['texte'] }}</p>@endif
                     </div>
-                    <figure><x-media :class="($data['cadre'] ?? 'capture') === 'image' ? 'plain' : 'shot'" :id="$r['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />@if (filled($r['legende'] ?? null))<figcaption>{{ $r['legende'] }}</figcaption>@endif</figure>
+                    <figure>
+                        @switch($data['cadre'] ?? 'capture')
+                            @case('ecran')<x-ecran :id="$r['media'] ?? null" :format="$data['format'] ?? 'paysage'" />@break
+                            @case('navigateur')<x-navigateur :id="$r['media'] ?? null" :barre="$data['barre'] ?? null" />@break
+                            @default<x-media :class="($data['cadre'] ?? 'capture') === 'image' ? 'plain' : 'shot'" :id="$r['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />
+                        @endswitch
+                        @if (filled($r['legende'] ?? null))<figcaption>{{ $r['legende'] }}</figcaption>@endif
+                    </figure>
                 </div>
             @endforeach
         </div>

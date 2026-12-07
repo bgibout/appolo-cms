@@ -123,7 +123,7 @@ class Fields
 
     public static function screenFormat(string $name = 'format'): Select
     {
-        return Select::make($name)->label('Cadre')->options(['telephone' => 'Téléphone (jeu côté joueur)', 'paysage' => 'Écran paysage', 'portrait' => 'Écran portrait'])->default('paysage')->selectablePlaceholder(false);
+        return Select::make($name)->label('Cadre')->options(['telephone' => 'Téléphone (jeu côté joueur)', 'paysage' => 'Écran paysage', 'portrait' => 'Écran portrait', 'tablette' => 'Tablette (proportions de la capture)'])->default('paysage')->selectablePlaceholder(false);
     }
 
     public static function row(array $fields, int $columns = 2): Grid

@@ -6,9 +6,11 @@ use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Models\User;
+use Appolo\Cms\Support\MediaStore;
 use Appolo\Cms\Support\Texte;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -195,5 +197,26 @@ class GuidesSeoTest extends TestCase
         $this->assertSame('Un jeu de Noël fait circuler les clients.', Texte::resume($chapo, 120));
         $this->assertSame($chapo, Texte::resume($chapo, 400));
         $this->assertSame('Une phrase très…', Texte::resume('Une phrase très longue sans point final', 18));
+    }
+
+    public function test_couverture_aux_proportions_d_un_ecran_dans_un_cadre(): void
+    {
+        Storage::fake('public');
+        $png = function (int $w, int $h): string {
+            $file = tempnam(sys_get_temp_dir(), 'img');
+            $img = imagecreatetruecolor($w, $h);
+            imagepng($img, $file);
+
+            return $file;
+        };
+        $ecran = MediaStore::create($png(500, 800), 'ecran.png');
+        $photo = MediaStore::create($png(600, 800), 'photo.png');
+        $this->guide(['cover_media' => $ecran->id]);
+        $this->guide(['slug' => 'photo', 'title' => 'Une photo', 'cover_media' => $photo->id]);
+
+        // Capture d'écran en hauteur : entière, dans un cadre ; une photo en hauteur reste recadrée.
+        $this->get('/guides')->assertOk()->assertSee('class="vignette ecran"', false)->assertSee('class="vignette"', false);
+        $this->get('/guides/taux-de-frequence')->assertSee('class="guide-cover portrait ecran"', false);
+        $this->get('/guides/photo')->assertSee('class="guide-cover portrait"', false);
     }
 }
