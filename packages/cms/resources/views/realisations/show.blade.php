@@ -62,7 +62,7 @@
     @if ($related->isNotEmpty())
         <section class="sec esp-normal">
             <div class="in">
-                <x-tete titre="Autres réalisations" />
+                <x-tete titre="Autres réalisations" :options="['titre_centre' => true]" />
                 <div class="reals">
                     @foreach ($related as $other)
                         @include('cms::realisations.carte', ['realisation' => $other])

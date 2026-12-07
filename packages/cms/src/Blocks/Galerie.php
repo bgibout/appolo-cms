@@ -7,7 +7,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 
-/** Images avec légendes, en grille ou en carrousel. */
+/** Images avec légendes, en grille, en carrousel ou en polaroïds (petites photos, pour des images de faible définition). */
 class Galerie extends Block
 {
     public const CADRES = ['aucun' => 'Aucun', 'capture' => 'Capture (bordure et ombre)', 'navigateur' => 'Fenêtre de navigateur', 'ecran' => 'Écran', 'telephone' => 'Téléphone'];
@@ -30,7 +30,7 @@ class Galerie extends Block
     public static function fields(): array
     {
         return [
-            Fields::row([TextInput::make('titre')->label('Titre de section')->maxLength(140), Select::make('disposition')->label('Disposition')->options(['grille' => 'Grille', 'carrousel' => 'Carrousel'])->default('grille')->selectablePlaceholder(false)]),
+            Fields::row([TextInput::make('titre')->label('Titre de section')->maxLength(140), Select::make('disposition')->label('Disposition')->options(['grille' => 'Grille', 'carrousel' => 'Carrousel', 'polaroids' => 'Polaroïds (petites photos inclinées)'])->default('grille')->selectablePlaceholder(false)]),
             Fields::row([
                 TextInput::make('surtitre')->label('Surtitre')->maxLength(80),
                 Select::make('cadre')->label('Cadre des images')->options(self::CADRES)->default('aucun')->selectablePlaceholder(false),
@@ -44,5 +44,10 @@ class Galerie extends Block
     public static function sample(): array
     {
         return ['titre' => 'En situation', 'disposition' => 'grille', 'images' => []];
+    }
+
+    public static function variants(): array
+    {
+        return [['titre' => 'Sur le terrain', 'disposition' => 'polaroids', 'images' => []]];
     }
 }

@@ -414,6 +414,21 @@ form.f { border: 1px solid var(--line); border-radius: 18px; padding: 28px; disp
 .gal.carrousel { grid-auto-flow: column; grid-auto-columns: minmax(280px, 42%); grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
 .gal.carrousel figure { scroll-snap-align: start; }
 @media (max-width: 640px) { .gal.carrousel { grid-auto-columns: 86%; } }
+.gal figure { max-width: var(--largeur, none); width: 100%; justify-self: center; }
+/* Polaroïds : petites photos inclinées, posées les unes à côté des autres (photos de faible définition). */
+.gal.polaroids { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 36px; padding: 8px 0 24px; }
+.gal.polaroids figure { width: min(260px, 72vw); max-width: none; margin: 0; padding: 10px 10px 12px; background: var(--bg); color: var(--ink); border-radius: 6px; box-shadow: 0 22px 44px -20px color-mix(in srgb, var(--ink) 50%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 12%, transparent); transform: rotate(-3deg); transition: transform .35s ease; }
+.gal.polaroids figure:nth-child(2n) { transform: rotate(2.5deg) translateY(16px); }
+.gal.polaroids figure:nth-child(3n) { transform: rotate(-1deg) translateY(-6px); }
+.gal.polaroids figure:hover { transform: rotate(0) scale(1.04); z-index: 1; }
+.gal.polaroids img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 3px; }
+.gal.polaroids figcaption { margin-top: 10px; text-align: center; font-size: 14px; }
+@media (max-width: 640px) {
+  .gal.polaroids { gap: 22px 16px; }
+  .gal.polaroids figure { width: calc(50% - 8px); padding: 6px 6px 8px; border-radius: 4px; }
+  .gal.polaroids figure:nth-child(2n) { transform: rotate(2deg) translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) { .gal.polaroids figure { transition: none; } }
 
 /* ── Page d'erreur ───────────────────────────────────── */
 .err { text-align: center; max-width: 620px; margin-inline: auto; }
@@ -984,7 +999,7 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 :where(.allure-dessinee) h1 { font-weight: 700; font-size: clamp(36px, 4.6vw, 54px); line-height: 1.12; letter-spacing: -.04em; color: var(--titres, var(--ink)); }
 :where(.allure-dessinee) h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.2; letter-spacing: -.04em; color: var(--titres, var(--ink)); }
 :where(.allure-dessinee) h3 { color: var(--titres, var(--ink)); letter-spacing: -.02em; }
-.allure-dessinee .sec.d :is(h1, h2, h3), .allure-dessinee .sec.b :is(h1, h2, h3) { color: inherit; }
+.allure-dessinee .sec.d :is(h1, h2, h3), .allure-dessinee .sec.b :is(h1, h2, h3), .allure-dessinee .cta-band :is(h1, h2, h3) { color: inherit; }
 .allure-dessinee .lede { font-size: 17px; color: var(--ink); }
 .allure-dessinee .sec-head .lede { font-size: 15px; }
 .allure-dessinee .sec.b .lede, .allure-dessinee .sec.d .lede { color: inherit; }
