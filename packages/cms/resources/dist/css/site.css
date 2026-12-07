@@ -568,6 +568,28 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 @media (max-width: 1000px) { .liens-texte.c3, .liens-texte.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .liens-texte, .liens-texte.c2, .liens-texte.c3, .liens-texte.c4 { grid-template-columns: minmax(0, 1fr); } .ligne { grid-template-columns: minmax(0, 1fr); } .ligne .bout { justify-self: start; } }
 
+/* Mosaïque du haut de page : deux à quatre captures en quinconce, chacune avec son étiquette */
+.mosaique { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.mos-col { display: grid; gap: 18px; min-width: 0; }
+.mos-col.b { padding-top: 40px; }
+.mos-tuile { margin: 0; min-width: 0; }
+.mos-cadre { position: relative; }
+.mos-tuile .browser, .mos-tuile .screen { width: 100%; }
+.mos-tuile .browser { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 0; overflow: hidden; }
+.mos-tuile .browser .bar { height: 26px; border-bottom: 1px solid var(--line); padding-inline: 11px; }
+.mos-tuile .browser .bar i, .mos-tuile .browser .bar i + i, .mos-tuile .browser .bar i + i + i { width: 7px; height: 7px; background: var(--line); }
+.mos-tuile .browser img { border-radius: 0; }
+.mos-tuile img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left !important; }
+.mos-tuile .screen { padding: 6px; border-radius: 12px; }
+.mos-tuile .screen img { aspect-ratio: 16 / 9.6; border-radius: 5px; }
+.mos-tuile .pied { display: block; width: 34%; height: 15px; margin: 0 auto; background: linear-gradient(var(--bezel), var(--bezel)) center top / 52% 10px no-repeat, linear-gradient(var(--bezel), var(--bezel)) center bottom / 100% 5px no-repeat; }
+.mos-tag { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 94%, transparent); color: var(--ink); font: 400 11px/1.3 var(--f-label, var(--f-body)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgb(17 19 24 / .14); }
+.mos-tag b { font-weight: 600; }
+.mos-tag .pt { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.mos-tag.a .pt { background: var(--accent); }
+.sur-pied .mos-tag { left: 16px; bottom: 16px; }
+@media (max-width: 640px) { .mosaique, .mos-col { gap: 12px; } .mos-col.b { padding-top: 28px; } .mos-tag .k { display: none; } }
+
 /* Carte de diagnostic du haut de page : score sur 100 et points relevés */
 .diag { background: var(--deep); color: var(--deep-ink); border-radius: calc(var(--r) + 6px); padding: clamp(22px, 3vw, 32px); display: grid; gap: 18px; max-width: 440px; width: 100%; margin-inline: auto; box-shadow: var(--shadow); }
 .diag-tete { display: flex; gap: 18px; align-items: center; }

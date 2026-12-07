@@ -13,11 +13,14 @@ use Filament\Forms\Components\Toggle;
  * Haut de page : surtitre, titre (H1 de la page), texte, deux boutons, arguments courts et un visuel.
  * Visuels : aucun, image, un ou deux téléphones inclinés sur des confettis (accueil de la maquette), capture dans un cadre, « diffusion » (l'éditeur dans un navigateur et le slide
  * sur deux écrans, comme sur l'accueil de la maquette), vidéo, tableau d'exemple, carte de diagnostic (score sur 100 et points relevés, sur fond foncé)
- * ou photo carrée avec des pastilles qui débordent sur son bord droit (les étapes d'un parcours, la dernière en vert).
+ * ou photo carrée avec des pastilles qui débordent sur son bord droit (les étapes d'un parcours, la dernière en vert),
+ * ou mosaïque de deux à quatre captures (fenêtres de navigateur ou écrans sur pied) avec une étiquette chacune, sur deux colonnes décalées.
  */
 class Hero extends Block
 {
-    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)', 'pastilles' => 'Photo avec des pastilles sur son bord (étapes d\'un parcours)'];
+    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)', 'pastilles' => 'Photo avec des pastilles sur son bord (étapes d\'un parcours)', 'mosaique' => 'Mosaïque de captures (logiciels, sites clients…)'];
+
+    public const CADRES = ['navigateur' => 'Fenêtre de navigateur', 'ecran' => 'Écran sur pied'];
 
     public const ETATS_PASTILLE = ['normal' => 'Normale', 'ok' => 'Réussite (verte, décalée)'];
 
@@ -113,6 +116,16 @@ class Hero extends Block
                     TextInput::make('detail')->label('Suite, en petit')->maxLength(40)->placeholder('dans l\'éthylotest'),
                     Fields::icon(),
                     Select::make('etat')->label('Présentation')->options(self::ETATS_PASTILLE)->default('normal')->selectablePlaceholder(false),
+                ]),
+            Repeater::make('tuiles')->label('Captures de la mosaïque')->visible(fn ($get) => $get('visuel') === 'mosaique')
+                ->helperText('Deux à quatre captures, en quinconce sur deux colonnes : la 1re et la 3e à gauche, la 2e et la 4e à droite.')
+                ->columns(2)->minItems(2)->maxItems(4)->defaultItems(0)->reorderable()->addActionLabel('Ajouter une capture')
+                ->schema([
+                    Fields::media('media', 'Capture'),
+                    Select::make('cadre')->label('Cadre')->options(self::CADRES)->default('navigateur')->selectablePlaceholder(false),
+                    TextInput::make('nom')->label('Nom')->required()->maxLength(40)->placeholder('OSCAR'),
+                    TextInput::make('nature')->label('Avant le nom')->maxLength(30)->placeholder('Notre logiciel')->helperText('Masqué sur téléphone.'),
+                    Toggle::make('accent')->label('Point dans la couleur d\'accent (sinon gris)'),
                 ]),
             TextInput::make('diag_note')->label('Note sous la carte')->maxLength(120)->visible(fn ($get) => $get('visuel') === 'diagnostic'),
         ];

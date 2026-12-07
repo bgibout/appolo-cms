@@ -83,6 +83,31 @@
                             @endif
                         </div>
                         @break
+                    @case('mosaique')
+                        @php($tuiles = array_values(array_filter($data['tuiles'] ?? [], fn ($t) => filled($t['nom'] ?? null) || filled($t['media'] ?? null))))
+                        <div class="mosaique" role="group" aria-label="{{ collect($tuiles)->map(fn ($t) => trim(($t['nature'] ?? '').' '.($t['nom'] ?? '')))->join(', ') }}">
+                            @foreach ([0, 1] as $col)
+                                <div @class(['mos-col', 'b' => $col === 1])>
+                                    @foreach ($tuiles as $i => $t)
+                                        @continue($i % 2 !== $col)
+                                        <figure @class(['mos-tuile', 'sur-pied' => ($t['cadre'] ?? 'navigateur') === 'ecran'])>
+                                            <div class="mos-cadre">
+                                                @if (($t['cadre'] ?? 'navigateur') === 'ecran')
+                                                    <x-ecran :id="$t['media'] ?? null" sizes="(max-width: 900px) 46vw, 300px" :eager="$i === 0" />
+                                                @else
+                                                    <x-navigateur :id="$t['media'] ?? null" :eager="$i === 0" />
+                                                @endif
+                                                @if (filled($t['nom'] ?? null))
+                                                    <figcaption @class(['mos-tag', 'a' => ! empty($t['accent'])])><span class="pt" aria-hidden="true"></span>@if (filled($t['nature'] ?? null))<span class="k">{{ $t['nature'] }} · </span>@endif<b>{{ $t['nom'] }}</b></figcaption>
+                                                @endif
+                                            </div>
+                                            @if (($t['cadre'] ?? 'navigateur') === 'ecran')<span class="pied" aria-hidden="true"></span>@endif
+                                        </figure>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                        </div>
+                        @break
                     @case('video')
                         <div class="screen media-video"><x-media :id="$data['video_media'] ?? null" /></div>
                         @break

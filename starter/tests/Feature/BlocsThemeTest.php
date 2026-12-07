@@ -193,4 +193,25 @@ class BlocsThemeTest extends TestCase
             ->assertSee('prose c encadre ton-attention', false)
             ->assertSee('<div class="cta-seul">', false);
     }
+
+    public function test_hero_mosaique_de_captures_etiquetees(): void
+    {
+        $this->page([['type' => 'hero', 'data' => ['titre' => 'L\'agence', 'visuel' => 'mosaique', 'tuiles' => [
+            ['media' => null, 'cadre' => 'navigateur', 'nom' => 'OSCAR', 'nature' => 'Notre logiciel', 'accent' => true],
+            ['media' => null, 'cadre' => 'navigateur', 'nom' => 'Pause Pyrénées', 'nature' => 'Site client', 'accent' => false],
+            ['media' => null, 'cadre' => 'ecran', 'nom' => 'IrisPlay', 'nature' => 'Notre logiciel', 'accent' => true],
+        ]]]]);
+
+        $html = $this->get('/essai')->assertOk()
+            ->assertSee('class="mosaique" role="group" aria-label="Notre logiciel OSCAR, Site client Pause Pyrénées, Notre logiciel IrisPlay"', false)
+            ->assertSee('<figcaption class="mos-tag a"><span class="pt" aria-hidden="true"></span><span class="k">Notre logiciel · </span><b>OSCAR</b></figcaption>', false)
+            ->assertSee('<figcaption class="mos-tag"><span class="pt" aria-hidden="true"></span><span class="k">Site client · </span><b>Pause Pyrénées</b></figcaption>', false)
+            ->assertSee('mos-tuile sur-pied', false)->assertSee('class="pied"', false)
+            ->getContent();
+
+        // Quinconce : 1re et 3e capture à gauche, 2e à droite.
+        $gauche = strpos($html, 'class="mos-col"');
+        $droite = strpos($html, 'class="mos-col b"');
+        $this->assertTrue($gauche < strpos($html, '<b>OSCAR</b>') && strpos($html, '<b>IrisPlay</b>') < $droite && $droite < strpos($html, '<b>Pause Pyrénées</b>'));
+    }
 }
