@@ -5,6 +5,7 @@
     @php($caracteristiques = $produit->caracteristiquesListe())
     <section class="sec esp-compact">
         <div class="in">
+            @include('cms::boutique.barre')
             <nav class="ariane" aria-label="Fil d'Ariane">
                 @foreach ($ariane as $i => [$libelle, $adresse])
                     @if ($i > 0)<span aria-hidden="true">›</span>@endif
@@ -33,7 +34,8 @@
                         @if (! $offre['connu'])
                             <p class="muted">Prix et disponibilité momentanément indisponibles.</p>
                         @else
-                            @if ($offre['prix'])<p class="fiche-prix">{{ $offre['prix'] }}</p>@endif
+                            @if ($offre['prix_pro'])<p class="fiche-prix">{{ $offre['prix_pro'] }}</p><p class="fiche-prix-pro">Votre prix pro{{ $offre['prix'] ? ' · prix public '.$offre['prix'] : '' }}</p>
+                            @elseif ($offre['prix'])<p class="fiche-prix">{{ $offre['prix'] }}</p>@endif
                             @if ($offre['abonnement'])
                                 <div class="fiche-abonnement">
                                     <p class="t-petit">{{ $offre['abonnement']['libelle'] }}</p>
@@ -41,7 +43,7 @@
                                     <p class="muted">{{ $offre['abonnement']['entree'] }} à la commande, engagement de {{ $offre['abonnement']['engagement'] }} mois puis sans engagement. Réservé aux entreprises.</p>
                                 </div>
                             @endif
-                            @if ($offre['mention_pro'])<p class="fiche-pro">{{ $offre['mention_pro'] }}</p>@endif
+                            @if ($offre['mention_pro'])<p class="fiche-pro">{{ $offre['mention_pro'] }}</p><p><a href="{{ route('espace-pro') }}">Se connecter ou demander un compte pro</a></p>@endif
                             <p @class(['fiche-stock', 'ok' => $offre['disponible']])>{{ $offre['stock'] }}</p>
                             @if ($offre['sous_reserve'])<p class="muted"><small>Prix sous réserve : mise à jour en cours.</small></p>@endif
                         @endif

@@ -47,6 +47,8 @@ class Modules extends PageDeReglages
                         ->helperText('Sans chemin. La gestion donne les articles en vente, les prix, le stock et les offres avec abonnement.'),
                     ...self::champSecret('boutique_jeton', 'Jeton de l\'application',
                         'Dans la gestion : Applications SaaS › l\'application du site, case « Boutique en ligne » cochée. Le jeton s\'y affiche une seule fois.'),
+                    ...self::champSecret('boutique_webhook_secret', 'Secret des webhooks',
+                        'Dans la gestion, même application : adresse du webhook à saisir '.url('/_cms/boutique/webhook').', puis le secret affiché ici. Les comptes pros s\'ouvrent à la validation.'),
                     TextInput::make('boutique_lien_commande')->label('Lien du bouton « Commander »')->maxLength(255)
                         ->helperText('En attendant le panier en ligne : la page de contact, par exemple. Vide : pas de bouton.'),
                     TextInput::make('boutique_mention_pro')->label('Mention des produits réservés aux pros')->maxLength(200),

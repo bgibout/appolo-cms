@@ -3,6 +3,7 @@
 use Appolo\Cms\Http\Controllers\BoutiqueController;
 use Appolo\Cms\Http\Controllers\DemandeController;
 use Appolo\Cms\Http\Controllers\DiagnosticController;
+use Appolo\Cms\Http\Controllers\EspaceProController;
 use Appolo\Cms\Http\Controllers\GuideController;
 use Appolo\Cms\Http\Controllers\PageController;
 use Appolo\Cms\Http\Controllers\RealisationController;
@@ -32,6 +33,23 @@ Route::get('/realisations/{slug}', [RealisationController::class, 'show'])->wher
 Route::get('/boutique', [BoutiqueController::class, 'index'])->name('boutique.index');
 Route::get('/boutique/{categorie}', [BoutiqueController::class, 'categorie'])->where('categorie', '[a-z0-9-]+')->name('boutique.categorie');
 Route::get('/boutique/{categorie}/{produit}', [BoutiqueController::class, 'produit'])->where(['categorie' => '[a-z0-9-]+', 'produit' => '[a-z0-9-]+'])->name('boutique.produit');
+
+// Espace pro de la boutique : comptes validés par APPOLO Gestion, commandes et factures (pages non indexées).
+Route::get('/espace-pro', [EspaceProController::class, 'compte'])->name('espace-pro');
+Route::controller(EspaceProController::class)->prefix('espace-pro')->name('espace-pro.')->group(function () {
+    Route::get('/connexion', 'connexion')->name('connexion');
+    Route::post('/connexion', 'connecter')->middleware('throttle:boutique-connexion')->name('connecter');
+    Route::post('/deconnexion', 'deconnecter')->name('deconnexion');
+    Route::get('/demande', 'demande')->name('demande');
+    Route::post('/demande', 'demander')->middleware('throttle:boutique-demande')->name('demander');
+    Route::get('/siret/{siret}', 'siret')->where('siret', '[0-9 ]{14,17}')->middleware('throttle:boutique-siret')->name('siret');
+    Route::post('/mot-de-passe-actuel', 'changerMotDePasse')->name('changer');
+    Route::get('/mot-de-passe', 'oubli')->name('mot-de-passe');
+    Route::post('/mot-de-passe', 'envoyerLien')->middleware('throttle:boutique-demande')->name('envoyer-lien');
+    Route::get('/mot-de-passe/{jeton}', 'nouveau')->name('mot-de-passe.nouveau');
+    Route::post('/nouveau-mot-de-passe', 'enregistrer')->middleware('throttle:boutique-connexion')->name('enregistrer');
+    Route::get('/factures/{reference}', 'facture')->where('reference', '[A-Za-z0-9-]{1,40}')->name('facture');
+});
 
 // Santé de l'installation (agent de mise à jour, console) : version servie et base joignable.
 Route::get('/_cms/sante', SanteController::class)->name('cms.sante');

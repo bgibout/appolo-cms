@@ -802,6 +802,40 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .fiche-carac dt { color: var(--muted); font-size: 15px; }
 .fiche-carac dd { margin: 0; font-weight: 600; font-size: 15px; }
 .fiche-ref { margin: 14px 0 0; }
+/* Espace pro de la boutique : connexion, demande de compte, compte et commandes. */
+.espace-pro h1 { font-size: clamp(30px, 4vw, 44px); margin-bottom: 22px; }
+.espace-pro h2 { font-size: 22px; margin: 34px 0 14px; }
+.ep-statut { margin: 0 0 22px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 12%, var(--bg)); border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.ep-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+@media (max-width: 860px) { .ep-deux { grid-template-columns: minmax(0, 1fr); } }
+.ep-form { max-width: 520px; grid-template-columns: minmax(0, 1fr); }
+.ep-form h2 { margin: 0; font-size: 22px; }
+.ep-form p { margin: 0; font-size: 14.5px; }
+.ep-form.ep-large { max-width: 760px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 620px) { .ep-form.ep-large { grid-template-columns: minmax(0, 1fr); } .ep-form.ep-large > .fld { grid-column: 1 / -1; } }
+.ep-siret { color: var(--muted); font-size: 13px; }
+.ep-aside { display: grid; gap: 12px; align-content: start; }
+.ep-aside h2 { margin: 0; }
+.ep-aside p { margin: 0; color: var(--muted); }
+.ep-tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 24px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.ep-tete p { margin: 0; }
+.ep-etat { padding: 16px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--tint); }
+.ep-etat.ok { background: color-mix(in srgb, var(--ok) 10%, var(--bg)); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.ep-etat.refuse { background: color-mix(in srgb, var(--no) 8%, var(--bg)); border-color: color-mix(in srgb, var(--no) 35%, var(--line)); }
+.ep-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.ep-table table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ep-table th, .ep-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ep-table th { font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--tint); }
+.ep-table tr:last-child td { border-bottom: 0; }
+.ep-table .n { text-align: right; font-variant-numeric: tabular-nums; }
+.ep-table a { color: var(--brand-text); font-weight: 600; }
+.ep-mdp { margin-top: 36px; }
+.ep-mdp .ep-form { margin-top: 14px; grid-template-columns: 1fr 1fr; }
+/* Bandeau de l'espace pro au-dessus du catalogue, prix pro dans les cartes et la fiche. */
+.boutique-barre { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; font-size: 14.5px; margin: 0 0 6px; color: var(--muted); }
+.boutique-barre a { color: var(--brand-text); font-weight: 600; }
+.pcard .pcard-pro, .fiche-prix-pro { color: var(--brand-text); font-weight: 600; }
+.fiche-prix-pro { font-size: 15.5px; }
 @media (max-width: 760px) { .real-fiche { grid-template-columns: minmax(0, 1fr); } }
 .real-equipe { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
 .real-equipe li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }

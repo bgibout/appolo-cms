@@ -14,6 +14,7 @@ use Appolo\Cms\Console\Commands\RenvoyerDemandes;
 use Appolo\Cms\Console\Commands\Visuels;
 use Appolo\Cms\Filament\CmsPanelProvider;
 use Appolo\Cms\Http\Middleware\CanonicalHost;
+use Appolo\Cms\Models\ClientBoutique;
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Diagnostic;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -35,6 +36,12 @@ class CmsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/cms.php', 'cms');
+        // Comptes pros de la boutique : garde à part de l'admin, mots de passe oubliés dans leur propre table.
+        config([
+            'auth.guards.boutique' => ['driver' => 'session', 'provider' => 'boutique_clients'],
+            'auth.providers.boutique_clients' => ['driver' => 'eloquent', 'model' => ClientBoutique::class],
+            'auth.passwords.boutique' => ['provider' => 'boutique_clients', 'table' => 'boutique_mots_de_passe', 'expire' => 60, 'throttle' => 60],
+        ]);
         $this->app->register(CmsPanelProvider::class);
     }
 
@@ -48,6 +55,8 @@ class CmsServiceProvider extends ServiceProvider
         View::prependNamespace('errors', $root.'/resources/views/errors');
 
         // Les routes du paquet passent après celles de l'appli : la dernière est le « fallback » des pages.
+        // Webhook d'APPOLO Gestion : signé, sans session ni jeton CSRF (hors groupe « web »).
+        $this->app->booted(fn () => $this->app['router']->middleware('throttle:120,1')->group($root.'/routes/webhooks.php'));
         $this->app->booted(fn () => $this->app['router']->middleware('web')->group($root.'/routes/web.php'));
 
         $this->app->make(Kernel::class)->prependMiddleware(CanonicalHost::class);
@@ -55,6 +64,10 @@ class CmsServiceProvider extends ServiceProvider
         // Formulaires publics (démo, devis, contact) : 5 envois par heure et par adresse IP.
         RateLimiter::for('demandes', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
         // Diagnostic offert : chaque analyse interroge le site visé et Google, 5 par heure et par adresse IP.
+        // Espace pro de la boutique : connexions et demandes de compte, SIRET cherché dans SIRENE par la gestion.
+        RateLimiter::for('boutique-connexion', fn (Request $request) => [Limit::perMinute(10)->by($request->ip()), Limit::perMinute(5)->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip())]);
+        RateLimiter::for('boutique-demande', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+        RateLimiter::for('boutique-siret', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
         RateLimiter::for('diagnostics', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
         if ($this->app->runningInConsole()) {

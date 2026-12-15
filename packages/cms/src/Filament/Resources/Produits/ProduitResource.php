@@ -10,6 +10,7 @@ use Appolo\Cms\Filament\Resources\Produits\Pages\CreateProduit;
 use Appolo\Cms\Filament\Resources\Produits\Pages\EditProduit;
 use Appolo\Cms\Filament\Resources\Produits\Pages\ListProduits;
 use Appolo\Cms\Http\Controllers\BoutiqueController;
+use Appolo\Cms\Models\ClientBoutique;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Produit;
 use Appolo\Cms\Models\ProduitCategorie;
@@ -88,7 +89,7 @@ class ProduitResource extends Resource
         if ($article === null) {
             return 'Article absent de la gestion, ou pas « Vendu en ligne » : la fiche n\'est pas en vente.';
         }
-        $offre = Offre::pour((new Produit)->forceFill(['sku' => $sku]));
+        $offre = Offre::pour((new Produit)->forceFill(['sku' => $sku]), new ClientBoutique);
         $morceaux = array_filter([
             $offre['prix'] ? 'Prix public '.$offre['prix'] : 'Réservé aux pros',
             'prix pro '.Offre::euros((string) ($article['pro_price_ht'] ?? '0')).' HT',

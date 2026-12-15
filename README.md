@@ -66,4 +66,4 @@ Les paquets (`*.cmspack.zip`) et toute donnée propre à un site ne vont jamais 
 
 L1 socle, L2 blocs fusionnés et thème à jetons, L3 aperçu en direct, L4 fonctions communes, L5 paquet de site, L6 distribution et installateur (faits), L7 module Sites de backup.appolo.fr, L8-L10 migrations des sites. Détail dans la note de cadrage.
 
-Module Boutique (projet boutique ethylia, lots B2-B6) : B2 catalogue fait (catégories, fiches produits reliées aux articles d'APPOLO Gestion, bloc « Produits ») ; B3 comptes pros, B4 panier et paiement, B5 reprise des contenus et paquet de site, B6 bascule.
+Module Boutique (projet boutique ethylia, lots B2-B6) : B2 catalogue fait (catégories, fiches produits reliées aux articles d'APPOLO Gestion, bloc « Produits »), B3 espace pro fait (comptes validés par la gestion, prix pros, commandes et factures) ; B4 panier et paiement, B5 reprise des contenus et paquet de site, B6 bascule.

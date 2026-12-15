@@ -15,10 +15,10 @@ use Illuminate\Support\Facades\Crypt;
 class Integrations
 {
     /** Réglages propres à l'installation, jamais exportés. */
-    public const CLES = ['gestion_url', 'gestion_secret', 'gestion_source', 'demandes_destinataires', 'pagespeed_key', 'appli_nom', 'appli_url', 'appli_secret', 'boutique_url', 'boutique_jeton'];
+    public const CLES = ['gestion_url', 'gestion_secret', 'gestion_source', 'demandes_destinataires', 'pagespeed_key', 'appli_nom', 'appli_url', 'appli_secret', 'boutique_url', 'boutique_jeton', 'boutique_webhook_secret'];
 
     /** Réglages secrets : chiffrés, jamais réaffichés dans l'admin. */
-    public const SECRETS = ['gestion_secret', 'pagespeed_key', 'appli_secret', 'boutique_jeton'];
+    public const SECRETS = ['gestion_secret', 'pagespeed_key', 'appli_secret', 'boutique_jeton', 'boutique_webhook_secret'];
 
     public static function gestionUrl(): ?string
     {
@@ -91,6 +91,12 @@ class Integrations
     public static function boutiqueJeton(): ?string
     {
         return self::secret('boutique_jeton');
+    }
+
+    /** Secret des webhooks de l'application dans la gestion (décisions sur les comptes pros). */
+    public static function boutiqueWebhookSecret(): ?string
+    {
+        return self::secret('boutique_webhook_secret');
     }
 
     public static function aSecret(string $cle): bool

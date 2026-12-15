@@ -3,6 +3,7 @@
 @section('content')
     <section class="sec esp-normal">
         <div class="in">
+            @include('cms::boutique.barre')
             <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><a href="/boutique">{{ $rubrique }}</a><span aria-hidden="true">›</span><span aria-current="page">{{ $categorie->title }}</span></nav>
             <div class="sec-head">
                 <h1>{{ $categorie->title }}</h1>

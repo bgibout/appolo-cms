@@ -8,7 +8,8 @@
     <h3><a href="{{ $produit->path() }}">{{ $produit->title }}</a></h3>
     @if (filled($produit->chapo))<p>{{ \Appolo\Cms\Support\Texte::resume($produit->chapo, 110) }}</p>@endif
     <p class="pcard-prix">
-        @if ($offre['prix'])<b>{{ $offre['prix'] }}</b>
+        @if ($offre['prix_pro'])<b class="pcard-pro">{{ $offre['prix_pro'] }}</b> <span class="muted">prix pro</span>
+        @elseif ($offre['prix'])<b>{{ $offre['prix'] }}</b>
         @elseif ($offre['abonnement'])<b>{{ $offre['abonnement']['mensualite'] }} / mois</b> <span class="muted">avec abonnement</span>
         @else<span class="muted">Prix professionnel</span>@endif
     </p>
