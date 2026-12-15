@@ -46,6 +46,26 @@ class MediaUsage
         return $found;
     }
 
+    /** @return list<int> identifiants de tous les médias employés (pages, guides, réalisations, menus, réglages) */
+    public static function idsEmployes(): array
+    {
+        $ids = [];
+        foreach (Page::query()->get(['blocks', 'seo']) as $page) {
+            array_push($ids, ...self::ids(['blocks' => $page->blocks, 'seo' => $page->seo]));
+        }
+        foreach ([Guide::class, Realisation::class] as $modele) {
+            foreach ($modele::query()->get(['cover_media', 'blocks', 'seo']) as $c) {
+                array_push($ids, ...self::ids(['cover_media' => $c->cover_media, 'blocks' => $c->blocks, 'seo' => $c->seo]));
+            }
+        }
+        foreach (Menu::query()->get() as $menu) {
+            array_push($ids, ...self::ids($menu->items ?? []));
+        }
+        array_push($ids, ...self::ids(Setting::values()));
+
+        return array_values(array_unique($ids));
+    }
+
     /** @return list<int> identifiants de médias trouvés dans une structure de blocs */
     public static function ids(mixed $data): array
     {

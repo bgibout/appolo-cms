@@ -41,7 +41,7 @@ class CmsPanelProvider extends PanelProvider
             ->discoverResources(in: $dir.'/Filament/Resources', for: 'Appolo\\Cms\\Filament\\Resources')
             ->discoverPages(in: $dir.'/Filament/Pages', for: 'Appolo\\Cms\\Filament\\Pages')
             ->pages([Dashboard::class])
-            ->widgets([AccountWidget::class])
+            ->widgets([AccountWidget::class, Widgets\ATraiter::class, Widgets\EtatDuSite::class])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
