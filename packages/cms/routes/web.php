@@ -6,6 +6,7 @@ use Appolo\Cms\Http\Controllers\DiagnosticController;
 use Appolo\Cms\Http\Controllers\EspaceProController;
 use Appolo\Cms\Http\Controllers\GuideController;
 use Appolo\Cms\Http\Controllers\PageController;
+use Appolo\Cms\Http\Controllers\PanierController;
 use Appolo\Cms\Http\Controllers\RealisationController;
 use Appolo\Cms\Http\Controllers\SanteController;
 use Appolo\Cms\Http\Controllers\SitemapController;
@@ -31,6 +32,17 @@ Route::get('/realisations/{slug}', [RealisationController::class, 'show'])->wher
 
 // Rubrique Boutique, si le module est activé : catégories et fiches produits, prix et stock lus dans APPOLO Gestion.
 Route::get('/boutique', [BoutiqueController::class, 'index'])->name('boutique.index');
+// Panier, commande et paiement (avant les catégories : ces adresses ne sont pas des catégories).
+Route::controller(PanierController::class)->prefix('boutique')->name('boutique.')->group(function () {
+    Route::get('/panier', 'panier')->name('panier');
+    Route::post('/panier', 'changer')->name('panier.changer');
+    Route::post('/panier/ajouter', 'ajouter')->name('panier.ajouter');
+    Route::get('/commande', 'commande')->name('commande');
+    Route::post('/commande', 'commander')->middleware('throttle:boutique-paiement')->name('commander');
+    Route::get('/commande/{numero}', 'suivi')->where('numero', 'W[0-9]{6}-[A-Z0-9]{8}')->name('suivi');
+    Route::get('/abonnement/{produit}', 'abonnement')->where('produit', '[a-z0-9-]+')->name('abonnement');
+    Route::post('/abonnement/{produit}', 'souscrire')->where('produit', '[a-z0-9-]+')->middleware('throttle:boutique-paiement')->name('souscrire');
+});
 Route::get('/boutique/{categorie}', [BoutiqueController::class, 'categorie'])->where('categorie', '[a-z0-9-]+')->name('boutique.categorie');
 Route::get('/boutique/{categorie}/{produit}', [BoutiqueController::class, 'produit'])->where(['categorie' => '[a-z0-9-]+', 'produit' => '[a-z0-9-]+'])->name('boutique.produit');
 

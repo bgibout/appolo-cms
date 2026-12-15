@@ -47,8 +47,19 @@
                             <p @class(['fiche-stock', 'ok' => $offre['disponible']])>{{ $offre['stock'] }}</p>
                             @if ($offre['sous_reserve'])<p class="muted"><small>Prix sous réserve : mise à jour en cours.</small></p>@endif
                         @endif
+                        @if (empty($preview) && $offre['connu'] && $offre['abonnement'])
+                            <p><a class="btn p" href="{{ route('boutique.abonnement', $produit->slug) }}">Souscrire</a></p>
+                        @elseif (empty($preview) && $offre['connu'] && $offre['disponible'] && ($offre['prix'] || $offre['prix_pro']))
+                            <form class="fiche-achat" method="post" action="{{ route('boutique.panier.ajouter') }}">
+                                @csrf
+                                <input type="hidden" name="sku" value="{{ $produit->sku }}">
+                                <label for="fiche-qte">Quantité</label>
+                                <input id="fiche-qte" type="number" name="quantite" value="1" min="1" max="{{ \Appolo\Cms\Boutique\Panier::QUANTITE_MAX }}" inputmode="numeric">
+                                <button class="btn p" type="submit">Ajouter au panier</button>
+                            </form>
+                        @endif
                         @if (filled($lien = \Appolo\Cms\Models\Setting::get('boutique_lien_commande')))
-                            <p><a class="btn p" href="{{ $lien }}">Commander</a></p>
+                            <p class="fiche-question"><a href="{{ $lien }}">Une question ? Nous contacter</a></p>
                         @endif
                     </div>
 

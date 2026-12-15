@@ -49,8 +49,10 @@ class Modules extends PageDeReglages
                         'Dans la gestion : Applications SaaS › l\'application du site, case « Boutique en ligne » cochée. Le jeton s\'y affiche une seule fois.'),
                     ...self::champSecret('boutique_webhook_secret', 'Secret des webhooks',
                         'Dans la gestion, même application : adresse du webhook à saisir '.url('/_cms/boutique/webhook').', puis le secret affiché ici. Les comptes pros s\'ouvrent à la validation.'),
-                    TextInput::make('boutique_lien_commande')->label('Lien du bouton « Commander »')->maxLength(255)
-                        ->helperText('En attendant le panier en ligne : la page de contact, par exemple. Vide : pas de bouton.'),
+                    TextInput::make('boutique_lien_commande')->label('Lien « Une question ? »')->maxLength(255)
+                        ->helperText('Sous le bouton d\'achat de chaque fiche : la page de contact, par exemple. Vide : pas de lien.'),
+                    TextInput::make('boutique_cgv')->label('Page des conditions générales de vente')->maxLength(255)
+                        ->helperText('Acceptation exigée avant chaque paiement (rétractation de 14 jours pour les particuliers, engagement des abonnements).'),
                     TextInput::make('boutique_mention_pro')->label('Mention des produits réservés aux pros')->maxLength(200),
                     Actions::make([Action::make('testerBoutique')->label('Tester la liaison avec la gestion')->icon(Heroicon::OutlinedBolt)->color('gray')
                         ->action(fn () => $this->testerBoutique())])->columnSpanFull(),

@@ -56,7 +56,8 @@ class ProduitCategorieResource extends Resource
                     }
                 }),
             TextInput::make('slug')->label('Adresse')->prefix('/boutique/')->required()->maxLength(80)
-                ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true),
+                ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true)
+                ->notIn(['panier', 'commande', 'abonnement'])->validationMessages(['not_in' => 'Adresse réservée par la boutique.']),
             Textarea::make('chapo')->label('Présentation')->rows(3)->maxLength(400)->columnSpanFull(),
             Fields::media('cover_media', 'Image'),
             Toggle::make('active')->label('Visible sur le site')->default(true)->inline(false),

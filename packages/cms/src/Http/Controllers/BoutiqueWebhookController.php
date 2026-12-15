@@ -3,8 +3,10 @@
 namespace Appolo\Cms\Http\Controllers;
 
 use Appolo\Cms\Boutique\ComptesGestion;
+use Appolo\Cms\Boutique\Confirmation;
 use Appolo\Cms\Mail\Boutique\CompteDecide;
 use Appolo\Cms\Models\ClientBoutique;
+use Appolo\Cms\Models\Commande;
 use Appolo\Cms\Models\Produit;
 use Appolo\Cms\Support\Integrations;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +17,8 @@ use Illuminate\Support\Facades\Mail;
 /**
  * Événements de la gestion (docs/API-SAAS.md, « Webhooks ») : signature HMAC de « horodatage.corps » vérifiée sur le
  * corps brut, 5 minutes de tolérance, un même événement traité une seule fois. account.accepted / account.refused
- * ouvrent ou ferment le compte pro et préviennent le client ; les autres événements sont acceptés sans suite (lot B4).
+ * ouvrent ou ferment le compte pro et préviennent le client ; order.created confirme une commande payée (panier ou
+ * borne) ; les autres événements sont acceptés sans suite.
  */
 class BoutiqueWebhookController
 {
@@ -39,6 +42,14 @@ class BoutiqueWebhookController
             $client = ClientBoutique::query()->where('cle', (string) ($compte['id'] ?? ''))->first();
             if ($client && ComptesGestion::appliquer($client, $compte)) {
                 Mail::to($client->email)->send(new CompteDecide($client));
+            }
+        }
+
+        if ($evenement === 'order.created') {
+            $etat = (array) $request->json('order');
+            $commande = Commande::query()->where('numero', (string) ($etat['id'] ?? ''))->first();
+            if ($commande) {
+                Confirmation::appliquer($commande, $etat);
             }
         }
 

@@ -2,6 +2,7 @@
 @if (empty($preview))
     @php($client = \Appolo\Cms\Boutique\Offre::clientConnecte())
     <p class="boutique-barre">
+        @if ($nombre = \Appolo\Cms\Boutique\Panier::nombre())<a href="{{ route('boutique.panier') }}">Panier ({{ $nombre }})</a>@endif
         @if ($client)
             <span>{{ $client->societe }}{{ $client->estPro() ? ' · prix pros' : ' · compte en cours de validation' }}</span><a href="{{ route('espace-pro') }}">Mon compte</a>
         @else

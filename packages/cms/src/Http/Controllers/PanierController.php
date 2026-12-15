@@ -1,0 +1,347 @@
+<?php
+
+namespace Appolo\Cms\Http\Controllers;
+
+use Appolo\Cms\Boutique\CommandesGestion;
+use Appolo\Cms\Boutique\Confirmation;
+use Appolo\Cms\Boutique\GestionIndisponible;
+use Appolo\Cms\Boutique\Offre;
+use Appolo\Cms\Boutique\Panier;
+use Appolo\Cms\Models\ClientBoutique;
+use Appolo\Cms\Models\Commande;
+use Appolo\Cms\Models\Produit;
+use Appolo\Cms\Models\Setting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Panier, commande et paiement de la boutique. Le site n'envoie à la gestion que des codes et des quantités ; elle
+ * calcule prix, port et totaux, ouvre la page de paiement Stripe et crée la commande une fois le paiement reçu.
+ * Borne avec abonnement : souscription à part, réservée aux entreprises (SIRET actif). Pages non indexées.
+ */
+class PanierController
+{
+    /** Délai pendant lequel la page de retour se recharge seule en attendant la confirmation du paiement. */
+    private const ATTENTE_MINUTES = 3;
+
+    public function panier(Request $request): Response
+    {
+        $this->module();
+        Panier::nettoyer();
+        [$devis, $erreurs] = $this->devis();
+
+        return $this->vue('panier', 'Mon panier', [
+            'devis' => $devis,
+            'erreurs' => $erreurs,
+            'fiches' => Produit::query()->whereIn('sku', array_keys(Panier::lignes()))->with('categorie')->get()->keyBy('sku'),
+            'annule' => $request->boolean('annule'),
+        ]);
+    }
+
+    public function ajouter(Request $request): RedirectResponse
+    {
+        $this->module();
+        $donnees = $request->validate(['sku' => ['required', 'string', 'max:60'], 'quantite' => ['nullable', 'integer', 'min:1', 'max:'.Panier::QUANTITE_MAX]]);
+        $produit = Produit::enVente(Produit::query()->where('sku', $donnees['sku']))->first();
+        $offre = $produit ? Offre::pour($produit) : null;
+        abort_unless($offre && $offre['abonnement'] === null && ($offre['prix'] || $offre['prix_pro']), 404);
+        Panier::ajouter($produit->sku, (int) ($donnees['quantite'] ?? 1));
+
+        return redirect()->route('boutique.panier')->with('statut', $produit->title.' ajouté au panier.');
+    }
+
+    public function changer(Request $request): RedirectResponse
+    {
+        $this->module();
+        foreach ((array) $request->input('quantites', []) as $sku => $quantite) {
+            Panier::changer((string) $sku, (int) $quantite);
+        }
+        if (filled($retirer = $request->input('retirer'))) {
+            Panier::changer((string) $retirer, 0);
+        }
+
+        return redirect()->route('boutique.panier');
+    }
+
+    public function commande(): Response
+    {
+        $this->module();
+        Panier::nettoyer();
+        if (! Panier::lignes()) {
+            return redirect()->route('boutique.panier');
+        }
+        [$devis, $erreurs] = $this->devis();
+        if (! $devis) {
+            return redirect()->route('boutique.panier');
+        }
+
+        return $this->vue('commande', 'Ma commande', ['devis' => $devis, 'client' => Offre::clientConnecte()]);
+    }
+
+    public function commander(Request $request): RedirectResponse
+    {
+        $this->module();
+        Panier::nettoyer();
+        abort_unless(Panier::lignes(), 404);
+        $client = Offre::clientConnecte();
+        $pro = $client?->estPro();
+        $donnees = $request->validate([
+            ...$pro ? [] : self::reglesClient(),
+            ...self::reglesLivraison(),
+            'cgv' => ['accepted'],
+        ], self::messages(), self::attributs());
+
+        $commande = Commande::create([
+            'type' => Commande::PANIER, 'client_id' => $client?->id,
+            'email' => $pro ? $client->email : $donnees['email'],
+            'nom' => $pro ? $client->nomComplet() : trim($donnees['prenom'].' '.$donnees['nom']),
+            'lignes' => self::lignesNommees(),
+        ]);
+        $payload = [
+            'items' => Panier::pourGestion(),
+            'success_url' => route('boutique.suivi', $commande->numero),
+            'cancel_url' => route('boutique.panier', ['annule' => 1]),
+            'delivery' => self::livraison($donnees, $pro ? $client : null),
+            ...$pro ? ['account_id' => $client->cle] : ['customer' => self::client($donnees)],
+        ];
+
+        return $this->versStripe($commande, fn () => CommandesGestion::payer($commande, $payload), 'boutique.commande');
+    }
+
+    public function abonnement(string $produit): Response
+    {
+        $this->module();
+        $fiche = $this->produitAbonnement($produit);
+
+        return $this->vue('abonnement', 'Souscrire : '.$fiche->title, ['produit' => $fiche, 'offre' => Offre::pour($fiche), 'client' => Offre::clientConnecte()]);
+    }
+
+    public function souscrire(Request $request, string $produit): RedirectResponse
+    {
+        $this->module();
+        $fiche = $this->produitAbonnement($produit);
+        $client = Offre::clientConnecte();
+        $pro = $client?->estPro();
+        $request->merge(['siret' => preg_replace('/\D/', '', (string) $request->input('siret'))]);
+        $donnees = $request->validate([
+            ...$pro ? [] : [
+                'siret' => ['required', 'digits:14'],
+                'societe' => ['required', 'string', 'max:190'],
+                'prenom' => ['required', 'string', 'max:100'],
+                'nom' => ['required', 'string', 'max:100'],
+                'email' => ['required', 'email', 'max:190'],
+                'telephone' => ['required', 'string', 'max:30'],
+            ],
+            ...self::reglesLivraison(),
+            'cgv' => ['accepted'],
+            'engagement' => ['accepted'],
+        ], self::messages() + ['engagement.accepted' => 'Merci de confirmer l\'engagement de l\'abonnement.'], self::attributs());
+
+        $commande = Commande::create([
+            'type' => Commande::ABONNEMENT, 'client_id' => $client?->id,
+            'email' => $pro ? $client->email : $donnees['email'],
+            'nom' => $pro ? $client->nomComplet() : trim($donnees['prenom'].' '.$donnees['nom']),
+            'lignes' => [['sku' => $fiche->sku, 'label' => $fiche->title, 'quantity' => 1]],
+        ]);
+        $payload = [
+            'sku' => $fiche->sku,
+            'success_url' => route('boutique.suivi', $commande->numero),
+            'cancel_url' => route('boutique.abonnement', $fiche->slug),
+            'delivery' => self::livraison($donnees + ['type' => 'entreprise'], $pro ? $client : null),
+            ...$pro ? ['account_id' => $client->cle] : ['customer' => [
+                'external_id' => CommandesGestion::identifiantVisiteur($donnees['email'], $donnees['siret']),
+                'name' => $donnees['societe'], 'company_name' => $donnees['societe'], 'siret' => $donnees['siret'],
+                'first_name' => $donnees['prenom'], 'last_name' => $donnees['nom'], 'email' => $donnees['email'], 'phone' => $donnees['telephone'],
+            ]],
+        ];
+
+        return $this->versStripe($commande, fn () => CommandesGestion::souscrire($commande, $payload), 'boutique.abonnement', [$fiche->slug]);
+    }
+
+    /** Retour du paiement : état relu dans la gestion (jamais sur la foi du navigateur). */
+    public function suivi(Request $request, string $numero): Response
+    {
+        $this->module();
+        $commande = Commande::query()->where('numero', $numero)->firstOrFail();
+        $client = Offre::clientConnecte();
+        abort_unless(in_array($commande->numero, (array) $request->session()->get('boutique.commandes', []), true)
+            || ($client && $commande->client_id === $client->id), 404);
+        if (! $commande->estPayee()) {
+            try {
+                if ($etat = CommandesGestion::etat($commande)) {
+                    $commande = Confirmation::appliquer($commande, $etat);
+                }
+            } catch (GestionIndisponible $e) {
+                report($e);
+            }
+        }
+        if ($commande->estPayee() && $commande->type === Commande::PANIER) {
+            Panier::vider();
+        }
+        $attente = $commande->statut === Commande::A_PAYER && $commande->created_at->gt(now()->subMinutes(self::ATTENTE_MINUTES + 30));
+
+        return $this->vue('suivi', $commande->estPayee() ? 'Merci pour votre commande' : 'Votre commande', [
+            'commande' => $commande,
+            'rafraichir' => $attente && $commande->updated_at->gt(now()->subMinutes(self::ATTENTE_MINUTES)) ? 5 : null,
+        ]);
+    }
+
+    /** @param  callable(): array{url: string}  $paiement */
+    private function versStripe(Commande $commande, callable $paiement, string $retour, array $parametres = []): RedirectResponse
+    {
+        try {
+            $page = $paiement();
+        } catch (ValidationException $e) {
+            $commande->delete();
+            throw $e;
+        } catch (GestionIndisponible $e) {
+            report($e);
+            $commande->delete();
+
+            return redirect()->route($retour, $parametres)->withInput()
+                ->withErrors(['gestion' => 'Le paiement en ligne est momentanément indisponible : réessayez dans quelques minutes.']);
+        }
+        if (filled($page['amount_ttc'] ?? null)) {
+            $commande->forceFill(['montant_ttc' => $page['amount_ttc']])->save();
+        }
+        session()->push('boutique.commandes', $commande->numero);
+
+        return redirect()->away((string) $page['url']);
+    }
+
+    /** @return list<array{sku: string, label: string, quantity: int}> lignes du panier avec le nom des fiches */
+    private static function lignesNommees(): array
+    {
+        $titres = Produit::query()->whereIn('sku', array_keys(Panier::lignes()))->pluck('title', 'sku');
+
+        return array_map(fn (array $l) => $l + ['label' => (string) ($titres[$l['sku']] ?? $l['sku'])], Panier::pourGestion());
+    }
+
+    /** @return array{0: ?array, 1: list<string>} devis de la gestion, ou erreurs à montrer */
+    private function devis(): array
+    {
+        if (! Panier::lignes()) {
+            return [null, []];
+        }
+        try {
+            return [CommandesGestion::devis(Panier::pourGestion(), Offre::clientConnecte()), []];
+        } catch (ValidationException $e) {
+            return [null, $e->validator->errors()->all()];
+        } catch (GestionIndisponible $e) {
+            report($e);
+
+            return [null, ['Prix momentanément indisponibles : réessayez dans quelques minutes.']];
+        }
+    }
+
+    private function produitAbonnement(string $slug): Produit
+    {
+        $produit = Produit::enVente(Produit::query()->where('slug', $slug))->first();
+        abort_unless($produit && ! empty($produit->article()['subscription']), 404);
+
+        return $produit;
+    }
+
+    private function module(): void
+    {
+        abort_unless(Produit::active(), 404);
+    }
+
+    /** @return array<string, list<mixed>> acheteur sans compte pro validé : particulier ou entreprise */
+    private static function reglesClient(): array
+    {
+        return [
+            'type' => ['required', 'in:particulier,entreprise'],
+            'societe' => ['required_if:type,entreprise', 'nullable', 'string', 'max:190'],
+            'siret' => ['nullable', 'regex:/^\d{14}$/'],
+            'prenom' => ['required', 'string', 'max:100'],
+            'nom' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:190'],
+            'telephone' => ['required', 'string', 'max:30'],
+            'adresse' => ['required', 'string', 'max:190'],
+            'adresse2' => ['nullable', 'string', 'max:190'],
+            'code_postal' => ['required', 'regex:/^\d{5}$/'],
+            'ville' => ['required', 'string', 'max:120'],
+        ];
+    }
+
+    /** @return array<string, list<mixed>> livraison en France métropolitaine (autre adresse que celle de facturation au besoin) */
+    private static function reglesLivraison(): array
+    {
+        $autre = request()->boolean('autre_adresse') || request()->routeIs('boutique.souscrire') || Offre::clientConnecte()?->estPro();
+
+        return [
+            'livraison_nom' => [$autre ? 'required' : 'nullable', 'string', 'max:190'],
+            'livraison_adresse' => [$autre ? 'required' : 'nullable', 'string', 'max:190'],
+            'livraison_adresse2' => ['nullable', 'string', 'max:190'],
+            'livraison_code_postal' => [$autre ? 'required' : 'nullable', 'regex:/^(?!(97|98))\d{5}$/'],
+            'livraison_ville' => [$autre ? 'required' : 'nullable', 'string', 'max:120'],
+            'livraison_telephone' => ['nullable', 'string', 'max:30'],
+            'commentaire' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    /** Adresse de livraison : celle saisie à part, sinon l'adresse de facturation de l'acheteur. */
+    private static function livraison(array $d, ?ClientBoutique $pro): array
+    {
+        $aPart = filled($d['livraison_adresse'] ?? null);
+
+        return array_filter([
+            'name' => $aPart ? $d['livraison_nom'] : (filled($d['societe'] ?? null) ? $d['societe'] : trim(($d['prenom'] ?? '').' '.($d['nom'] ?? ''))),
+            'address_line1' => $aPart ? $d['livraison_adresse'] : ($d['adresse'] ?? null),
+            'address_line2' => $aPart ? ($d['livraison_adresse2'] ?? null) : ($d['adresse2'] ?? null),
+            'postal_code' => $aPart ? $d['livraison_code_postal'] : ($d['code_postal'] ?? null),
+            'city' => $aPart ? $d['livraison_ville'] : ($d['ville'] ?? null),
+            'phone' => ($d['livraison_telephone'] ?? null) ?: ($d['telephone'] ?? null) ?: $pro?->telephone,
+            'email' => $pro?->email ?? ($d['email'] ?? null),
+            'comment' => $d['commentaire'] ?? null,
+        ], fn ($v) => filled($v));
+    }
+
+    /** Acheteur sans compte, tel que la gestion le retrouve ou le crée (particulier, ou entreprise par son SIRET). */
+    private static function client(array $d): array
+    {
+        $entreprise = $d['type'] === 'entreprise';
+
+        return array_filter([
+            'external_id' => CommandesGestion::identifiantVisiteur($d['email'], $entreprise ? ($d['siret'] ?? null) : null),
+            'name' => $entreprise ? $d['societe'] : trim($d['prenom'].' '.$d['nom']),
+            'first_name' => $d['prenom'], 'last_name' => $d['nom'],
+            'company_name' => $entreprise ? $d['societe'] : null,
+            'siret' => $entreprise ? ($d['siret'] ?? null) : null,
+            'email' => $d['email'], 'phone' => $d['telephone'],
+            'address_line1' => $d['adresse'], 'address_line2' => $d['adresse2'] ?? null,
+            'postal_code' => $d['code_postal'], 'city' => $d['ville'],
+        ], fn ($v) => filled($v));
+    }
+
+    private static function messages(): array
+    {
+        return [
+            'cgv.accepted' => 'Merci d\'accepter les conditions générales de vente.',
+            'code_postal.regex' => 'Code postal à 5 chiffres.',
+            'livraison_code_postal.regex' => 'Livraison en France métropolitaine seulement (code postal à 5 chiffres).',
+            'siret.regex' => 'Le SIRET compte 14 chiffres.',
+            'societe.required_if' => 'Indiquez la raison sociale.',
+        ];
+    }
+
+    private static function attributs(): array
+    {
+        return ['societe' => 'raison sociale', 'prenom' => 'prénom', 'telephone' => 'téléphone', 'code_postal' => 'code postal',
+            'livraison_nom' => 'nom du destinataire', 'livraison_adresse' => 'adresse de livraison', 'livraison_code_postal' => 'code postal de livraison', 'livraison_ville' => 'ville de livraison'];
+    }
+
+    private function vue(string $vue, string $titre, array $donnees = []): Response
+    {
+        return response()->view('cms::boutique.'.$vue, $donnees + [
+            'titre' => $titre,
+            'rubrique' => (string) Setting::get('boutique_titre'),
+            'title' => $titre.' · '.Setting::siteName(),
+            'canonical' => url('/boutique/panier'),
+            'noindex' => true,
+        ])->withHeaders(['Cache-Control' => 'no-store, private']);
+    }
+}

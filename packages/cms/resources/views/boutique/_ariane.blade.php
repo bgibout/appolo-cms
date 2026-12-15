@@ -1,0 +1,1 @@
+<nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><a href="/boutique">{{ $rubrique }}</a><span aria-hidden="true">›</span><span aria-current="page">{{ $titre }}</span></nav>

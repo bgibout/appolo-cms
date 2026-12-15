@@ -15,6 +15,7 @@ use Appolo\Cms\Console\Commands\Visuels;
 use Appolo\Cms\Filament\CmsPanelProvider;
 use Appolo\Cms\Http\Middleware\CanonicalHost;
 use Appolo\Cms\Models\ClientBoutique;
+use Appolo\Cms\Models\Commande;
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Diagnostic;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -67,6 +68,7 @@ class CmsServiceProvider extends ServiceProvider
         // Espace pro de la boutique : connexions et demandes de compte, SIRET cherché dans SIRENE par la gestion.
         RateLimiter::for('boutique-connexion', fn (Request $request) => [Limit::perMinute(10)->by($request->ip()), Limit::perMinute(5)->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip())]);
         RateLimiter::for('boutique-demande', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+        RateLimiter::for('boutique-paiement', fn (Request $request) => Limit::perHour(20)->by($request->ip()));
         RateLimiter::for('boutique-siret', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
         RateLimiter::for('diagnostics', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
@@ -78,7 +80,7 @@ class CmsServiceProvider extends ServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
             $schedule->command('cms:renvoyer-demandes')->everyFifteenMinutes()->withoutOverlapping();
             // Demandes de plus de trois ans et diagnostics de plus d'un an supprimés (page Confidentialité).
-            $schedule->command('model:prune', ['--model' => [Demande::class, Diagnostic::class]])->daily();
+            $schedule->command('model:prune', ['--model' => [Demande::class, Diagnostic::class, Commande::class]])->daily();
         });
     }
 }

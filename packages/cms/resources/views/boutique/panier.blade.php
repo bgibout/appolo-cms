@@ -1,0 +1,50 @@
+@extends('cms::layouts.site')
+
+@section('content')
+    <section class="sec esp-normal panier">
+        <div class="in">
+            @include('cms::boutique._ariane')
+            <h1>{{ $titre }}</h1>
+            @if (session('statut'))<p class="ep-statut" role="status">{{ session('statut') }}</p>@endif
+            @if ($annule)<p class="ep-etat" role="status">Paiement annulé : votre panier est gardé.</p>@endif
+            @foreach ($erreurs as $erreur)<p class="f-err" role="alert">{{ $erreur }}</p>@endforeach
+
+            @if (! \Appolo\Cms\Boutique\Panier::lignes())
+                <p class="lede">Votre panier est vide.</p>
+                <p><a class="btn s" href="/boutique">Voir la boutique</a></p>
+            @else
+                <form method="post" action="{{ route('boutique.panier.changer') }}" class="panier-form">
+                    @csrf
+                    <div class="ep-table" role="region" aria-label="Articles du panier" tabindex="0">
+                        <table>
+                            <thead><tr><th>Article</th><th class="n">Prix unitaire {{ ($devis['pro'] ?? false) ? 'HT' : 'TTC' }}</th><th>Quantité</th><th class="n">Total HT</th><th><span class="sr">Retirer</span></th></tr></thead>
+                            <tbody>
+                                @foreach (\Appolo\Cms\Boutique\Panier::lignes() as $sku => $quantite)
+                                    @php($ligne = collect($devis['lines'] ?? [])->firstWhere('sku', $sku))
+                                    @php($fiche = $fiches[$sku] ?? null)
+                                    <tr>
+                                        <td>@if ($fiche)<a href="{{ $fiche->path() }}">{{ $fiche->title }}</a>@else{{ $ligne['label'] ?? $sku }}@endif <small class="muted">{{ $sku }}</small></td>
+                                        <td class="n">{{ $ligne ? \Appolo\Cms\Boutique\Offre::euros((string) (($devis['pro'] ?? false) ? $ligne['unit_price_ht'] : $ligne['unit_price_ttc'])) : '—' }}</td>
+                                        <td><label class="sr" for="qte-{{ $loop->index }}">Quantité</label><input id="qte-{{ $loop->index }}" class="panier-qte" type="number" name="quantites[{{ $sku }}]" value="{{ $quantite }}" min="0" max="{{ \Appolo\Cms\Boutique\Panier::QUANTITE_MAX }}" inputmode="numeric"></td>
+                                        <td class="n">{{ $ligne ? \Appolo\Cms\Boutique\Offre::euros((string) $ligne['line_total_ht']) : '—' }}</td>
+                                        <td><button class="lien" type="submit" name="retirer" value="{{ $sku }}">Retirer</button></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><button class="btn s" type="submit">Mettre à jour les quantités</button></p>
+                </form>
+                @if ($devis)
+                    <div class="panier-bas">
+                        <p class="muted">{{ ($devis['pro'] ?? false) ? 'Prix pros HT.' : 'Prix publics TTC.' }} Livraison en France métropolitaine.</p>
+                        <div>
+                            @include('cms::boutique._totaux')
+                            <p><a class="btn p" href="{{ route('boutique.commande') }}">Commander</a></p>
+                        </div>
+                    </div>
+                @endif
+            @endif
+        </div>
+    </section>
+@endsection

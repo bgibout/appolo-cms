@@ -103,6 +103,7 @@ class Setting extends Model
         'boutique_titre' => 'Boutique',
         'boutique_intro' => null,
         'boutique_lien_commande' => '/contact',
+        'boutique_cgv' => '/conditions-generales-de-vente',
         'boutique_mention_pro' => 'Prix réservé aux professionnels : demandez l\'ouverture de votre compte pro.',
     ];
 
