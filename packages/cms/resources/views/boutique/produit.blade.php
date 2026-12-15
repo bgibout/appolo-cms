@@ -40,7 +40,7 @@
                                 <div class="fiche-abonnement">
                                     <p class="t-petit">{{ $offre['abonnement']['libelle'] }}</p>
                                     <p class="fiche-prix">{{ $offre['abonnement']['mensualite'] }}<small> / mois</small></p>
-                                    <p class="muted">{{ $offre['abonnement']['entree'] }} à la commande, engagement de {{ $offre['abonnement']['engagement'] }} mois puis sans engagement. Réservé aux entreprises.</p>
+                                    <p class="muted">{{ $offre['abonnement']['entree'] }} à la commande, {{ $offre['abonnement']['engagement'] ? 'engagement de '.$offre['abonnement']['engagement'].' mois puis sans engagement' : 'sans engagement, résiliable chaque mois' }}. Réservé aux entreprises.</p>
                                 </div>
                             @endif
                             @if ($offre['mention_pro'])<p class="fiche-pro">{{ $offre['mention_pro'] }}</p><p><a href="{{ route('espace-pro') }}">Se connecter ou demander un compte pro</a></p>@endif

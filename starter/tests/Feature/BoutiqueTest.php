@@ -96,6 +96,16 @@ class BoutiqueTest extends TestCase
             ->assertDontSee('Prix réservé aux professionnels');
     }
 
+    public function test_abonnement_sans_engagement(): void
+    {
+        $catalogue = $this->catalogue();
+        $catalogue['products'][2]['subscription']['term_months'] = null;
+        Http::fake(['gestion.test/api/v1/boutique/catalogue' => Http::response($catalogue)]);
+        $this->produit(['sku' => 'BORNE-ABO', 'title' => 'Borne ethylia', 'slug' => 'borne']);
+
+        $this->get('/boutique/ethylotests/borne')->assertOk()->assertSee('sans engagement, résiliable chaque mois')->assertDontSee('engagement de');
+    }
+
     public function test_seuls_les_produits_publies_et_vendus_par_la_gestion_sont_en_ligne(): void
     {
         $this->gestion();

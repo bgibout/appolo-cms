@@ -93,7 +93,7 @@ class ProduitResource extends Resource
         $morceaux = array_filter([
             $offre['prix'] ? 'Prix public '.$offre['prix'] : 'Réservé aux pros',
             'prix pro '.Offre::euros((string) ($article['pro_price_ht'] ?? '0')).' HT',
-            $offre['abonnement'] ? 'abonnement '.$offre['abonnement']['mensualite'].' / mois, entrée '.$offre['abonnement']['entree'].', '.$offre['abonnement']['engagement'].' mois' : null,
+            $offre['abonnement'] ? 'abonnement '.$offre['abonnement']['mensualite'].' / mois, entrée '.$offre['abonnement']['entree'].', '.($offre['abonnement']['engagement'] ? $offre['abonnement']['engagement'].' mois d\'engagement' : 'sans engagement') : null,
             'disponible : '.(int) ($article['available'] ?? 0),
         ]);
 

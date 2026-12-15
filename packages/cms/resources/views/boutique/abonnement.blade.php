@@ -23,7 +23,7 @@
                         @include('cms::boutique._champ', ['nom' => 'telephone', 'libelle' => 'Téléphone', 'type' => 'tel', 'auto' => 'tel', 'requis' => true, 'valeur' => $client?->telephone])
                     @endif
                     @include('cms::boutique._livraison', ['toujours' => true, 'nomLivraison' => $client?->societe, 'telephone' => $client?->telephone])
-                    <label @class(['consent', 'err' => $errors->has('engagement')])><input type="checkbox" name="engagement" value="1" required @checked(old('engagement'))> <span>Je souscris un abonnement de {{ $a['mensualite'] }} par mois, engagé {{ $a['engagement'] }} mois puis sans engagement (préavis d'un mois), prélevé chaque mois par carte ou prélèvement SEPA.@if ($errors->has('engagement'))<small class="e">{{ $errors->first('engagement') }}</small>@endif</span></label>
+                    <label @class(['consent', 'err' => $errors->has('engagement')])><input type="checkbox" name="engagement" value="1" required @checked(old('engagement'))> <span>Je souscris un abonnement de {{ $a['mensualite'] }} par mois, {{ $a['engagement'] ? 'engagé '.$a['engagement'].' mois puis sans engagement' : 'sans engagement' }} (préavis d'un mois), prélevé chaque mois par carte ou prélèvement SEPA.@if ($errors->has('engagement'))<small class="e">{{ $errors->first('engagement') }}</small>@endif</span></label>
                     @include('cms::boutique._cgv')
                     <button class="btn p" type="submit">Souscrire et payer</button>
                     <p class="w muted">Paiement sécurisé par Stripe. Vous revenez ensuite sur ce site.</p>
@@ -34,7 +34,7 @@
                     <dl class="panier-totaux">
                         <div><dt>À la commande</dt><dd>{{ $a['entree'] }}</dd></div>
                         <div><dt>Puis chaque mois</dt><dd>{{ $a['mensualite'] }}</dd></div>
-                        <div><dt>Engagement</dt><dd>{{ $a['engagement'] }} mois</dd></div>
+                        <div><dt>Engagement</dt><dd>{{ $a['engagement'] ? $a['engagement'].' mois' : 'Sans engagement' }}</dd></div>
                     </dl>
                     <p class="muted">La livraison et la première mensualité sont payées avec les frais d'entrée. Montants TTC sur la page de paiement.</p>
                 </aside>
