@@ -8,7 +8,7 @@
             @include('cms::boutique._ariane')
             <h1>{{ $titre }}</h1>
             <div class="commande">
-                <form class="f ep-form ep-large" method="post" action="{{ route('boutique.souscrire', $produit->slug) }}" data-siret="{{ url('/espace-pro/siret') }}" novalidate>
+                <form class="f ep-form ep-large" method="post" action="{{ route('boutique.souscrire', [$produit->slug, ...($offre['sku'] !== $produit->sku ? ['formule' => $offre['sku']] : [])]) }}" data-siret="{{ url('/espace-pro/siret') }}" novalidate>
                     @csrf
                     @if ($errors->any())<p class="f-err w" role="alert">{{ $errors->first('gestion') ?: 'Vérifiez les champs signalés ci-dessous.' }}</p>@endif
                     @if ($pro)

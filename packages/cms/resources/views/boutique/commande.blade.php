@@ -15,6 +15,13 @@
                         @include('cms::boutique._livraison', ['toujours' => true, 'nomLivraison' => $client->societe, 'telephone' => $client->telephone])
                     @else
                         <h2 class="w">Vos coordonnées</h2>
+                        @if ($entreprises ?? false)
+                            {{-- Article vendu aux entreprises seulement : SIRET d'un établissement en activité, contrôlé par la gestion. --}}
+                            <input type="hidden" name="type" value="entreprise">
+                            <p class="w ep-etat">Votre panier compte un article réservé aux entreprises : indiquez votre raison sociale et votre SIRET.</p>
+                            @include('cms::boutique._champ', ['nom' => 'societe', 'libelle' => 'Raison sociale', 'auto' => 'organization', 'requis' => true, 'valeur' => $client?->societe])
+                            @include('cms::boutique._champ', ['nom' => 'siret', 'libelle' => 'SIRET', 'requis' => true, 'attrs' => 'inputmode="numeric" maxlength="17"', 'valeur' => $client?->siret])
+                        @else
                         <fieldset class="w choix-type">
                             <legend>Vous commandez</legend>
                             <label><input type="radio" name="type" value="particulier" @checked(old('type', 'particulier') === 'particulier')> en tant que particulier</label>
@@ -22,6 +29,7 @@
                         </fieldset>
                         @include('cms::boutique._champ', ['nom' => 'societe', 'libelle' => 'Raison sociale (entreprise)', 'auto' => 'organization', 'valeur' => $client?->societe])
                         @include('cms::boutique._champ', ['nom' => 'siret', 'libelle' => 'SIRET (entreprise, facultatif)', 'attrs' => 'inputmode="numeric" maxlength="14"', 'valeur' => $client?->siret])
+                        @endif
                         @include('cms::boutique._champ', ['nom' => 'prenom', 'libelle' => 'Prénom', 'auto' => 'given-name', 'requis' => true, 'valeur' => $client?->prenom])
                         @include('cms::boutique._champ', ['nom' => 'nom', 'libelle' => 'Nom', 'auto' => 'family-name', 'requis' => true, 'valeur' => $client?->nom])
                         @include('cms::boutique._champ', ['nom' => 'email', 'libelle' => 'Adresse e-mail', 'type' => 'email', 'auto' => 'email', 'requis' => true, 'valeur' => $client?->email])
@@ -33,7 +41,7 @@
                         @include('cms::boutique._champ', ['nom' => 'ville', 'libelle' => 'Ville', 'auto' => 'billing address-level2', 'requis' => true])
                         @include('cms::boutique._livraison')
                     @endif
-                    @include('cms::boutique._cgv', ['note' => $pro ? '' : ' Particuliers : droit de rétractation de 14 jours après la réception.'])
+                    @include('cms::boutique._cgv', ['note' => $pro || ($entreprises ?? false) ? '' : ' Particuliers : droit de rétractation de 14 jours après la réception.'])
                     <button class="btn p" type="submit">Payer par carte</button>
                     <p class="w muted">Paiement sécurisé par Stripe. Vous revenez ensuite sur ce site.</p>
                 </form>

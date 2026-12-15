@@ -5,6 +5,9 @@
     <div class="in">
         <a class="logo" href="{{ url('/') }}" aria-label="{{ \Appolo\Cms\Models\Setting::siteName() }}, accueil">@include('cms::partials.logo')</a>
         <div class="h-act">
+            @if (\Appolo\Cms\Models\Produit::active() && ($nombrePanier = \Appolo\Cms\Boutique\Panier::nombre()))
+                <a class="ghost h-panier" href="{{ route('boutique.panier') }}" aria-label="Panier, {{ $nombrePanier }} article{{ $nombrePanier > 1 ? 's' : '' }}">Panier <span class="pastille">{{ $nombrePanier }}</span></a>
+            @endif
             @foreach ($actions as $item)
                 <a @class(['btn p sm' => $item['bouton'], 'ghost' => ! $item['bouton']]) href="{{ $item['url'] }}" @if ($item['nouvel_onglet']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a>
             @endforeach

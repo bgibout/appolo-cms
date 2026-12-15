@@ -19,12 +19,13 @@ class Produit extends Model
 {
     protected $table = 'boutique_produits';
 
-    protected $fillable = ['sku', 'title', 'slug', 'categorie_id', 'chapo', 'photos', 'caracteristiques', 'blocks', 'en_avant', 'ordre', 'status', 'published_at', 'seo'];
+    protected $fillable = ['sku', 'title', 'slug', 'categorie_id', 'chapo', 'photos', 'caracteristiques', 'blocks', 'en_avant', 'ordre', 'status', 'published_at', 'seo', 'marque', 'conditionnement', 'unite', 'formules'];
 
     protected function casts(): array
     {
         return ['blocks' => BlocksCast::class, 'photos' => 'array', 'caracteristiques' => 'array', 'seo' => 'array',
-            'published_at' => 'datetime', 'categorie_id' => 'integer', 'ordre' => 'integer', 'en_avant' => 'boolean'];
+            'published_at' => 'datetime', 'categorie_id' => 'integer', 'ordre' => 'integer', 'en_avant' => 'boolean',
+            'formules' => 'array', 'conditionnement' => 'integer'];
     }
 
     protected static function booted(): void
@@ -83,6 +84,52 @@ class Produit extends Model
     public function article(): ?array
     {
         return CatalogueGestion::article($this->sku);
+    }
+
+    /**
+     * Formules de la fiche (achat, abonnement…) : articles de la gestion présentés côte à côte, dans l'ordre saisi.
+     * Seules celles que la gestion propose sont gardées. Sans formule saisie : aucune (la fiche vend son propre code).
+     *
+     * @return list<array{sku: string, titre: string, points: list<string>}>
+     */
+    public function formulesListe(): array
+    {
+        $articles = CatalogueGestion::articles();
+
+        return array_values(array_filter(array_map(fn ($f) => [
+            'sku' => trim((string) ($f['sku'] ?? '')),
+            'titre' => trim((string) ($f['titre'] ?? '')),
+            'points' => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) ($f['points'] ?? '')) ?: []), 'filled')),
+        ], (array) $this->formules), fn (array $f) => $f['sku'] !== '' && isset($articles[$f['sku']])));
+    }
+
+    /** @return array<string, string> codes vendus par cette fiche (le sien et ceux de ses formules) => intitulé */
+    public function codes(): array
+    {
+        $codes = [$this->sku => $this->title];
+        foreach ((array) $this->formules as $f) {
+            if (filled($f['sku'] ?? null)) {
+                $codes[trim((string) $f['sku'])] = filled($f['titre'] ?? null) ? $this->title.' · '.trim((string) $f['titre']) : $this->title;
+            }
+        }
+
+        return $codes;
+    }
+
+    /** Fiche en vente qui propose ce code, en propre ou parmi ses formules. */
+    public static function parCode(string $sku): ?self
+    {
+        return self::enVente()->first(fn (Produit $p) => array_key_exists($sku, $p->codes()));
+    }
+
+    /** « Carton de 30 éthylotests », ou null pour un article vendu à l'unité. */
+    public function conditionnementLibelle(): ?string
+    {
+        if ((int) $this->conditionnement < 2) {
+            return null;
+        }
+
+        return 'Lot de '.$this->conditionnement.' '.(filled($this->unite) ? $this->unite : 'unités');
     }
 
     public function path(): string

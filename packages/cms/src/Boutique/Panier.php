@@ -52,8 +52,31 @@ class Panier
     /** Retire ce qui n'est plus en vente (fiche dépubliée, article retiré de la gestion, offre avec abonnement). */
     public static function nettoyer(): void
     {
-        $enVente = Produit::enVente()->filter(fn (Produit $p) => empty($p->article()['subscription']))->pluck('sku')->all();
-        session([self::CLE => array_intersect_key(self::lignes(), array_flip($enVente))]);
+        session([self::CLE => array_intersect_key(self::lignes(), self::codesEnVente())]);
+    }
+
+    /** @return array<string, string> codes qui entrent dans un panier (fiches en vente et leurs formules, hors abonnement) => intitulé */
+    public static function codesEnVente(): array
+    {
+        $articles = CatalogueGestion::articles();
+        $codes = [];
+        foreach (Produit::enVente() as $produit) {
+            foreach ($produit->codes() as $sku => $titre) {
+                if (isset($articles[$sku]) && empty($articles[$sku]['subscription'])) {
+                    $codes[$sku] ??= $titre;
+                }
+            }
+        }
+
+        return $codes;
+    }
+
+    /** Le panier compte un article vendu aux entreprises seulement (SIRET actif exigé à la commande). */
+    public static function entreprisesSeulement(): bool
+    {
+        $articles = CatalogueGestion::articles();
+
+        return collect(array_keys(self::lignes()))->contains(fn (string $sku) => ! empty($articles[$sku]['business_only']));
     }
 
     /** @return list<array{sku: string, quantity: int}> lignes au format de l'API de la gestion */

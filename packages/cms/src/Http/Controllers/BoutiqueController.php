@@ -121,7 +121,7 @@ class BoutiqueController
             'sku' => $produit->sku,
             'gtin13' => preg_match('/^\d{13}$/', (string) ($produit->article()['ean'] ?? '')) ? $produit->article()['ean'] : null,
             'image' => $images ?: null,
-            'brand' => ['@type' => 'Brand', 'name' => Setting::siteName()],
+            'brand' => ['@type' => 'Brand', 'name' => filled($produit->marque) ? $produit->marque : Setting::siteName()],
             'url' => $produit->url(),
             'offers' => $offre['prix_ttc'] !== null ? [
                 '@type' => 'Offer',

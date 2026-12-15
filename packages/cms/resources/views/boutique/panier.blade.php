@@ -23,7 +23,7 @@
                                     @php($ligne = collect($devis['lines'] ?? [])->firstWhere('sku', $sku))
                                     @php($fiche = $fiches[$sku] ?? null)
                                     <tr>
-                                        <td>@if ($fiche)<a href="{{ $fiche->path() }}">{{ $fiche->title }}</a>@else{{ $ligne['label'] ?? $sku }}@endif <small class="muted">{{ $sku }}</small></td>
+                                        <td>@if ($fiche)<a href="{{ $fiche->path() }}">{{ $fiche->codes()[$sku] ?? $fiche->title }}</a>@if ($lot = $fiche->conditionnementLibelle())<br><small>{{ $lot }}</small>@endif @else{{ $ligne['label'] ?? $sku }}@endif <small class="muted">{{ $sku }}</small></td>
                                         <td class="n">{{ $ligne ? \Appolo\Cms\Boutique\Offre::euros((string) (($devis['pro'] ?? false) ? $ligne['unit_price_ht'] : $ligne['unit_price_ttc'])) : '—' }}</td>
                                         <td><label class="sr" for="qte-{{ $loop->index }}">Quantité</label><input id="qte-{{ $loop->index }}" class="panier-qte" type="number" name="quantites[{{ $sku }}]" value="{{ $quantite }}" min="0" max="{{ \Appolo\Cms\Boutique\Panier::QUANTITE_MAX }}" inputmode="numeric"></td>
                                         <td class="n">{{ $ligne ? \Appolo\Cms\Boutique\Offre::euros((string) $ligne['line_total_ht']) : '—' }}</td>
@@ -37,7 +37,7 @@
                 </form>
                 @if ($devis)
                     <div class="panier-bas">
-                        <p class="muted">{{ ($devis['pro'] ?? false) ? 'Prix pros HT.' : 'Prix publics TTC.' }} Livraison en France métropolitaine.</p>
+                        <p class="muted">{{ ($devis['pro'] ?? false) ? 'Prix pros HT.' : 'Prix publics TTC.' }} Livraison en France métropolitaine.@if ($entreprises ?? false) Ce panier compte un article réservé aux entreprises : SIRET demandé à la commande.@endif</p>
                         <div>
                             @include('cms::boutique._totaux')
                             <p><a class="btn p" href="{{ route('boutique.commande') }}">Commander</a></p>

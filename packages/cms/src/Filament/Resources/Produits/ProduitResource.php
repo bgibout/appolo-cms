@@ -137,6 +137,20 @@ class ProduitResource extends Resource
                         Repeater::make('caracteristiques')->label('Caractéristiques')->columns(2)->reorderable()->defaultItems(0)->columnSpanFull()
                             ->addActionLabel('Ajouter une caractéristique')
                             ->schema([TextInput::make('libelle')->label('Caractéristique')->required()->maxLength(80), TextInput::make('valeur')->label('Valeur')->required()->maxLength(200)]),
+                        TextInput::make('marque')->label('Marque')->maxLength(120)
+                            ->helperText('Vide : le nom du site (données lues par les moteurs de recherche).'),
+                        TextInput::make('conditionnement')->label('Unités par lot vendu')->integer()->minValue(1)->maxValue(100000)
+                            ->helperText('Un carton de 30 : 30. Le prix à l\'unité s\'affiche en plus. Vide : vendu à l\'unité.'),
+                        TextInput::make('unite')->label('Nom des unités')->maxLength(60)->placeholder('éthylotests')
+                            ->helperText('Au pluriel : « Lot de 30 éthylotests ».'),
+                        Repeater::make('formules')->label('Formules côte à côte')->columns(2)->reorderable()->defaultItems(0)->columnSpanFull()
+                            ->addActionLabel('Ajouter une formule')
+                            ->helperText('Pour présenter plusieurs articles de la gestion sur la même fiche (achat, abonnement…). Vide : la fiche vend son propre code.')
+                            ->schema([
+                                TextInput::make('titre')->label('Titre de la formule')->required()->maxLength(80),
+                                TextInput::make('sku')->label('Code de l\'article dans la gestion')->required()->maxLength(60),
+                                Textarea::make('points')->label('Ce qu\'elle comprend (une ligne par point)')->rows(3)->maxLength(800)->columnSpanFull(),
+                            ]),
                     ]),
                     Builder::make('blocks')->label('Blocs')->hiddenLabel()
                         ->blocks(fn (?Model $record) => Catalogue::builderBlocks($record?->blocks))

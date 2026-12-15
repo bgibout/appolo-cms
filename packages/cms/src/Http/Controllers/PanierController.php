@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Http\Controllers;
 
+use Appolo\Cms\Boutique\CatalogueGestion;
 use Appolo\Cms\Boutique\CommandesGestion;
 use Appolo\Cms\Boutique\Confirmation;
 use Appolo\Cms\Boutique\GestionIndisponible;
@@ -35,7 +36,8 @@ class PanierController
         return $this->vue('panier', 'Mon panier', [
             'devis' => $devis,
             'erreurs' => $erreurs,
-            'fiches' => Produit::query()->whereIn('sku', array_keys(Panier::lignes()))->with('categorie')->get()->keyBy('sku'),
+            'fiches' => self::fiches(),
+            'entreprises' => Panier::entreprisesSeulement(),
             'annule' => $request->boolean('annule'),
         ]);
     }
@@ -44,12 +46,12 @@ class PanierController
     {
         $this->module();
         $donnees = $request->validate(['sku' => ['required', 'string', 'max:60'], 'quantite' => ['nullable', 'integer', 'min:1', 'max:'.Panier::QUANTITE_MAX]]);
-        $produit = Produit::enVente(Produit::query()->where('sku', $donnees['sku']))->first();
-        $offre = $produit ? Offre::pour($produit) : null;
+        $produit = Produit::parCode($donnees['sku']);
+        $offre = $produit ? Offre::pour($produit, sku: $donnees['sku']) : null;
         abort_unless($offre && $offre['abonnement'] === null && ($offre['prix'] || $offre['prix_pro']), 404);
-        Panier::ajouter($produit->sku, (int) ($donnees['quantite'] ?? 1));
+        Panier::ajouter($donnees['sku'], (int) ($donnees['quantite'] ?? 1));
 
-        return redirect()->route('boutique.panier')->with('statut', $produit->title.' ajouté au panier.');
+        return redirect()->route('boutique.panier')->with('statut', $produit->codes()[$donnees['sku']].' ajouté au panier.');
     }
 
     public function changer(Request $request): RedirectResponse
@@ -77,7 +79,7 @@ class PanierController
             return redirect()->route('boutique.panier');
         }
 
-        return $this->vue('commande', 'Ma commande', ['devis' => $devis, 'client' => Offre::clientConnecte()]);
+        return $this->vue('commande', 'Ma commande', ['devis' => $devis, 'client' => Offre::clientConnecte(), 'entreprises' => Panier::entreprisesSeulement()]);
     }
 
     public function commander(Request $request): RedirectResponse
@@ -87,11 +89,17 @@ class PanierController
         abort_unless(Panier::lignes(), 404);
         $client = Offre::clientConnecte();
         $pro = $client?->estPro();
+        $entreprises = ! $pro && Panier::entreprisesSeulement();
+        if ($entreprises) {
+            $request->merge(['type' => 'entreprise', 'siret' => preg_replace('/\D/', '', (string) $request->input('siret'))]);
+        }
         $donnees = $request->validate([
             ...$pro ? [] : self::reglesClient(),
+            // Article vendu aux entreprises seulement : SIRET exigé (contrôlé dans SIRENE par la gestion).
+            ...$entreprises ? ['siret' => ['required', 'digits:14']] : [],
             ...self::reglesLivraison(),
             'cgv' => ['accepted'],
-        ], self::messages(), self::attributs());
+        ], self::messages() + ['siret.required' => 'Indiquez le SIRET de l\'entreprise : cette commande est réservée aux entreprises.'], self::attributs());
 
         $commande = Commande::create([
             'type' => Commande::PANIER, 'client_id' => $client?->id,
@@ -110,18 +118,18 @@ class PanierController
         return $this->versStripe($commande, fn () => CommandesGestion::payer($commande, $payload), 'boutique.commande');
     }
 
-    public function abonnement(string $produit): Response
+    public function abonnement(Request $request, string $produit): Response
     {
         $this->module();
-        $fiche = $this->produitAbonnement($produit);
+        [$fiche, $sku] = $this->produitAbonnement($produit, $request->query('formule'));
 
-        return $this->vue('abonnement', 'Souscrire : '.$fiche->title, ['produit' => $fiche, 'offre' => Offre::pour($fiche), 'client' => Offre::clientConnecte()]);
+        return $this->vue('abonnement', 'Souscrire : '.$fiche->codes()[$sku], ['produit' => $fiche, 'offre' => Offre::pour($fiche, sku: $sku), 'client' => Offre::clientConnecte()]);
     }
 
     public function souscrire(Request $request, string $produit): RedirectResponse
     {
         $this->module();
-        $fiche = $this->produitAbonnement($produit);
+        [$fiche, $sku] = $this->produitAbonnement($produit, $request->query('formule'));
         $client = Offre::clientConnecte();
         $pro = $client?->estPro();
         $request->merge(['siret' => preg_replace('/\D/', '', (string) $request->input('siret'))]);
@@ -143,12 +151,13 @@ class PanierController
             'type' => Commande::ABONNEMENT, 'client_id' => $client?->id,
             'email' => $pro ? $client->email : $donnees['email'],
             'nom' => $pro ? $client->nomComplet() : trim($donnees['prenom'].' '.$donnees['nom']),
-            'lignes' => [['sku' => $fiche->sku, 'label' => $fiche->title, 'quantity' => 1]],
+            'lignes' => [['sku' => $sku, 'label' => $fiche->codes()[$sku], 'quantity' => 1]],
         ]);
+        $retour = [$fiche->slug, ...($sku !== $fiche->sku ? ['formule' => $sku] : [])];
         $payload = [
-            'sku' => $fiche->sku,
+            'sku' => $sku,
             'success_url' => route('boutique.suivi', $commande->numero),
-            'cancel_url' => route('boutique.abonnement', $fiche->slug),
+            'cancel_url' => route('boutique.abonnement', $retour),
             'delivery' => self::livraison($donnees + ['type' => 'entreprise'], $pro ? $client : null),
             ...$pro ? ['account_id' => $client->cle] : ['customer' => [
                 'external_id' => CommandesGestion::identifiantVisiteur($donnees['email'], $donnees['siret']),
@@ -157,7 +166,7 @@ class PanierController
             ]],
         ];
 
-        return $this->versStripe($commande, fn () => CommandesGestion::souscrire($commande, $payload), 'boutique.abonnement', [$fiche->slug]);
+        return $this->versStripe($commande, fn () => CommandesGestion::souscrire($commande, $payload), 'boutique.abonnement', $retour);
     }
 
     /** Retour du paiement : état relu dans la gestion (jamais sur la foi du navigateur). */
@@ -214,7 +223,7 @@ class PanierController
     /** @return list<array{sku: string, label: string, quantity: int}> lignes du panier avec le nom des fiches */
     private static function lignesNommees(): array
     {
-        $titres = Produit::query()->whereIn('sku', array_keys(Panier::lignes()))->pluck('title', 'sku');
+        $titres = Panier::codesEnVente();
 
         return array_map(fn (array $l) => $l + ['label' => (string) ($titres[$l['sku']] ?? $l['sku'])], Panier::pourGestion());
     }
@@ -226,7 +235,7 @@ class PanierController
             return [null, []];
         }
         try {
-            return [CommandesGestion::devis(Panier::pourGestion(), Offre::clientConnecte()), []];
+            return [CommandesGestion::devis(Panier::pourGestion(), Offre::clientConnecte(), Panier::entreprisesSeulement()), []];
         } catch (ValidationException $e) {
             return [null, $e->validator->errors()->all()];
         } catch (GestionIndisponible $e) {
@@ -236,12 +245,27 @@ class PanierController
         }
     }
 
-    private function produitAbonnement(string $slug): Produit
+    /** @return array<string, Produit> fiche de chaque code du panier (le sien ou celui d'une de ses formules) */
+    private static function fiches(): array
+    {
+        $fiches = [];
+        foreach (Produit::enVente() as $produit) {
+            foreach (array_keys($produit->codes()) as $sku) {
+                $fiches[$sku] ??= $produit;
+            }
+        }
+
+        return array_intersect_key($fiches, Panier::lignes());
+    }
+
+    /** @return array{0: Produit, 1: string} fiche et code de l'offre avec abonnement (le sien ou celui d'une formule) */
+    private function produitAbonnement(string $slug, mixed $formule = null): array
     {
         $produit = Produit::enVente(Produit::query()->where('slug', $slug))->first();
-        abort_unless($produit && ! empty($produit->article()['subscription']), 404);
+        $sku = is_string($formule) && $produit && array_key_exists($formule, $produit->codes()) ? $formule : $produit?->sku;
+        abort_unless($produit && ! empty(CatalogueGestion::article($sku)['subscription']), 404);
 
-        return $produit;
+        return [$produit, $sku];
     }
 
     private function module(): void

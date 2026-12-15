@@ -30,41 +30,33 @@
                     <h1>{{ \Appolo\Cms\Support\Texte::insecables($produit->title) }}</h1>
                     @if (filled($produit->chapo))<p class="lede chapo">{{ \Appolo\Cms\Support\Texte::insecables($produit->chapo) }}</p>@endif
 
-                    <div class="fiche-offre">
-                        @if (! $offre['connu'])
-                            <p class="muted">Prix et disponibilité momentanément indisponibles.</p>
-                        @else
-                            @if ($offre['prix_pro'])<p class="fiche-prix">{{ $offre['prix_pro'] }}</p><p class="fiche-prix-pro">Votre prix pro{{ $offre['prix'] ? ' · prix public '.$offre['prix'] : '' }}</p>
-                            @elseif ($offre['prix'])<p class="fiche-prix">{{ $offre['prix'] }}</p>@endif
-                            @if ($offre['abonnement'])
-                                <div class="fiche-abonnement">
-                                    <p class="t-petit">{{ $offre['abonnement']['libelle'] }}</p>
-                                    <p class="fiche-prix">{{ $offre['abonnement']['mensualite'] }}<small> / mois</small></p>
-                                    <p class="muted">{{ $offre['abonnement']['entree'] }} à la commande, {{ $offre['abonnement']['engagement'] ? 'engagement de '.$offre['abonnement']['engagement'].' mois puis sans engagement' : 'sans engagement, résiliable chaque mois' }}. Réservé aux entreprises.</p>
+                    @php($formules = $produit->formulesListe())
+                    @if (count($formules))
+                        {{-- Formules côte à côte (achat, abonnement…) : chacune son article de la gestion, son prix et son bouton. --}}
+                        <div @class(['fiche-formules', 'n'.min(count($formules), 3)])>
+                            @foreach ($formules as $formule)
+                                <div class="fiche-offre formule">
+                                    @if ($formule['titre'] !== '')<h2 class="t-petit">{{ $formule['titre'] }}</h2>@endif
+                                    @include('cms::boutique._offre', ['offre' => \Appolo\Cms\Boutique\Offre::pour($produit, sku: $formule['sku']), 'cle' => $loop->index, 'points' => $formule['points']])
                                 </div>
-                            @endif
-                            @if ($offre['mention_pro'])<p class="fiche-pro">{{ $offre['mention_pro'] }}</p><p><a href="{{ route('espace-pro') }}">Se connecter ou demander un compte pro</a></p>@endif
-                            <p @class(['fiche-stock', 'ok' => $offre['disponible']])>{{ $offre['stock'] }}</p>
-                            @if ($offre['sous_reserve'])<p class="muted"><small>Prix sous réserve : mise à jour en cours.</small></p>@endif
+                            @endforeach
+                        </div>
+                        @if (filled($lien = \Appolo\Cms\Models\Setting::get('boutique_lien_commande')))
+                            <p class="fiche-question"><a href="{{ $lien }}">Une question ? Nous contacter</a></p>
                         @endif
-                        @if (empty($preview) && $offre['connu'] && $offre['abonnement'])
-                            <p><a class="btn p" href="{{ route('boutique.abonnement', $produit->slug) }}">Souscrire</a></p>
-                        @elseif (empty($preview) && $offre['connu'] && $offre['disponible'] && ($offre['prix'] || $offre['prix_pro']))
-                            <form class="fiche-achat" method="post" action="{{ route('boutique.panier.ajouter') }}">
-                                @csrf
-                                <input type="hidden" name="sku" value="{{ $produit->sku }}">
-                                <label for="fiche-qte">Quantité</label>
-                                <input id="fiche-qte" type="number" name="quantite" value="1" min="1" max="{{ \Appolo\Cms\Boutique\Panier::QUANTITE_MAX }}" inputmode="numeric">
-                                <button class="btn p" type="submit">Ajouter au panier</button>
-                            </form>
-                        @endif
+                    @else
+                    <div class="fiche-offre">
+                        @include('cms::boutique._offre', ['offre' => $offre, 'cle' => 'x'])
                         @if (filled($lien = \Appolo\Cms\Models\Setting::get('boutique_lien_commande')))
                             <p class="fiche-question"><a href="{{ $lien }}">Une question ? Nous contacter</a></p>
                         @endif
                     </div>
+                    @endif
 
-                    @if (count($caracteristiques))
+                    @if (count($caracteristiques) || filled($produit->marque) || $produit->conditionnementLibelle())
                         <dl class="fiche-carac">
+                            @if (filled($produit->marque))<div><dt>Marque</dt><dd>{{ $produit->marque }}</dd></div>@endif
+                            @if ($lot = $produit->conditionnementLibelle())<div><dt>Conditionnement</dt><dd>{{ $lot }}</dd></div>@endif
                             @foreach ($caracteristiques as $c)<div><dt>{{ $c['libelle'] }}</dt><dd>{{ $c['valeur'] }}</dd></div>@endforeach
                         </dl>
                     @endif

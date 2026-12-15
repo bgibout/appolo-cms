@@ -25,10 +25,12 @@ class CommandesGestion
      * @throws ValidationException article plus en vente, quantité au-delà du stock, port impossible
      * @throws GestionIndisponible
      */
-    public static function devis(array $articles, ?ClientBoutique $client): array
+    public static function devis(array $articles, ?ClientBoutique $client, bool $entreprise = false): array
     {
+        $pro = (bool) $client?->estPro();
         $reponse = self::requete(fn (PendingRequest $http) => $http->post('quote', array_filter([
-            'account_id' => $client?->estPro() ? $client->cle : null,
+            'account_id' => $pro ? $client->cle : null,
+            'business' => ! $pro && $entreprise ? true : null,
             'items' => $articles,
         ])));
         self::refus($reponse);

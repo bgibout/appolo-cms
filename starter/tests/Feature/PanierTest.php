@@ -47,9 +47,10 @@ class PanierTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $autres  réponses de la gestion en plus du catalogue */
-    private function gestion(array $autres = []): void
+    private function gestion(array $autres = [], array $produits = []): void
     {
         Http::fake($autres + ['gestion.test/api/v1/boutique/catalogue' => Http::response(['products' => [
+            ...$produits,
             ['sku' => 'ETH-01', 'label' => 'Éthylotest', 'pro_price_ht' => '1.25', 'public_price_ttc' => '1.50', 'subscription' => null, 'available' => 50],
             ['sku' => 'KIT-PRO', 'label' => 'Kit pro', 'pro_price_ht' => '42.00', 'public_price_ttc' => null, 'subscription' => null, 'available' => 5],
             ['sku' => 'BORNE-ABO', 'label' => 'Borne', 'pro_price_ht' => '599.00', 'public_price_ttc' => null, 'available' => 3,
@@ -200,6 +201,54 @@ class PanierTest extends TestCase
             && $r['customer']['siret'] === '12345678900012' && $r['customer']['company_name'] === 'Garage Martin' && $r['delivery']['city'] === 'Orthez');
         $this->get('/boutique/commande/'.$commande->numero)->assertOk()->assertSee('Abonnement souscrit.');
         Mail::assertSent(CommandeConfirmee::class);
+    }
+
+    public function test_fiche_a_deux_formules_et_pack_vendu_aux_entreprises_avec_siret(): void
+    {
+        $pack = ['sku' => 'BORNE-PACK', 'label' => 'Pack borne', 'pro_price_ht' => '1399.00', 'public_price_ttc' => null, 'business_only' => true, 'subscription' => null, 'available' => 4];
+        $devis = ['quote' => ['pro' => false, 'lines' => [
+            ['sku' => 'BORNE-PACK', 'label' => 'Pack borne', 'quantity' => 1, 'unit_price_ht' => '1399.00000', 'unit_price_ttc' => '1678.80', 'vat_rate' => '20.00', 'line_total_ht' => '1399.00'],
+        ], 'goods_ht' => '1399.00', 'shipping_ht' => '0.00', 'shipping_note' => '', 'total_ht' => '1399.00', 'total_vat' => '279.80', 'total_ttc' => '1678.80']];
+        $this->gestion([
+            'gestion.test/api/v1/boutique/quote' => Http::response($devis),
+            'gestion.test/api/v1/boutique/orders/*/checkout' => Http::response(['checkout' => ['url' => 'https://checkout.stripe.com/c/pay/cs_pack', 'amount_ttc' => '1678.80']], 201),
+        ], [$pack]);
+        Produit::where('sku', 'BORNE-ABO')->update(['marque' => 'ethylia', 'formules' => json_encode([
+            ['titre' => 'Abonnement', 'sku' => 'BORNE-ABO', 'points' => "Étalonnage annuel inclus\n500 embouts"],
+            ['titre' => 'Achat', 'sku' => 'BORNE-PACK', 'points' => 'Sans forfait'],
+            ['titre' => 'Inconnue', 'sku' => 'NULLE-PART', 'points' => ''],
+        ])]);
+
+        // Les deux formules côte à côte, prix HT du pack public, la formule inconnue de la gestion absente.
+        $this->get('/boutique/ethylotests/borne')->assertOk()
+            ->assertSeeInOrder(['Abonnement', "49\u{00A0}€ HT", 'Étalonnage annuel inclus', 'Souscrire', 'Achat', "1\u{202F}399\u{00A0}€ HT", 'Réservé aux entreprises', 'value="BORNE-PACK"'], false)
+            ->assertDontSee('Inconnue')->assertSee('"brand":{"@type":"Brand","name":"ethylia"}', false);
+
+        $this->post('/boutique/panier/ajouter', ['sku' => 'BORNE-PACK'])->assertRedirect('/boutique/panier');
+        $this->get('/boutique/panier')->assertOk()->assertSee('Borne ethylia · Achat')->assertSee('SIRET demandé à la commande');
+        Http::assertSent(fn (ClientRequest $r) => str_ends_with($r->url(), '/quote') && $r['business'] === true);
+        $this->get('/boutique/ethylotests')->assertSee('class="ghost h-panier"', false);
+
+        // Pas de choix « particulier » : raison sociale et SIRET exigés.
+        $this->get('/boutique/commande')->assertOk()->assertDontSee('en tant que particulier')->assertDontSee('rétractation de 14 jours');
+        $this->post('/boutique/commande', $this->commande(['type' => 'particulier']))->assertSessionHasErrors(['siret', 'societe']);
+        $this->post('/boutique/commande', $this->commande(['type' => 'particulier', 'societe' => 'Bar du Port', 'siret' => '123 456 789 00012']))
+            ->assertRedirect('https://checkout.stripe.com/c/pay/cs_pack');
+        $commande = Commande::sole();
+        $this->assertSame('Borne ethylia · Achat', $commande->lignes[0]['label']);
+        Http::assertSent(fn (ClientRequest $r) => str_ends_with($r->url(), '/checkout') && $r['customer']['siret'] === '12345678900012' && $r['customer']['company_name'] === 'Bar du Port');
+
+        // Abonnement d'une formule : souscrit sur la même fiche.
+        $this->get('/boutique/abonnement/borne?formule=BORNE-PACK')->assertNotFound();
+        $this->get('/boutique/abonnement/borne?formule=BORNE-ABO')->assertOk()->assertSee('Souscrire : Borne ethylia · Abonnement');
+    }
+
+    public function test_lot_vendu_par_carton_avec_prix_a_l_unite(): void
+    {
+        $this->gestion();
+        Produit::where('sku', 'ETH-01')->update(['conditionnement' => 30, 'unite' => 'éthylotests']);
+        $this->get('/boutique/ethylotests/ethylotest')->assertOk()->assertSee('Lot de 30 éthylotests · soit')->assertSee("0,05\u{00A0}€ TTC l'unité");
+        $this->get('/boutique/ethylotests')->assertOk()->assertSee("soit 0,05\u{00A0}€ TTC l'unité");
     }
 
     public function test_commandes_abandonnees_effacees_apres_trente_jours(): void
