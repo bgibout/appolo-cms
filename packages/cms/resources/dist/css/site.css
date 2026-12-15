@@ -758,6 +758,50 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .real-head .avec-portrait > .real-cover img { width: 100%; max-width: 100%; }
 @media (max-width: 860px) { .real-head .in.avec-portrait { display: block; } .real-head .avec-portrait > .real-cover { margin-top: 28px; } .real-head .avec-portrait > .real-cover img { max-width: min(420px, 100%); } }
 .real-fiche { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+/* Boutique (module boutique) : cartes produits, fiche produit avec ses photos et son encadré de prix. */
+.produits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 28px; }
+@media (max-width: 960px) { .produits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .produits { grid-template-columns: minmax(0, 1fr); } }
+.pcard { display: grid; gap: 8px; align-content: start; color: var(--ink); }
+.pcard-img { display: block; border-radius: var(--r); overflow: hidden; background: var(--tint); aspect-ratio: 1; margin-bottom: 8px; border: 1px solid var(--line); }
+.pcard-img img, .pcard-img span { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .35s ease; }
+.pcard:hover .pcard-img img { transform: scale(1.03); }
+.pcard .eyebrow { margin: 0; font-size: 12px; }
+.pcard h3 { font-size: 20px; line-height: 1.25; }
+.pcard h3 a { color: inherit; text-decoration: none; }
+.pcard h3 a:hover { color: var(--brand-text); }
+.pcard p { margin: 0; color: var(--muted); font-size: 15px; }
+.pcard .pcard-prix { color: var(--ink); font-size: 16px; }
+.sec.d .pcard, .sec.b .pcard, .sec.d .pcard .pcard-prix, .sec.b .pcard .pcard-prix { color: inherit; }
+.sec.d .pcard p, .sec.b .pcard p { color: var(--deep-muted); }
+.boutique-cat { margin-top: 48px; }
+.boutique-cat-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 24px; margin-bottom: 24px; }
+.boutique-cat-tete h2 { font-size: clamp(24px, 3vw, 32px); }
+.boutique-cat-tete h2 a { color: inherit; text-decoration: none; }
+.fiche { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start; margin-top: 10px; }
+@media (max-width: 900px) { .fiche { grid-template-columns: minmax(0, 1fr); } }
+.fiche-photo { margin: 0; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--tint); aspect-ratio: 1; }
+.fiche-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fiche-vignettes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 12px 0 0; }
+.fiche-vignettes li { border-radius: calc(var(--r) * .6); overflow: hidden; border: 1px solid var(--line); background: var(--tint); aspect-ratio: 1; }
+.fiche-vignettes img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fiche-infos h1 { font-size: clamp(30px, 4vw, 46px); }
+.fiche-infos .chapo { color: var(--ink); font-size: 19px; line-height: 1.55; }
+.fiche-offre { margin: 28px 0 0; padding: 24px 26px; border-radius: var(--r); border: 1px solid var(--line); background: var(--bg); display: grid; gap: 10px; }
+.fiche-offre p { margin: 0; }
+.fiche-prix { font: 700 clamp(26px, 3vw, 34px)/1.1 var(--f-display); color: var(--ink); }
+.fiche-prix small { font-size: .5em; font-weight: 500; color: var(--muted); }
+.fiche-abonnement { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.fiche-pro { color: var(--ink); font-weight: 600; }
+.fiche-stock { font-size: 14.5px; color: var(--muted); }
+.fiche-stock::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 8px; vertical-align: 1px; }
+.fiche-stock.ok::before { background: var(--ok); }
+.fiche-offre .btn { margin-top: 6px; }
+.fiche-carac { margin: 28px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.fiche-carac div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.fiche-carac dt { color: var(--muted); font-size: 15px; }
+.fiche-carac dd { margin: 0; font-weight: 600; font-size: 15px; }
+.fiche-ref { margin: 14px 0 0; }
 @media (max-width: 760px) { .real-fiche { grid-template-columns: minmax(0, 1fr); } }
 .real-equipe { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
 .real-equipe li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }

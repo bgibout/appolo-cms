@@ -5,6 +5,7 @@ namespace Appolo\Cms\Paquet;
 use Appolo\Cms\Blocks\Catalogue;
 use Appolo\Cms\Distribution\Version;
 use Appolo\Cms\Models\Guide;
+use Appolo\Cms\Models\Produit;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Support\Modules;
@@ -48,6 +49,7 @@ class Prerequis
             'realisations' => Realisation::query()->exists(),
             'guides' => Guide::query()->exists(),
             'diagnostic' => array_key_exists('diagnostic', $blocs),
+            'boutique' => Produit::query()->exists() || array_key_exists('produits', $blocs),
         ]));
         $theme = Setting::query()->where('key', 'theme')->value('value');
 

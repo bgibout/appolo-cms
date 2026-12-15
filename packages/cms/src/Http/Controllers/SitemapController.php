@@ -5,6 +5,8 @@ namespace Appolo\Cms\Http\Controllers;
 use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Produit;
+use Appolo\Cms\Models\ProduitCategorie;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +35,14 @@ class SitemapController
         if ($realisations->isNotEmpty()) {
             $urls->push(['loc' => url('/realisations'), 'lastmod' => $realisations->max('updated_at')]);
             $urls = $urls->merge($realisations->map(fn (Realisation $r) => ['loc' => $r->url(), 'lastmod' => $r->updated_at]));
+        }
+
+        $produits = Produit::active() ? Produit::enVente()->reject(fn (Produit $p) => $p->seo('noindex')) : collect();
+        if ($produits->isNotEmpty()) {
+            $urls->push(['loc' => url('/boutique'), 'lastmod' => $produits->max('updated_at')]);
+            $categories = ProduitCategorie::query()->visibles()->get()->filter(fn (ProduitCategorie $c) => $produits->contains('categorie_id', $c->id) && ! $c->seo('noindex'));
+            $urls = $urls->merge($categories->map(fn (ProduitCategorie $c) => ['loc' => $c->url(), 'lastmod' => $c->updated_at]));
+            $urls = $urls->merge($produits->map(fn (Produit $p) => ['loc' => $p->url(), 'lastmod' => $p->updated_at]));
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";

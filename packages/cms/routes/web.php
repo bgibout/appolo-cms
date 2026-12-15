@@ -1,5 +1,6 @@
 <?php
 
+use Appolo\Cms\Http\Controllers\BoutiqueController;
 use Appolo\Cms\Http\Controllers\DemandeController;
 use Appolo\Cms\Http\Controllers\DiagnosticController;
 use Appolo\Cms\Http\Controllers\GuideController;
@@ -15,6 +16,7 @@ Route::get('/apercu/{page}', [PageController::class, 'preview'])->middleware('si
 
 Route::get('/apercu-guide/{guide}', [GuideController::class, 'preview'])->middleware('signed')->name('guides.preview');
 Route::get('/apercu-realisation/{realisation}', [RealisationController::class, 'preview'])->middleware('signed')->name('realisations.preview');
+Route::get('/apercu-produit/{produit}', [BoutiqueController::class, 'preview'])->middleware('signed')->name('boutique.preview');
 
 Route::get('/', [PageController::class, 'show'])->name('home');
 
@@ -25,6 +27,11 @@ Route::get('/guides/{slug}', [GuideController::class, 'show'])->where('slug', '[
 // Rubrique Réalisations (portfolio), si elle est activée dans les réglages.
 Route::get('/realisations', [RealisationController::class, 'index'])->name('realisations.index');
 Route::get('/realisations/{slug}', [RealisationController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('realisations.show');
+
+// Rubrique Boutique, si le module est activé : catégories et fiches produits, prix et stock lus dans APPOLO Gestion.
+Route::get('/boutique', [BoutiqueController::class, 'index'])->name('boutique.index');
+Route::get('/boutique/{categorie}', [BoutiqueController::class, 'categorie'])->where('categorie', '[a-z0-9-]+')->name('boutique.categorie');
+Route::get('/boutique/{categorie}/{produit}', [BoutiqueController::class, 'produit'])->where(['categorie' => '[a-z0-9-]+', 'produit' => '[a-z0-9-]+'])->name('boutique.produit');
 
 // Santé de l'installation (agent de mise à jour, console) : version servie et base joignable.
 Route::get('/_cms/sante', SanteController::class)->name('cms.sante');

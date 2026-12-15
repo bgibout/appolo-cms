@@ -3,6 +3,7 @@
 namespace Appolo\Cms\Filament\Pages\Configuration;
 
 use Appolo\Cms\Blocks\Fields;
+use Appolo\Cms\Models\Produit;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Setting;
 use BackedEnum;
@@ -66,6 +67,11 @@ class Rubriques extends PageDeReglages
                         Textarea::make('texte')->label('Texte')->rows(2)->maxLength(300),
                         Fields::buttons(),
                     ]),
+                ]),
+            Section::make('Boutique')->columns(2)
+                ->description(fn () => 'Rubrique /boutique : catégories et fiches produits. '.(Produit::active() ? 'Module activé.' : 'Module désactivé : à activer dans Configuration › Modules.'))->schema([
+                    TextInput::make('boutique_titre')->label('Titre de la rubrique')->required()->maxLength(80),
+                    Textarea::make('boutique_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300),
                 ]),
             Section::make('Appli présentée')->columns(3)->description('Facultatif : l\'appli que le site présente (lien de connexion des menus, données structurées).')->schema([
                 TextInput::make('app_nom')->label('Nom de l\'appli')->maxLength(80),

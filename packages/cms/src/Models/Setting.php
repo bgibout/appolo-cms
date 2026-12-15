@@ -96,6 +96,14 @@ class Setting extends Model
         'diagnostic_actif' => false,
         'diagnostic_rappel' => 'sous 48 h ouvrées',
         'diagnostic_par_email' => 3,
+        // Module Boutique (Support\Modules, Boutique\*) : activé ou non, adresse d'APPOLO Gestion (jeton à part,
+        // chiffré), titre et présentation de la rubrique /boutique, lien du bouton de commande tant que le panier n'est pas là.
+        'boutique_active' => false,
+        'boutique_url' => null,
+        'boutique_titre' => 'Boutique',
+        'boutique_intro' => null,
+        'boutique_lien_commande' => '/contact',
+        'boutique_mention_pro' => 'Prix réservé aux professionnels : demandez l\'ouverture de votre compte pro.',
     ];
 
     /** Nom du site, repris partout (titre des pages, partage, e-mails, admin). */

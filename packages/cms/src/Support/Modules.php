@@ -25,6 +25,12 @@ class Modules
             'blocs' => [],
             'description' => 'Toujours présent.',
         ],
+        'boutique' => [
+            'label' => 'Boutique en ligne',
+            'reglage' => 'boutique_active',
+            'blocs' => ['produits'],
+            'description' => 'Rubrique /boutique : catégories et fiches produits rédigées ici, reliées par leur code aux articles d\'APPOLO Gestion, qui donne les prix, le stock et les offres avec abonnement. Bloc « Produits ».',
+        ],
         'diagnostic' => [
             'label' => 'Diagnostic offert',
             'reglage' => 'diagnostic_actif',

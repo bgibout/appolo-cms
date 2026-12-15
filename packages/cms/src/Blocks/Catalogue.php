@@ -32,6 +32,7 @@ class Catalogue
         Diagnostic::class,
         DerniersGuides::class,
         DernieresRealisations::class,
+        Produits::class,
         Equipe::class,
         Coordonnees::class,
         Video::class,

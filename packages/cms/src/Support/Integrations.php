@@ -15,10 +15,10 @@ use Illuminate\Support\Facades\Crypt;
 class Integrations
 {
     /** Réglages propres à l'installation, jamais exportés. */
-    public const CLES = ['gestion_url', 'gestion_secret', 'gestion_source', 'demandes_destinataires', 'pagespeed_key', 'appli_nom', 'appli_url', 'appli_secret'];
+    public const CLES = ['gestion_url', 'gestion_secret', 'gestion_source', 'demandes_destinataires', 'pagespeed_key', 'appli_nom', 'appli_url', 'appli_secret', 'boutique_url', 'boutique_jeton'];
 
     /** Réglages secrets : chiffrés, jamais réaffichés dans l'admin. */
-    public const SECRETS = ['gestion_secret', 'pagespeed_key', 'appli_secret'];
+    public const SECRETS = ['gestion_secret', 'pagespeed_key', 'appli_secret', 'boutique_jeton'];
 
     public static function gestionUrl(): ?string
     {
@@ -78,6 +78,19 @@ class Integrations
     public static function diagnosticsParEmail(): int
     {
         return max(1, (int) (Setting::get('diagnostic_par_email') ?: config('cms.diagnostic.par_email') ?: 3));
+    }
+
+    /** Boutique : adresse d'APPOLO Gestion (sans chemin) et jeton de l'application « boutique » de la gestion. */
+    public static function boutiqueUrl(): ?string
+    {
+        $url = self::texte('boutique_url');
+
+        return $url ? rtrim($url, '/') : null;
+    }
+
+    public static function boutiqueJeton(): ?string
+    {
+        return self::secret('boutique_jeton');
     }
 
     public static function aSecret(string $cle): bool

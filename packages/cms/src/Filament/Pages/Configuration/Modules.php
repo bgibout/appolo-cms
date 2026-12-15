@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Filament\Pages\Configuration;
 
+use Appolo\Cms\Boutique\CatalogueGestion;
 use Appolo\Cms\Diagnostic\PageSpeed;
 use Appolo\Cms\Support\Integrations;
 use Appolo\Cms\Support\Modules as ListeModules;
@@ -32,10 +33,26 @@ class Modules extends PageDeReglages
     {
         $realisations = ListeModules::LISTE['realisations'];
         $diagnostic = ListeModules::LISTE['diagnostic'];
+        $boutique = ListeModules::LISTE['boutique'];
 
         return [
             Section::make($realisations['label'])->description($realisations['description'])->schema([
                 Toggle::make('realisations_actives')->label('Module activé'),
+            ]),
+            Section::make($boutique['label'])->description($boutique['description'])->columns(2)->schema([
+                Toggle::make('boutique_active')->label('Module activé')->live()->columnSpanFull()
+                    ->helperText('Désactivé : /boutique et les fiches répondent 404, le bloc « Produits » n\'est plus proposé ni affiché. Fiches et catégories sont gardées.'),
+                Group::make()->columns(2)->columnSpanFull()->visible(fn (Get $get) => (bool) $get('boutique_active'))->schema([
+                    TextInput::make('boutique_url')->label('Adresse d\'APPOLO Gestion')->url()->maxLength(255)->placeholder('https://gestion.portail.pro')
+                        ->helperText('Sans chemin. La gestion donne les articles en vente, les prix, le stock et les offres avec abonnement.'),
+                    ...self::champSecret('boutique_jeton', 'Jeton de l\'application',
+                        'Dans la gestion : Applications SaaS › l\'application du site, case « Boutique en ligne » cochée. Le jeton s\'y affiche une seule fois.'),
+                    TextInput::make('boutique_lien_commande')->label('Lien du bouton « Commander »')->maxLength(255)
+                        ->helperText('En attendant le panier en ligne : la page de contact, par exemple. Vide : pas de bouton.'),
+                    TextInput::make('boutique_mention_pro')->label('Mention des produits réservés aux pros')->maxLength(200),
+                    Actions::make([Action::make('testerBoutique')->label('Tester la liaison avec la gestion')->icon(Heroicon::OutlinedBolt)->color('gray')
+                        ->action(fn () => $this->testerBoutique())])->columnSpanFull(),
+                ]),
             ]),
             Section::make($diagnostic['label'])->description($diagnostic['description'])->columns(2)->schema([
                 Toggle::make('diagnostic_actif')->label('Module activé')->live()->columnSpanFull()
@@ -51,6 +68,17 @@ class Modules extends PageDeReglages
                 ]),
             ]),
         ];
+    }
+
+    /** Appelle le catalogue de la gestion avec l'adresse et le jeton saisis (ou enregistrés). */
+    public function testerBoutique(): void
+    {
+        $url = trim((string) ($this->data['boutique_url'] ?? '')) ?: null;
+        $jeton = trim((string) ($this->data['secrets']['boutique_jeton'] ?? '')) ?: null;
+        $resultat = CatalogueGestion::tester($url, $jeton);
+        CatalogueGestion::oublier();
+        $notification = Notification::make()->title($resultat['ok'] ? 'Liaison établie' : 'Liaison impossible')->body($resultat['message'].($resultat['ok'] ? ' Pensez à enregistrer.' : ''));
+        ($resultat['ok'] ? $notification->success() : $notification->danger()->persistent())->send();
     }
 
     /** Mesure la page d'accueil du site avec la clé saisie (ou enregistrée) : dit si Google l'accepte. */
