@@ -7,6 +7,8 @@ use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Menu;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Produit;
+use Appolo\Cms\Models\ProduitCategorie;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
@@ -18,7 +20,8 @@ use ZipArchive;
 
 /**
  * Fabrique le paquet du site (.cmspack.zip, format appolo-cms/1) : pages, guides, réalisations, menus, redirections,
- * réglages, thème (avec les polices déposées) et médias avec leurs fichiers. Jamais dedans : comptes, demandes, révisions, secrets (fichier .env).
+ * réglages, thème (avec les polices déposées), catégories et fiches de la boutique, et médias avec leurs fichiers. Jamais dedans :
+ * comptes (équipe et clients de la boutique), demandes, commandes, révisions, secrets (fichier .env).
  */
 class Exporteur
 {
@@ -52,6 +55,14 @@ class Exporteur
         foreach (Realisation::query()->orderBy('slug')->get() as $realisation) {
             $ecrire("realisations/{$realisation->slug}.json", $json(Portable::realisation($realisation, $r)));
             $blocs = array_merge($blocs, $realisation->blocks ?? []);
+        }
+        foreach (ProduitCategorie::query()->orderBy('slug')->get() as $categorie) {
+            $ecrire("boutique/categories/{$categorie->slug}.json", $json(Portable::categorie($categorie, $r)));
+        }
+        $produits = Produit::query()->orderBy('slug')->get();
+        foreach ($produits as $produit) {
+            $ecrire("boutique/produits/{$produit->slug}.json", $json(Portable::produit($produit, $r)));
+            $blocs = array_merge($blocs, $produit->blocks ?? []);
         }
         $ecrire('menus.json', $json(Menu::query()->orderBy('location')->get()->map(fn (Menu $m) => Portable::menu($m, $r))->values()));
         $ecrire('redirections.json', $json(Redirect::query()->orderBy('from_path')->get()->map(fn (Redirect $x) => Portable::redirection($x))->values()));
@@ -88,7 +99,8 @@ class Exporteur
             'cree_le' => now()->toIso8601String(),
             'blocs' => $manifesteBlocs = BlockSchema::manifest($blocs),
             'requis' => Prerequis::pourExport($manifesteBlocs),
-            'contenus' => ['pages' => $pages->count(), 'guides' => Guide::count(), 'realisations' => Realisation::count(), 'medias' => count($medias)],
+            'contenus' => ['pages' => $pages->count(), 'guides' => Guide::count(), 'realisations' => Realisation::count(),
+                'categories' => ProduitCategorie::count(), 'produits' => $produits->count(), 'medias' => count($medias)],
             'references_perdues' => array_values(array_unique($r->manquantes)),
             'fichiers' => $empreintes,
         ];

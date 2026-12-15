@@ -9,6 +9,8 @@ use Appolo\Cms\Models\MediaFolder;
 use Appolo\Cms\Models\Menu;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\PaquetImport;
+use Appolo\Cms\Models\Produit;
+use Appolo\Cms\Models\ProduitCategorie;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
@@ -148,10 +150,12 @@ class Importeur
             'pages' => [Page::class, 'path', 'page'],
             'guides' => [Guide::class, 'slug', 'guide'],
             'realisations' => [Realisation::class, 'slug', 'realisation'],
+            'categories' => [ProduitCategorie::class, 'slug', 'categorie'],
+            'produits' => [Produit::class, 'sku', 'produit'],
         ];
         $plan = [];
         foreach ($types as $groupe => [$classe, $cle, $type]) {
-            foreach ($sim[$groupe] as $ligne) {
+            foreach ($sim[$groupe] ?? [] as $ligne) {
                 $action = Simulation::action($ligne['etat'], $choix["$groupe:{$ligne['cle']}"] ?? 'ignorer', $mode, (bool) ($ligne['demo'] ?? false));
                 if ($action) {
                     $plan[$groupe][$ligne['cle']] = $action;
@@ -183,6 +187,18 @@ class Importeur
                 }
                 $this->noter($types[$groupe][2], 'cree', ['id' => $modele->id]);
             }
+        }
+        // Boutique : catégories d'abord, les fiches s'y rangent par leur adresse.
+        foreach (array_keys(array_filter($plan['categories'] ?? [], fn ($a) => $a === 'creer')) as $slug) {
+            $categorie = new ProduitCategorie;
+            $categorie->forceFill(['title' => $this->paquet->categories[$slug]['title'], 'slug' => $slug])->saveQuietly();
+            $this->noter('categorie', 'cree', ['id' => $categorie->id]);
+        }
+        foreach (array_keys(array_filter($plan['produits'] ?? [], fn ($a) => $a === 'creer')) as $sku) {
+            $data = $this->paquet->produits[$sku];
+            $produit = new Produit;
+            $produit->forceFill(['sku' => $sku, 'title' => $data['title'], 'slug' => $data['slug'], 'status' => 'brouillon'])->saveQuietly();
+            $this->noter('produit', 'cree', ['id' => $produit->id]);
         }
 
         // Contenus : remplis depuis le paquet (création et remplacement), passés en brouillon ou supprimés (démo).
@@ -232,6 +248,14 @@ class Importeur
         }
         if ($groupe === 'pages') {
             $attributs['parent_id'] = $this->parent($data);
+        }
+        if ($groupe === 'categories') {
+            unset($attributs['published_at'], $attributs['blocks']);
+        }
+        if ($groupe === 'produits') {
+            unset($attributs['categorie']);
+            $attributs['categorie_id'] = filled($data['categorie'] ?? null) ? ProduitCategorie::query()->where('slug', $data['categorie'])->value('id') : null;
+            $attributs['photos'] = array_values(array_filter(array_map(fn ($ref) => $this->refs->valeur('media', $ref), (array) ($data['photos'] ?? []))));
         }
 
         return $attributs;

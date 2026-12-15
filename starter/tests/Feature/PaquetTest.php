@@ -5,12 +5,16 @@ namespace Tests\Feature;
 use Appolo\Cms\Filament\Resources\PaquetImports\Pages\ListPaquetImports;
 use Appolo\Cms\Filament\Resources\PaquetImports\Pages\SimulationPaquet;
 use Appolo\Cms\Filament\Resources\PaquetImports\PaquetImportResource;
+use Appolo\Cms\Models\ClientBoutique;
+use Appolo\Cms\Models\Commande;
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Menu;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\PaquetImport;
+use Appolo\Cms\Models\Produit;
+use Appolo\Cms\Models\ProduitCategorie;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
@@ -115,7 +119,7 @@ class PaquetTest extends TestCase
         while (DB::table('pages')->exists()) {
             DB::table('pages')->whereNotIn('id', DB::table('pages')->whereNotNull('parent_id')->select('parent_id'))->delete();
         }
-        foreach (['page_revisions', 'guides', 'realisations', 'redirects', 'media', 'media_folders', 'settings', 'menus', 'demandes'] as $table) {
+        foreach (['page_revisions', 'guides', 'realisations', 'redirects', 'boutique_commandes', 'boutique_clients', 'boutique_produits', 'boutique_categories', 'media', 'media_folders', 'settings', 'menus', 'demandes'] as $table) {
             DB::table($table)->delete();
         }
         Storage::disk('public')->deleteDirectory('media');
@@ -177,6 +181,44 @@ class PaquetTest extends TestCase
 
         $this->assertSame('wOF2-essai', Storage::disk('public')->get('polices/ma-police.woff2'));
         $this->get('/')->assertSee('font-family: "Ma police"', false);
+    }
+
+    public function test_la_boutique_voyage_sans_ses_clients_ni_ses_commandes(): void
+    {
+        $photo = MediaStore::create($this->png(800, 800), 'borne.png', ['alt' => 'Borne']);
+        $cat = ProduitCategorie::create(['title' => 'Bornes', 'slug' => 'bornes', 'chapo' => 'Nos bornes.', 'cover_media' => $photo->id, 'ordre' => 2]);
+        Produit::create(['sku' => 'BORNE-ABO', 'title' => 'Borne ethylia', 'slug' => 'borne', 'categorie_id' => $cat->id, 'chapo' => 'La borne.', 'photos' => [$photo->id],
+            'caracteristiques' => [['libelle' => 'Poids', 'valeur' => '4 kg']], 'status' => 'publiee', 'blocks' => [['type' => 'texte', 'data' => ['contenu' => '<p>Détails</p>']]]]);
+        $client = ClientBoutique::create(['email' => 'pro@garage.test', 'password' => 'mot de passe solide', 'societe' => 'Garage secret', 'siret' => '12345678900012', 'statut' => 'accepted']);
+        Commande::create(['client_id' => $client->id, 'email' => 'pro@garage.test', 'nom' => 'Garage secret', 'lignes' => []]);
+        $uuid = $photo->uuid;
+        $fichier = $this->exporter();
+
+        $zip = new ZipArchive;
+        $zip->open($fichier);
+        $this->assertNotFalse($zip->locateName('boutique/produits/borne.json'));
+        $this->assertNotFalse($zip->locateName('boutique/categories/bornes.json'));
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $this->assertStringNotContainsString('garage', mb_strtolower((string) $zip->getFromIndex($i)), 'ni comptes pros ni commandes dans le paquet');
+        }
+        $zip->close();
+
+        $this->vider();
+        $journal = PaquetDeSite::importer(PaquetDeSite::preparer($fichier, 'site.cmspack.zip', 'installation'));
+        $produit = Produit::sole();
+        $media = Media::where('uuid', $uuid)->sole();
+        $this->assertSame(['BORNE-ABO', 'bornes', [$media->id], 'publiee', '4 kg'], [$produit->sku, $produit->categorie->slug, $produit->photos, $produit->status, $produit->caracteristiques[0]['valeur']]);
+        $this->assertSame([$media->id, 2, 'Nos bornes.'], [$produit->categorie->cover_media, $produit->categorie->ordre, $produit->categorie->chapo]);
+        $this->assertSame(0, ClientBoutique::count() + Commande::count());
+        $this->assertTrue((bool) Setting::get('boutique_active'), 'le module est activé par l\'import');
+
+        $produit->update(['chapo' => 'Changé ici.']);
+        $sim = PaquetDeSite::preparer($fichier, 'site.cmspack.zip', 'mise-a-jour')->simulation;
+        $this->assertSame(['modifie'], array_column($sim['produits'], 'etat'));
+        $this->assertSame(['identique'], array_column($sim['categories'], 'etat'));
+
+        PaquetDeSite::annuler($journal->fresh());
+        $this->assertSame(0, Produit::count() + ProduitCategorie::count());
     }
 
     public function test_simulation_bloc_par_bloc_et_mise_a_jour_au_choix(): void

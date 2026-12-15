@@ -21,7 +21,7 @@ class Exporter extends Command
         $manifeste = $exporteur->exporter($fichier);
         $c = $manifeste['contenus'];
         $this->info("Paquet écrit : $fichier");
-        $this->line("{$c['pages']} page(s), {$c['guides']} guide(s), {$c['realisations']} réalisation(s), {$c['medias']} média(s), ".count($manifeste['fichiers']).' fichier(s), '.round(filesize($fichier) / 1024).' Ko.');
+        $this->line("{$c['pages']} page(s), {$c['guides']} guide(s), {$c['realisations']} réalisation(s), ".(($c['produits'] ?? 0) ? "{$c['produits']} fiche(s) produit, " : '')."{$c['medias']} média(s), ".count($manifeste['fichiers']).' fichier(s), '.round(filesize($fichier) / 1024).' Ko.');
         foreach ($manifeste['references_perdues'] as $perdue) {
             $this->warn("Référence vers un contenu supprimé, laissée de côté : $perdue");
         }

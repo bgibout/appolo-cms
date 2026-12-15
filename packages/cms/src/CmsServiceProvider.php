@@ -11,6 +11,7 @@ use Appolo\Cms\Console\Commands\Exporter;
 use Appolo\Cms\Console\Commands\Importer;
 use Appolo\Cms\Console\Commands\MettreAJour;
 use Appolo\Cms\Console\Commands\RenvoyerDemandes;
+use Appolo\Cms\Console\Commands\ReprisePrestaShop;
 use Appolo\Cms\Console\Commands\Visuels;
 use Appolo\Cms\Filament\CmsPanelProvider;
 use Appolo\Cms\Http\Middleware\CanonicalHost;
@@ -42,6 +43,8 @@ class CmsServiceProvider extends ServiceProvider
             'auth.guards.boutique' => ['driver' => 'session', 'provider' => 'boutique_clients'],
             'auth.providers.boutique_clients' => ['driver' => 'eloquent', 'model' => ClientBoutique::class],
             'auth.passwords.boutique' => ['provider' => 'boutique_clients', 'table' => 'boutique_mots_de_passe', 'expire' => 60, 'throttle' => 60],
+            // Invitation des comptes repris à choisir leur mot de passe : deux semaines, table à part.
+            'auth.passwords.boutique-invitation' => ['provider' => 'boutique_clients', 'table' => 'boutique_invitations', 'expire' => 20160, 'throttle' => 0],
         ]);
         $this->app->register(CmsPanelProvider::class);
     }
@@ -73,7 +76,7 @@ class CmsServiceProvider extends ServiceProvider
         RateLimiter::for('diagnostics', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Assets::class, AuditSeo::class, RenvoyerDemandes::class, Visuels::class, Exporter::class, Importer::class, AnnulerImport::class, MettreAJour::class, Administrateur::class, Convertir::class]);
+            $this->commands([Assets::class, AuditSeo::class, RenvoyerDemandes::class, Visuels::class, Exporter::class, Importer::class, AnnulerImport::class, MettreAJour::class, Administrateur::class, Convertir::class, ReprisePrestaShop::class]);
             $this->publishes([$root.'/config/cms.php' => config_path('cms.php')], 'cms-config');
         }
 

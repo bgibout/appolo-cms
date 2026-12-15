@@ -842,6 +842,8 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .fiche-achat input { width: 84px; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 .fiche-achat .btn { margin-top: 0; }
 .fiche-question { font-size: 14.5px; }
+.ep-rgpd { font-size: 13.5px; margin: 0; }
+.ep-rgpd a { color: var(--brand-text); }
 .fiche-question a { color: var(--brand-text); }
 .panier h1 { font-size: clamp(30px, 4vw, 44px); margin-bottom: 22px; }
 .panier h2 { font-size: 20px; margin: 10px 0 0; }

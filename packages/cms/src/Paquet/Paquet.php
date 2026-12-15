@@ -28,6 +28,12 @@ class Paquet
     /** @var array<string, array> redirections par adresse de départ */
     public array $redirections = [];
 
+    /** @var array<string, array> catégories de la boutique par adresse (slug) */
+    public array $categories = [];
+
+    /** @var array<string, array> fiches produits par code (sku) */
+    public array $produits = [];
+
     public array $reglages = [];
 
     public ?array $theme = null;
@@ -79,9 +85,17 @@ class Paquet
             } elseif (preg_match('#^realisations/[^/]+\.json$#', $nom)) {
                 $realisation = $this->json($nom);
                 $this->realisations[$realisation['slug']] = $realisation;
+            } elseif (preg_match('#^boutique/categories/[^/]+\.json$#', $nom)) {
+                $categorie = $this->json($nom);
+                $this->categories[$categorie['slug']] = $categorie;
+            } elseif (preg_match('#^boutique/produits/[^/]+\.json$#', $nom)) {
+                $produit = $this->json($nom);
+                $this->produits[$produit['sku']] = $produit;
             }
         }
         ksort($this->pages);
+        ksort($this->categories);
+        ksort($this->produits);
         $this->menus = collect($this->json('menus.json', []))->keyBy('location')->all();
         $this->redirections = collect($this->json('redirections.json', []))->keyBy('from_path')->all();
         $this->reglages = (array) $this->json('reglages.json', []);

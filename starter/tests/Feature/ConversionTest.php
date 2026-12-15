@@ -118,7 +118,7 @@ class ConversionTest extends TestCase
         $this->assertSame($avant, hash_file('sha256', $base), 'l\'ancien site n\'est jamais modifié');
         $this->assertSame($pagesAvant, Page::count(), 'le site courant n\'est pas touché');
         $this->assertSame('appolo-cms/1', $m['format']);
-        $this->assertSame(['pages' => 2, 'guides' => 1, 'realisations' => 0, 'medias' => 2], $m['contenus'], 'le logo s\'ajoute aux médias');
+        $this->assertSame(['pages' => 2, 'guides' => 1, 'realisations' => 0, 'categories' => 0, 'produits' => 0, 'medias' => 2], $m['contenus'], 'le logo s\'ajoute aux médias');
         $this->assertSame(['references_clients'], $r['tables_ignorees']);
         $this->assertSame(['reglage_disparu'], $r['reglages_ignores']);
         $this->assertSame(['bloc_maison'], array_keys($r['blocs_inconnus']));

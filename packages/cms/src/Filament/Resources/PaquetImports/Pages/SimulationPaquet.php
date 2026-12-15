@@ -80,7 +80,7 @@ class SimulationPaquet extends Page
         $sim = (array) $this->record->simulation;
 
         return ['sim' => $sim, 'journal' => $this->record, 'resume' => Simulation::resume($sim), 'modifiable' => $this->record->statut === 'simule' && $this->record->mode === 'mise-a-jour',
-            'groupes' => ['pages' => 'Pages', 'guides' => 'Guides', 'realisations' => 'Réalisations', 'medias' => 'Médias', 'menus' => 'Menus', 'redirections' => 'Redirections']];
+            'groupes' => ['pages' => 'Pages', 'guides' => 'Guides', 'realisations' => 'Réalisations', 'categories' => 'Catégories de la boutique', 'produits' => 'Fiches produits', 'medias' => 'Médias', 'menus' => 'Menus', 'redirections' => 'Redirections']];
     }
 
     protected function getHeaderActions(): array

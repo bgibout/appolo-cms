@@ -33,7 +33,7 @@ class ClientBoutique extends Authenticatable implements PeutChangerSonMotDePasse
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'decide_at' => 'datetime', 'verifie_at' => 'datetime', 'connecte_at' => 'datetime'];
+        return ['password' => 'hashed', 'repris_at' => 'datetime', 'invite_at' => 'datetime', 'decide_at' => 'datetime', 'verifie_at' => 'datetime', 'connecte_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -47,6 +47,12 @@ class ClientBoutique extends Authenticatable implements PeutChangerSonMotDePasse
     public function estPro(): bool
     {
         return $this->statut === self::ACCEPTED;
+    }
+
+    /** Compte venu de l'ancienne boutique, à inviter à choisir son mot de passe. */
+    public function estRepris(): bool
+    {
+        return $this->repris_at !== null;
     }
 
     public function nomComplet(): string

@@ -6,6 +6,8 @@ use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Menu;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Produit;
+use Appolo\Cms\Models\ProduitCategorie;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
@@ -77,6 +79,42 @@ class Portable
             'modifie_le' => $realisation->updated_at?->toIso8601String(),
             'seo' => $r->structure($realisation->seo ?? []),
             'blocks' => $r->blocs($realisation->blocks),
+        ];
+    }
+
+    /** Catégorie de la boutique, désignée par son adresse (slug). */
+    public static function categorie(ProduitCategorie $categorie, References $r): array
+    {
+        return [
+            'slug' => $categorie->slug,
+            'title' => $categorie->title,
+            'chapo' => $categorie->chapo,
+            'cover_media' => $r->valeur('media', $categorie->cover_media),
+            'ordre' => (int) $categorie->ordre,
+            'active' => (bool) $categorie->active,
+            'modifie_le' => $categorie->updated_at?->toIso8601String(),
+            'seo' => $r->structure($categorie->seo ?? []),
+        ];
+    }
+
+    /** Fiche produit, désignée par son code (sku) : celui de l'article dans APPOLO Gestion. Prix et stock n'y sont pas. */
+    public static function produit(Produit $produit, References $r): array
+    {
+        return [
+            'sku' => $produit->sku,
+            'slug' => $produit->slug,
+            'title' => $produit->title,
+            'categorie' => $produit->categorie_id ? ProduitCategorie::query()->whereKey($produit->categorie_id)->value('slug') : null,
+            'chapo' => $produit->chapo,
+            'photos' => array_values(array_filter(array_map(fn ($id) => $r->valeur('media', $id), (array) ($produit->photos ?? [])))),
+            'caracteristiques' => array_values($produit->caracteristiques ?? []),
+            'en_avant' => (bool) $produit->en_avant,
+            'ordre' => (int) $produit->ordre,
+            'status' => $produit->status,
+            'published_at' => $produit->published_at?->toIso8601String(),
+            'modifie_le' => $produit->updated_at?->toIso8601String(),
+            'seo' => $r->structure($produit->seo ?? []),
+            'blocks' => $r->blocs($produit->blocks),
         ];
     }
 

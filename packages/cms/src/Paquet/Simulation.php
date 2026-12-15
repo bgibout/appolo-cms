@@ -8,6 +8,8 @@ use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Menu;
 use Appolo\Cms\Models\Page;
+use Appolo\Cms\Models\Produit;
+use Appolo\Cms\Models\ProduitCategorie;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Illuminate\Support\Facades\Storage;
@@ -30,7 +32,7 @@ class Simulation
     public const ETATS = ['nouveau' => 'Nouveau', 'modifie' => 'Modifié', 'identique' => 'Identique', 'absent' => 'Absent du paquet'];
 
     /** Contenus choisis un par un en mise à jour ; les autres groupes se choisissent d'un bloc. */
-    public const PAR_CONTENU = ['pages', 'guides', 'realisations'];
+    public const PAR_CONTENU = ['pages', 'guides', 'realisations', 'categories', 'produits'];
 
     public const GROUPES = ['medias', 'menus', 'redirections', 'reglages', 'theme'];
 
@@ -52,6 +54,18 @@ class Simulation
             fn (Guide $g) => Portable::guide($g, $r), fn (array $x) => $x['title'], fn (Guide $g) => $g->title);
         $sim['realisations'] = self::comparer($paquet->realisations, Realisation::query()->get()->keyBy('slug')->all(),
             fn (Realisation $x) => Portable::realisation($x, $r), fn (array $x) => $x['title'], fn (Realisation $x) => $x->title);
+        $sim['categories'] = self::comparer($paquet->categories, ProduitCategorie::query()->get()->keyBy('slug')->all(),
+            fn (ProduitCategorie $c) => Portable::categorie($c, $r), fn (array $x) => $x['title'], fn (ProduitCategorie $c) => $c->title);
+        $sim['produits'] = self::comparer($paquet->produits, Produit::query()->get()->keyBy('sku')->all(),
+            fn (Produit $p) => Portable::produit($p, $r), fn (array $x) => $x['title'], fn (Produit $p) => $p->title);
+        // Fiche nouvelle dont l'adresse est déjà prise par une autre fiche du site : l'import échouerait.
+        $adresses = Produit::query()->pluck('sku', 'slug')->all();
+        foreach ($paquet->produits as $sku => $produit) {
+            $autre = $adresses[$produit['slug'] ?? ''] ?? null;
+            if ($autre !== null && $autre !== $sku && ! array_key_exists($autre, $paquet->produits)) {
+                $sim['bloquants'][] = "La fiche « {$produit['title']} » ($sku) a l'adresse « {$produit['slug']} », déjà prise ici par la fiche $autre : renommez l'une des deux avant d'importer.";
+            }
+        }
         if ($mode === 'installation') {
             // Sur un CMS vierge, seules les pages de démonstration sont « absentes » : elles seront supprimées.
             $sim['pages'] = array_map(fn ($l) => $l['etat'] === 'absent' ? $l + ['demo' => true] : $l, $sim['pages']);
@@ -110,7 +124,7 @@ class Simulation
         $choix ??= $sim['mode'] === 'mise-a-jour' ? 'ajouter' : 'remplacer';
         $tous = [];
         foreach (self::PAR_CONTENU as $groupe) {
-            foreach ($sim[$groupe] as $ligne) {
+            foreach ($sim[$groupe] ?? [] as $ligne) {
                 if ($ligne['etat'] !== 'absent') {
                     $tous["$groupe:{$ligne['cle']}"] = $choix;
                 }
@@ -157,6 +171,7 @@ class Simulation
             $pages->count() ? $pages->count().' page(s)' : null,
             Guide::count() ? Guide::count().' guide(s)' : null,
             Realisation::count() ? Realisation::count().' réalisation(s)' : null,
+            Produit::count() ? Produit::count().' fiche(s) produit' : null,
             Media::count() ? Media::count().' média(s)' : null,
         ]);
 
@@ -255,7 +270,7 @@ class Simulation
                 array_walk($node, $walk);
             }
         };
-        $walk([$paquet->pages, $paquet->guides, $paquet->realisations, $paquet->menus, $paquet->reglages]);
+        $walk([$paquet->pages, $paquet->guides, $paquet->realisations, $paquet->categories, $paquet->produits, $paquet->menus, $paquet->reglages]);
 
         return array_values(array_unique($refs));
     }

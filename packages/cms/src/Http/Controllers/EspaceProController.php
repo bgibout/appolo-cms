@@ -207,7 +207,7 @@ class EspaceProController
 
     public function nouveau(Request $request, string $jeton): Response
     {
-        return $this->vue('nouveau', 'Choisir un mot de passe', ['jeton' => $jeton, 'email' => (string) $request->query('email')]);
+        return $this->vue('nouveau', 'Choisir un mot de passe', ['jeton' => $jeton, 'email' => (string) $request->query('email'), 'invitation' => $request->boolean('invitation')]);
     }
 
     public function enregistrer(Request $request): RedirectResponse
@@ -218,7 +218,8 @@ class EspaceProController
             'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', RegleMotDePasse::min(10)],
         ], [], ['password' => 'mot de passe']);
-        $etat = Password::broker('boutique')->reset(
+        // Lien de l'invitation d'un compte repris (deux semaines) ou « mot de passe oublié » (une heure) : chacun sa table.
+        $etat = Password::broker($request->boolean('invitation') ? 'boutique-invitation' : 'boutique')->reset(
             ['email' => mb_strtolower(trim((string) $request->input('email'))), 'password' => $request->input('password'), 'password_confirmation' => $request->input('password_confirmation'), 'token' => $request->input('jeton')],
             function (ClientBoutique $client, string $motDePasse) {
                 $client->forceFill(['password' => $motDePasse, 'remember_token' => Str::random(60)])->save();

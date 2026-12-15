@@ -4,6 +4,7 @@ namespace Appolo\Cms\Http\Controllers;
 
 use Appolo\Cms\Boutique\ComptesGestion;
 use Appolo\Cms\Boutique\Confirmation;
+use Appolo\Cms\Boutique\Invitation;
 use Appolo\Cms\Mail\Boutique\CompteDecide;
 use Appolo\Cms\Models\ClientBoutique;
 use Appolo\Cms\Models\Commande;
@@ -41,7 +42,7 @@ class BoutiqueWebhookController
             $compte = (array) $request->json('account');
             $client = ClientBoutique::query()->where('cle', (string) ($compte['id'] ?? ''))->first();
             if ($client && ComptesGestion::appliquer($client, $compte)) {
-                Mail::to($client->email)->send(new CompteDecide($client));
+                $client->estPro() ? Invitation::envoyer($client) : Mail::to($client->email)->send(new CompteDecide($client));
             }
         }
 

@@ -88,9 +88,9 @@ class Importer extends Command
         foreach ($sim['commandes'] ?? [] as $c) {
             $this->line("  à lancer d'abord : <comment>$c</comment>");
         }
-        foreach (['pages' => 'Pages', 'guides' => 'Guides', 'realisations' => 'Réalisations', 'medias' => 'Médias', 'menus' => 'Menus', 'redirections' => 'Redirections'] as $groupe => $titre) {
-            $lignes = array_filter($sim[$groupe], fn ($l) => $l['etat'] !== 'identique');
-            $identiques = count($sim[$groupe]) - count($lignes);
+        foreach (['pages' => 'Pages', 'guides' => 'Guides', 'realisations' => 'Réalisations', 'categories' => 'Catégories de la boutique', 'produits' => 'Fiches produits', 'medias' => 'Médias', 'menus' => 'Menus', 'redirections' => 'Redirections'] as $groupe => $titre) {
+            $lignes = array_filter($sim[$groupe] ?? [], fn ($l) => $l['etat'] !== 'identique');
+            $identiques = count($sim[$groupe] ?? []) - count($lignes);
             $this->newLine();
             $this->line("<options=bold>$titre</> ".($identiques ? "($identiques identique(s))" : ''));
             foreach ($lignes as $l) {

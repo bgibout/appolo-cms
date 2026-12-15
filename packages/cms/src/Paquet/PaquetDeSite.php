@@ -7,6 +7,8 @@ use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Menu;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\PaquetImport;
+use Appolo\Cms\Models\Produit;
+use Appolo\Cms\Models\ProduitCategorie;
 use Appolo\Cms\Models\Realisation;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
@@ -21,7 +23,8 @@ use RuntimeException;
  */
 class PaquetDeSite
 {
-    private const TABLES = ['page' => 'pages', 'guide' => 'guides', 'realisation' => 'realisations', 'media' => 'media', 'menu' => 'menus', 'redirection' => 'redirects'];
+    private const TABLES = ['page' => 'pages', 'guide' => 'guides', 'realisation' => 'realisations', 'media' => 'media', 'menu' => 'menus', 'redirection' => 'redirects',
+        'categorie' => 'boutique_categories', 'produit' => 'boutique_produits'];
 
     /** Garde le paquet dans storage/app/paquets/{id}/ et calcule la simulation. Un paquet illisible est refusé. */
     public static function preparer(string $fichier, string $nom, string $mode, ?int $userId = null): PaquetImport
@@ -109,7 +112,8 @@ class PaquetDeSite
 
     private static function supprimer(string $type, int $id): void
     {
-        $classe = ['page' => Page::class, 'guide' => Guide::class, 'realisation' => Realisation::class, 'media' => Media::class, 'menu' => Menu::class, 'redirection' => Redirect::class][$type];
+        $classe = ['page' => Page::class, 'guide' => Guide::class, 'realisation' => Realisation::class, 'media' => Media::class, 'menu' => Menu::class, 'redirection' => Redirect::class,
+            'categorie' => ProduitCategorie::class, 'produit' => Produit::class][$type];
         // Par le modèle : un média emporte ses fichiers, une page ses révisions.
         $classe::query()->find($id)?->delete();
     }

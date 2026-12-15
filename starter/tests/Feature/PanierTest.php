@@ -103,7 +103,7 @@ class PanierTest extends TestCase
             };
         }]);
         $this->post('/boutique/panier/ajouter', ['sku' => 'ETH-01', 'quantite' => 4]);
-        $this->get('/boutique/commande')->assertOk()->assertSee('Payer par carte')->assertSee('rétractation de 14 jours');
+        $this->get('/boutique/commande')->assertOk()->assertSee('Payer par carte')->assertSee('rétractation de 14 jours')->assertSee('href="/confidentialite"', false);
 
         $this->post('/boutique/commande', $this->commande(['cgv' => null]))->assertSessionHasErrors('cgv');
         $this->post('/boutique/commande', $this->commande())->assertRedirect('https://checkout.stripe.com/c/pay/cs_test');
