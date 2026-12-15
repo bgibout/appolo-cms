@@ -6,7 +6,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Lecture d'une copie de la base de l'ancienne boutique PrestaShop (1.6 à 8), en lecture seule : clients actifs,
+ * Lecture d'une copie de la base de l'ancienne boutique PrestaShop (1.6 à 9), en lecture seule : clients actifs,
  * fiches produits en français avec leur catégorie, leurs images et leurs caractéristiques. Rien n'y est écrit.
  */
 class PrestaShop
@@ -51,7 +51,7 @@ class PrestaShop
                     'prenom' => self::texte($c->firstname),
                     'nom' => self::texte($c->lastname),
                     'societe' => self::texte($c->company ?? null) ?: self::texte($adresse->company ?? null),
-                    'siret' => preg_replace('/\D/', '', (string) ($c->siret ?? '')),
+                    'siret' => self::siret((string) ($c->siret ?? '')),
                     'telephone' => self::texte($adresse->phone_mobile ?? null) ?: self::texte($adresse->phone ?? null),
                     'mot_de_passe' => (string) $c->passwd,
                     'depuis' => $c->date_add,
@@ -67,6 +67,10 @@ class PrestaShop
     public function produits(): array
     {
         $categories = $this->categories();
+        // Catégorie d'un produit : celle par défaut si c'en est une vraie, sinon la première vraie où il est rangé
+        // (PrestaShop range souvent tout par défaut dans « Accueil »).
+        $rangements = $this->db->table($this->t('category_product'))->orderBy('position')->get(['id_product', 'id_category'])
+            ->groupBy('id_product')->map(fn ($l) => $l->pluck('id_category')->map(fn ($id) => (int) $id)->first(fn ($id) => isset($categories[$id])));
         $images = $this->db->table($this->t('image'))->orderByDesc('cover')->orderBy('position')->get()->groupBy('id_product');
         $caracteristiques = $this->db->table($this->t('feature_product').' as fp')
             ->join($this->t('feature_lang').' as fl', fn ($j) => $j->on('fl.id_feature', '=', 'fp.id_feature')->where('fl.id_lang', $this->langue))
@@ -86,7 +90,7 @@ class PrestaShop
                 'actif' => (bool) $p->active,
                 'chapo' => self::texte(strip_tags((string) $p->description_short)),
                 'description' => trim((string) $p->description),
-                'categorie' => $categories[(int) $p->id_category_default] ?? null,
+                'categorie' => $categories[(int) $p->id_category_default] ?? $categories[$rangements->get($p->id_product) ?? 0] ?? null,
                 'images' => $images->get($p->id_product)?->pluck('id_image')->map(fn ($id) => (int) $id)->all() ?? [],
                 'caracteristiques' => $caracteristiques->get($p->id_product)?->map(fn ($c) => ['libelle' => self::texte($c->name), 'valeur' => self::texte($c->value)])->values()->all() ?? [],
                 'seo' => array_filter(['title' => self::texte($p->meta_title), 'description' => self::texte($p->meta_description)]),
@@ -111,6 +115,20 @@ class PrestaShop
             ->mapWithKeys(fn ($c) => [(int) $c->id_category => ['titre' => self::texte($c->name), 'slug' => (string) $c->link_rewrite,
                 'chapo' => self::texte(strip_tags((string) $c->description)), 'ordre' => (int) $c->position]])
             ->all();
+    }
+
+    /**
+     * SIRET d'une saisie libre : 14 chiffres d'un seul tenant une fois les espaces et points retirés
+     * (« 982 962 409 000 16 », « 904227808 / 90422780800014 ») ; sinon les chiffres seuls, refusés plus loin.
+     */
+    public static function siret(string $saisie): string
+    {
+        $compact = preg_replace('/[\s.\-]+/u', '', $saisie);
+        if (preg_match_all('/(?<!\d)\d{14}(?!\d)/', (string) $compact, $m) === 1) {
+            return $m[0][0];
+        }
+
+        return preg_replace('/\D/', '', $saisie);
     }
 
     private function t(string $table): string

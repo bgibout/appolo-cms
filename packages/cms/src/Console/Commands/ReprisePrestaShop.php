@@ -21,6 +21,7 @@ class ReprisePrestaShop extends Command
         {--images= : adresse de l\'ancien site, pour télécharger les photos (https://ethylia.pro)}
         {--fiches : reprendre les fiches produits}
         {--comptes : reprendre les comptes pros (envoyés à la gestion, à y valider)}
+        {--correspondance= : fichier « n° PrestaShop;code de la gestion », une ligne par produit sans référence}
         {--publier : publier les fiches actives là-bas (sinon en brouillon)}
         {--essai : ne rien enregistrer, dire ce qui serait fait}';
 
@@ -47,8 +48,17 @@ class ReprisePrestaShop extends Command
             return self::FAILURE;
         }
 
+        $codes = [];
+        if (filled($fichier = $this->option('correspondance'))) {
+            if (! is_readable((string) $fichier)) {
+                $this->error("Correspondance introuvable : $fichier");
+
+                return self::FAILURE;
+            }
+            $codes = RepriseBoutique::lireCorrespondance((string) $fichier);
+        }
         $reprise = new RepriseBoutique(PrestaShop::depuisAdresse((string) $this->option('source'), (string) $this->option('prefixe')),
-            $essai, $this->option('images') ?: null, (bool) $this->option('publier'));
+            $essai, $this->option('images') ?: null, (bool) $this->option('publier'), $codes);
         $resultat = [];
         try {
             if ($fiches) {
@@ -64,7 +74,7 @@ class ReprisePrestaShop extends Command
             return self::FAILURE;
         }
         $this->afficher($reprise, $resultat);
-        $this->info($essai ? 'Essai : rien n\'a été enregistré.' : 'Reprise faite. Comptes : à valider dans la gestion (Logistique › Comptes de la boutique).');
+        $this->info($essai ? 'Essai : rien n\'a été enregistré.' : 'Reprise faite.'.($comptes ? ' Comptes : à valider dans la gestion (Logistique › Comptes de la boutique).' : ''));
 
         return self::SUCCESS;
     }

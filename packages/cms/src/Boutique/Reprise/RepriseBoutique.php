@@ -30,16 +30,37 @@ class RepriseBoutique
     /** @var list<array{quoi: string, etat: string, detail: string}> */
     public array $lignes = [];
 
-    public function __construct(private PrestaShop $source, private bool $essai = false, private ?string $images = null, private bool $publier = false) {}
+    /** @param array<string, string> $codes code de la gestion par n° de produit PrestaShop, pour les fiches sans référence */
+    public function __construct(private PrestaShop $source, private bool $essai = false, private ?string $images = null, private bool $publier = false, private array $codes = []) {}
+
+    /**
+     * Correspondance lue d'un fichier : une ligne « n° PrestaShop;code » par produit (séparateur ; , ou tabulation,
+     * ligne d'en-tête et lignes sans code ignorées).
+     *
+     * @return array<string, string>
+     */
+    public static function lireCorrespondance(string $fichier): array
+    {
+        $codes = [];
+        foreach (file($fichier, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $ligne) {
+            $champs = array_map('trim', preg_split('/[;,\t]/', $ligne) ?: []);
+            if (ctype_digit($champs[0] ?? '') && ($code = end($champs)) !== '' && $code !== $champs[0]) {
+                $codes[$champs[0]] = $code;
+            }
+        }
+
+        return $codes;
+    }
 
     /** @return array<string, int> nombre de fiches par état */
     public function fiches(): array
     {
         $etats = [];
         foreach ($this->source->produits() as $p) {
-            $quoi = ($p['sku'] ?: 'sans code').' · '.$p['titre'];
+            $p['sku'] = ($this->codes[$p['id']] ?? '') ?: $p['sku'];
+            $quoi = 'n° '.$p['id'].' · '.($p['sku'] ?: 'sans code').' · '.$p['titre'];
             [$etat, $detail] = match (true) {
-                $p['sku'] === '' => ['ignoree', 'pas de référence : impossible de la relier à un article de la gestion'],
+                $p['sku'] === '' => ['ignoree', 'pas de référence : donner son code de la gestion dans la correspondance (--correspondance)'],
                 mb_strlen($p['sku']) > 60 => ['ignoree', 'référence de plus de 60 caractères'],
                 Produit::query()->where('sku', $p['sku'])->exists() => ['deja', 'fiche déjà présente (reprise ou rédigée), gardée telle quelle'],
                 $this->essai => ['a_reprendre', $this->resumeFiche($p)],
@@ -65,7 +86,7 @@ class RepriseBoutique
             [$etat, $detail] = match (true) {
                 ! filter_var($c['email'], FILTER_VALIDATE_EMAIL) => ['ignore', 'adresse e-mail invalide'],
                 ClientBoutique::query()->where('email', $c['email'])->exists() => ['deja', 'compte déjà présent, gardé tel quel'],
-                strlen($c['siret']) !== 14 => ['ignore', 'pas de SIRET : à inviter à faire une demande de compte'],
+                strlen($c['siret']) !== 14 => ['ignore', ($c['siret'] === '' ? 'pas de SIRET' : 'SIRET illisible ('.$c['siret'].')').' : à inviter à faire une demande de compte'],
                 $this->essai => ['a_reprendre', self::bcrypt($c['mot_de_passe']) ? 'mot de passe gardé' : 'mot de passe à choisir par le client'],
                 default => $this->creerCompte($c),
             };

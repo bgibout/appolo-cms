@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Appolo\Cms\Boutique\CatalogueGestion;
+use Appolo\Cms\Boutique\Reprise\PrestaShop;
 use Appolo\Cms\Filament\Resources\ClientsBoutique\Pages\ListClientsBoutique;
 use Appolo\Cms\Mail\Boutique\CompteDecide;
 use Appolo\Cms\Models\ClientBoutique;
@@ -95,6 +96,7 @@ class ReprisePrestaShopTest extends TestCase
                 $t->text($c)->nullable();
             }
         });
+        $s->create('ps_category_product', fn (Blueprint $t) => [$t->integer('id_category'), $t->integer('id_product'), $t->integer('position')]);
         $s->create('ps_image', fn (Blueprint $t) => [$t->integer('id_image'), $t->integer('id_product'), $t->integer('position'), $t->integer('cover')->nullable()]);
         $s->create('ps_feature_product', fn (Blueprint $t) => [$t->integer('id_feature'), $t->integer('id_product'), $t->integer('id_feature_value')]);
         $s->create('ps_feature_lang', fn (Blueprint $t) => [$t->integer('id_feature'), $t->integer('id_lang'), $t->string('name')]);
@@ -115,7 +117,7 @@ class ReprisePrestaShopTest extends TestCase
         }
         $db->table('ps_product')->insert([
             ['id_product' => 10, 'reference' => 'ETH-01', 'active' => 1, 'id_category_default' => 3],
-            ['id_product' => 11, 'reference' => '', 'active' => 1, 'id_category_default' => 3],
+            ['id_product' => 11, 'reference' => '', 'active' => 1, 'id_category_default' => 2],
             ['id_product' => 12, 'reference' => 'KIT-PRO', 'active' => 0, 'id_category_default' => 2],
         ]);
         foreach ([[10, 'Éthylotest jetable', 'ethylotest-jetable'], [11, 'Sans référence', 'sans-reference'], [12, 'Kit pro', 'kit-pro']] as [$id, $nom, $slug]) {
@@ -125,6 +127,8 @@ class ReprisePrestaShopTest extends TestCase
                     'description' => '<p style="color:red" class="x">Normes <strong>NF</strong>.</p><p>&nbsp;</p><script>alert(1)</script><ul><li>Un</li></ul>']);
             }
         }
+        // Comme sur ethylia.pro : rangé par défaut dans « Accueil », sa vraie catégorie à côté.
+        $db->table('ps_category_product')->insert([['id_category' => 2, 'id_product' => 11, 'position' => 0], ['id_category' => 3, 'id_product' => 11, 'position' => 1]]);
         $db->table('ps_image')->insert([['id_image' => 123, 'id_product' => 10, 'position' => 2, 'cover' => 1], ['id_image' => 124, 'id_product' => 10, 'position' => 1, 'cover' => null]]);
         $db->table('ps_feature_lang')->insert(['id_feature' => 1, 'id_lang' => 2, 'name' => 'Norme']);
         $db->table('ps_feature_value_lang')->insert(['id_feature_value' => 5, 'id_lang' => 2, 'value' => 'NF X 20-702']);
@@ -184,6 +188,29 @@ class ReprisePrestaShopTest extends TestCase
         $fiche->update(['title' => 'Rédigée ici']);
         $this->artisan('cms:reprise-prestashop', ['--source' => $this->source(), '--fiches' => true])->expectsOutputToContain('déjà là')->assertSuccessful();
         $this->assertSame(['Rédigée ici', 2], [$fiche->fresh()->title, Produit::count()], 'relance sans doublon ni écrasement');
+    }
+
+    public function test_fiche_sans_reference_reliee_par_la_correspondance_dans_sa_vraie_categorie(): void
+    {
+        Http::fake();
+        $fichier = tempnam(sys_get_temp_dir(), 'corresp');
+        file_put_contents($fichier, "id;code\n11;ETH-02\n12;\n");
+        try {
+            $this->artisan('cms:reprise-prestashop', ['--source' => $this->source(), '--fiches' => true, '--correspondance' => $fichier])->assertSuccessful();
+        } finally {
+            @unlink($fichier);
+        }
+        $this->assertSame(['ethylotests', 'Sans référence'], [Produit::where('sku', 'ETH-02')->sole()->categorie->slug, Produit::where('sku', 'ETH-02')->sole()->title]);
+        $this->assertTrue(Produit::where('sku', 'KIT-PRO')->exists(), 'ligne sans code : référence d\'origine gardée');
+
+        $this->artisan('cms:reprise-prestashop', ['--source' => $this->source(), '--fiches' => true, '--correspondance' => '/nulle/part.csv'])
+            ->expectsOutputToContain('Correspondance introuvable')->assertFailed();
+    }
+
+    public function test_siret_retrouve_dans_une_saisie_libre(): void
+    {
+        $this->assertSame(['98296240900016', '90422780800014', '12345678900012', '753875236', ''],
+            array_map(PrestaShop::siret(...), ['982 962 409 000 16', '904227808 / 90422780800014', '123.456.789-00012', '753875236', 'aucun']));
     }
 
     public function test_comptes_envoyes_a_la_gestion_puis_invites_a_la_validation(): void
