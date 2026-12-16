@@ -74,6 +74,10 @@ class Rubriques extends PageDeReglages
                     Textarea::make('boutique_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300),
                     Textarea::make('boutique_atouts')->label('Atouts de la boutique')->rows(3)->maxLength(400)->columnSpanFull()
                         ->helperText('Une ligne par atout (paiement, livraison, facture…) : sous la présentation de la boutique et sous le bouton d\'achat des fiches. Vide : rien.'),
+                    TextInput::make('espace_pro_accroche')->label('Titre de la page « Espace pro »')->maxLength(120)->columnSpanFull()
+                        ->helperText('Page de connexion de l\'espace pro, pour qui n\'a pas encore de compte. Vide : « Espace pro ».'),
+                    Textarea::make('espace_pro_avantages')->label('Avantages du compte pro')->rows(4)->maxLength(800)->columnSpanFull()
+                        ->helperText('Une ligne par avantage, « Titre : explication ». Montrés en cartes sur la page de connexion de l\'espace pro, avec les produits des catégories réservées aux pros. Vide : rien.'),
                 ]),
             Section::make('Appli présentée')->columns(3)->description('Facultatif : l\'appli que le site présente (lien de connexion des menus, données structurées).')->schema([
                 TextInput::make('app_nom')->label('Nom de l\'appli')->maxLength(80),

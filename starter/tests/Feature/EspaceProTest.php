@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use Appolo\Cms\Blocks\Produits;
 use Appolo\Cms\Boutique\CatalogueGestion;
+use Appolo\Cms\Boutique\Panier;
 use Appolo\Cms\Filament\Resources\ClientsBoutique\ClientBoutiqueResource;
 use Appolo\Cms\Filament\Resources\ClientsBoutique\Pages\ListClientsBoutique;
 use Appolo\Cms\Mail\Boutique\CompteDecide;
@@ -223,5 +225,66 @@ class EspaceProTest extends TestCase
         Livewire::test(ListClientsBoutique::class)
             ->callTableAction('relire', $client);
         $this->assertTrue($client->refresh()->estPro());
+    }
+
+    /** Refonte R2-R4 : catégories réservées aux pros, offre d'un produit dans une page, recommande, vitrine de l'espace pro. */
+    private function catalogueRefonte(): void
+    {
+        Http::fake([
+            'gestion.test/api/v1/boutique/catalogue' => Http::response(['products' => [
+                ['sku' => 'VERRE-1', 'label' => 'Capot de verre', 'pro_price_ht' => '3.00', 'public_price_ttc' => '4.90', 'subscription' => null, 'available' => 40],
+                ['sku' => 'PRES-30', 'label' => 'Présentoir', 'pro_price_ht' => '60.00', 'public_price_ttc' => null, 'subscription' => null, 'available' => 8],
+            ]]),
+            'gestion.test/api/v1/boutique/accounts/*/orders' => Http::response(['orders' => [
+                ['reference' => 'CMD-0007', 'status' => 'shipped', 'order_date' => '2026-12-01', 'total_ttc' => '216.00', 'invoice' => null,
+                    'lines' => [['sku' => 'PRES-30', 'label' => 'Présentoir', 'quantity' => 3, 'unit_price_ht' => '60.00', 'line_total_ht' => '180.00'], ['sku' => 'ANCIEN', 'label' => 'Retiré', 'quantity' => 1]]],
+            ]]),
+        ]);
+        $public = ProduitCategorie::create(['title' => 'Protéger mon verre', 'slug' => 'proteger-mon-verre', 'ordre' => 1]);
+        $pros = ProduitCategorie::create(['title' => 'Présentoirs', 'slug' => 'presentoirs', 'ordre' => 2, 'pros' => true]);
+        Produit::create(['sku' => 'VERRE-1', 'title' => 'Capot de verre', 'slug' => 'capot', 'categorie_id' => $public->id, 'status' => 'publiee']);
+        Produit::create(['sku' => 'PRES-30', 'title' => 'Présentoir de comptoir', 'slug' => 'presentoir', 'categorie_id' => $pros->id, 'status' => 'publiee']);
+    }
+
+    public function test_categorie_reservee_aux_pros_absente_de_la_boutique_publique(): void
+    {
+        $this->catalogueRefonte();
+        Setting::put(['espace_pro_avantages' => "Prix négociés : vos prix HT dès la connexion\nRecommande en un clic"]);
+
+        $this->get('/boutique')->assertOk()->assertSee('Protéger mon verre')->assertDontSee('Présentoir de comptoir');
+        $this->assertSame(['VERRE-1'], Produits::items(['nombre' => 9])->pluck('sku')->all());
+        $this->get('/boutique/presentoirs/presentoir')->assertOk(); // la fiche reste joignable
+        $this->get('/sitemap.xml')->assertDontSee('/boutique/presentoirs<', false);
+
+        // Vitrine de la page de connexion : avantages et produits réservés aux pros.
+        $this->get('/espace-pro/connexion')->assertOk()->assertSee('Prix négociés')->assertSee('vos prix HT dès la connexion')
+            ->assertSee('Recommande en un clic')->assertSee('Réservé aux professionnels')->assertSee('Présentoir de comptoir');
+
+        // Compte pro connecté : la catégorie revient dans la boutique, catalogue pro dans le compte.
+        $client = $this->client(['cle' => 'cle-pro']);
+        $this->actingAs($client, 'boutique')->get('/boutique')->assertSee('Présentoirs');
+        $this->actingAs($client, 'boutique')->get('/espace-pro')->assertOk()->assertSee('Catalogue pro')->assertSee('Recommander ma dernière commande');
+    }
+
+    public function test_recommander_remet_la_commande_au_panier(): void
+    {
+        $this->catalogueRefonte();
+        $client = $this->client(['cle' => 'cle-pro']);
+
+        $this->post('/espace-pro/recommander/CMD-0007')->assertForbidden();
+        $this->actingAs($client, 'boutique')->post('/espace-pro/recommander/CMD-0007')
+            ->assertRedirect('/boutique/panier')->assertSessionHas('statut', fn ($s) => str_contains($s, '1 article plus en vente'));
+        $this->assertSame(['PRES-30' => 3], Panier::lignes());
+        $this->actingAs($client, 'boutique')->post('/espace-pro/recommander/AUTRE-1')->assertNotFound();
+    }
+
+    public function test_bloc_offre_d_un_produit(): void
+    {
+        $this->catalogueRefonte();
+        $html = view('cms::blocks.offre-produit', ['data' => ['titre' => 'Commander', 'produit' => 'VERRE-1'], 'options' => []])->render();
+        $this->assertStringContainsString("4,90\u{00A0}€", $html);
+        $this->assertStringContainsString('Ajouter au panier', $html);
+        $this->assertStringContainsString('/boutique/proteger-mon-verre/capot', $html);
+        $this->assertSame('', trim(view('cms::blocks.offre-produit', ['data' => ['produit' => 'INCONNU'], 'options' => []])->render()));
     }
 }

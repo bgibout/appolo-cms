@@ -16,6 +16,11 @@
             <div class="ep-etat refuse"><b>Nous ne pouvons pas ouvrir de compte pro pour cette entreprise.</b>@if (filled($client->note)) {{ $client->note }}@endif Vous pouvez toujours commander aux prix publics.</div>
         @else
             <div class="ep-etat ok"><b>Compte pro ouvert.</b> Vous voyez nos prix professionnels HT dans la <a href="/boutique">boutique</a>.</div>
+            @if ($errors->has('commande'))<p class="f-err" role="alert">{{ $errors->first('commande') }}</p>@endif
+            @if (count($commandes ?? []) && count($commandes[0]['lines'] ?? []))
+                <form class="ep-recommande" method="post" action="{{ route('espace-pro.recommander', $commandes[0]['reference']) }}">@csrf<button class="btn p" type="submit">Recommander ma dernière commande</button></form>
+            @endif
+            @include('cms::espace-pro._catalogue', ['titreCatalogue' => 'Catalogue pro'])
 
             <h2>Mes commandes</h2>
             @if ($commandes === null)
@@ -25,7 +30,7 @@
             @else
                 <div class="ep-table" role="region" aria-label="Mes commandes" tabindex="0">
                     <table>
-                        <thead><tr><th>Commande</th><th>Date</th><th>État</th><th class="n">Total TTC</th><th>Suivi</th><th>Facture</th></tr></thead>
+                        <thead><tr><th>Commande</th><th>Date</th><th>État</th><th class="n">Total TTC</th><th>Suivi</th><th>Facture</th><th><span class="sr">Recommander</span></th></tr></thead>
                         <tbody>
                             @foreach ($commandes as $c)
                                 <tr>
@@ -35,6 +40,7 @@
                                     <td class="n">{{ \Appolo\Cms\Boutique\Offre::euros((string) ($c['total_ttc'] ?? '0')) }}</td>
                                     <td>{{ trim(($c['carrier'] ?? '').' '.($c['tracking_number'] ?? '')) ?: '—' }}</td>
                                     <td>@if (! empty($c['invoice']))<a href="{{ route('espace-pro.facture', $c['reference']) }}">{{ $c['invoice']['number'] ?? 'PDF' }}</a>@else — @endif</td>
+                                    <td>@if (count($c['lines'] ?? []))<form method="post" action="{{ route('espace-pro.recommander', $c['reference']) }}">@csrf<button class="lien" type="submit" aria-label="Recommander la commande {{ $c['reference'] }}">Recommander</button></form>@endif</td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -2,6 +2,16 @@
 
 @section('content')
     <x-espace-pro-cadre :titre="$titre">
+        {{-- Accès privilégié : avantages du compte pro (une ligne « Titre : explication » par avantage) au-dessus de la connexion. --}}
+        @php($avantages = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) \Appolo\Cms\Models\Setting::get('espace_pro_avantages'))))))
+        @if (count($avantages))
+            <ul class="ep-avantages">
+                @foreach ($avantages as $avantage)
+                    @php([$tAv, $xAv] = array_pad(array_map('trim', explode(':', $avantage, 2)), 2, null))
+                    <li><b>{{ $tAv }}</b>@if (filled($xAv))<span>{{ $xAv }}</span>@endif</li>
+                @endforeach
+            </ul>
+        @endif
         <div class="ep-deux">
             <form class="f ep-form" method="post" action="{{ route('espace-pro.connecter') }}">
                 @csrf
@@ -20,5 +30,6 @@
                 <p><a class="btn s" href="{{ route('espace-pro.demande') }}">Demander un compte pro</a></p>
             </div>
         </div>
+        @include('cms::espace-pro._catalogue', ['titreCatalogue' => 'Réservé aux professionnels'])
     </x-espace-pro-cadre>
 @endsection

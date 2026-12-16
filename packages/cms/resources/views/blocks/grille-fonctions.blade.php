@@ -5,7 +5,20 @@
 @php($liens = \Appolo\Cms\Blocks\CartesSecteurs::items(['source' => 'choix', 'pages' => $data['liens'] ?? []]))
 <div class="in">
     <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :intro="$data['intro'] ?? null" :options="$options" />
-    @if ($style === 'portraits')
+    @if ($style === 'portes')
+        {{-- Deux portes : grandes cartes entièrement cliquables, la seconde en couleur de la marque, photo en bas à droite. --}}
+        <div class="portes">
+            @foreach ($data['cartes'] ?? [] as $c)
+                <div @class(['porte', 'forte' => $loop->even])>
+                    @if (filled($c['surtitre'] ?? null))<p class="eyebrow">{{ $c['surtitre'] }}</p>@endif
+                    <h3>@if (filled($c['lien'] ?? null))<a href="{{ $c['lien'] }}">{!! \Appolo\Cms\Support\Texte::emphase($c['titre'] ?? '') !!}</a>@else{!! \Appolo\Cms\Support\Texte::emphase($c['titre'] ?? '') !!}@endif</h3>
+                    @if (filled($c['texte'] ?? null))<p class="porte-texte">{{ $c['texte'] }}</p>@endif
+                    @if (filled($c['lien'] ?? null))<p class="porte-lien" aria-hidden="true">{{ $c['mention'] ?? 'En savoir plus' }} →</p>@endif
+                    @if (\Appolo\Cms\Models\Media::cached($c['media'] ?? null))<x-media class="porte-photo" :id="$c['media']" sizes="(max-width: 900px) 70vw, 320px" alt="" />@endif
+                </div>
+            @endforeach
+        </div>
+    @elseif ($style === 'portraits')
         <div class="portraits c{{ $colonnes }}">
             @foreach ($data['cartes'] ?? [] as $c)
                 @php($tag = filled($c['lien'] ?? null) ? 'a' : 'div')

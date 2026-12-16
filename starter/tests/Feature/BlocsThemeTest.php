@@ -138,7 +138,7 @@ class BlocsThemeTest extends TestCase
     public function test_blocs_proposes_par_installation(): void
     {
         // Modules désactivés par défaut : leurs blocs ne sont pas proposés.
-        $this->assertCount(count(Catalogue::BLOCKS) - 3, Catalogue::builderBlocks());
+        $this->assertCount(count(Catalogue::BLOCKS) - 4, Catalogue::builderBlocks());
         Setting::put(['realisations_actives' => true, 'diagnostic_actif' => true, 'boutique_active' => true]);
         $this->assertCount(count(Catalogue::BLOCKS), Catalogue::builderBlocks());
 

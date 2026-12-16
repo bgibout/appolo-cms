@@ -106,6 +106,8 @@ class Setting extends Model
         'boutique_lien_commande' => '/contact',
         'boutique_cgv' => '/conditions-generales-de-vente',
         'boutique_mention_pro' => 'Prix réservé aux professionnels : demandez l\'ouverture de votre compte pro.',
+        'espace_pro_accroche' => null,
+        'espace_pro_avantages' => null,
         'boutique_atouts' => "Paiement sécurisé par carte bancaire\nExpédition en France métropolitaine\nFacture envoyée par e-mail",
     ];
 

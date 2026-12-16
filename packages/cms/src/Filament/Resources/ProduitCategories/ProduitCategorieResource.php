@@ -61,6 +61,8 @@ class ProduitCategorieResource extends Resource
             Textarea::make('chapo')->label('Présentation')->rows(3)->maxLength(400)->columnSpanFull(),
             Fields::media('cover_media', 'Image'),
             Toggle::make('active')->label('Visible sur le site')->default(true)->inline(false),
+            Toggle::make('pros')->label('Réservée aux pros')->inline(false)
+                ->helperText('Absente de la boutique publique (tuiles, blocs « Produits »), montrée dans l\'espace pro et à un compte pro connecté. Les fiches restent joignables par leur adresse.'),
             Section::make('Référencement')->statePath('seo')->columns(2)->columnSpanFull()->collapsed()->schema([
                 TextInput::make('title')->label('Titre pour Google')->maxLength(200)->live(debounce: 400)
                     ->helperText(fn (?string $state) => Longueur::conseil($state, 60, 'du titre')),

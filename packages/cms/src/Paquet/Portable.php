@@ -92,6 +92,7 @@ class Portable
             'cover_media' => $r->valeur('media', $categorie->cover_media),
             'ordre' => (int) $categorie->ordre,
             'active' => (bool) $categorie->active,
+            'pros' => (bool) $categorie->pros,
             'modifie_le' => $categorie->updated_at?->toIso8601String(),
             'seo' => $r->structure($categorie->seo ?? []),
         ];

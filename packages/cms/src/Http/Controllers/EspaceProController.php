@@ -4,6 +4,7 @@ namespace Appolo\Cms\Http\Controllers;
 
 use Appolo\Cms\Boutique\ComptesGestion;
 use Appolo\Cms\Boutique\GestionIndisponible;
+use Appolo\Cms\Boutique\Panier;
 use Appolo\Cms\Mail\Boutique\DemandeEnregistree;
 use Appolo\Cms\Models\ClientBoutique;
 use Appolo\Cms\Models\Produit;
@@ -55,13 +56,47 @@ class EspaceProController
         return $this->vue('compte', 'Mon compte pro', ['client' => $client, 'commandes' => $commandes]);
     }
 
+    /**
+     * Recommander : les articles d'une commande du compte (lue dans la gestion) remis au panier, avec leurs quantités,
+     * s'ils sont encore en vente ; le prix est celui du jour, recalculé par la gestion au panier.
+     */
+    public function recommander(string $reference): RedirectResponse
+    {
+        $client = $this->client();
+        abort_unless($client?->estPro(), 403);
+        try {
+            $commande = collect(ComptesGestion::commandes($client))->firstWhere('reference', $reference);
+        } catch (GestionIndisponible $e) {
+            report($e);
+
+            return back()->withErrors(['commande' => 'Commandes momentanément indisponibles : réessayez dans quelques minutes.']);
+        }
+        abort_if($commande === null, 404);
+        $enVente = Panier::codesEnVente();
+        $repris = $absents = 0;
+        foreach ((array) ($commande['lines'] ?? []) as $ligne) {
+            $sku = (string) ($ligne['sku'] ?? '');
+            if ($sku !== '' && isset($enVente[$sku])) {
+                Panier::ajouter($sku, max(1, (int) ($ligne['quantity'] ?? 1)));
+                $repris++;
+            } else {
+                $absents++;
+            }
+        }
+        if ($repris === 0) {
+            return redirect()->route('espace-pro')->withErrors(['commande' => 'Les articles de cette commande ne sont plus en vente en ligne.']);
+        }
+
+        return redirect()->route('boutique.panier')->with('statut', 'Commande '.$reference.' remise au panier'.($absents ? ' ('.$absents.' article'.($absents > 1 ? 's' : '').' plus en vente)' : '').' : vérifiez les quantités puis commandez.');
+    }
+
     public function connexion(): Response
     {
         if ($this->client()) {
             return redirect()->route('espace-pro');
         }
 
-        return $this->vue('connexion', 'Espace pro');
+        return $this->vue('connexion', (string) (Setting::get('espace_pro_accroche') ?: 'Espace pro'));
     }
 
     public function connecter(Request $request): RedirectResponse

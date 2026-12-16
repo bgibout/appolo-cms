@@ -1318,6 +1318,47 @@ a.carte-photo:hover > img { transform: scale(1.04); }
   body:has(.fiche-barre) .site-f { padding-bottom: 76px; }
 }
 
+/* Grille de cartes, style « deux portes » : deux grandes cartes cliquables, la seconde en couleur de la marque. */
+.portes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.porte { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; min-height: 380px; padding: 40px; border-radius: calc(var(--r) * 1.4); background: var(--bg); border: 1px solid var(--line); box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--ink) 45%, transparent); }
+.porte .eyebrow { margin: 0; }
+.porte h3 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.05; max-width: 15ch; }
+.porte h3 a { color: inherit; text-decoration: none; }
+.porte h3 a::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.porte-texte { margin: 0; color: var(--muted); max-width: 34ch; font-size: 1.05rem; line-height: 1.5; }
+.porte-lien { margin: auto 0 0; font-weight: 700; color: var(--brand-text); }
+.porte-photo { position: absolute; right: -10px; bottom: -10px; width: 46%; max-width: 280px; height: auto; border-radius: 22px; transform: rotate(-4deg); box-shadow: 0 20px 40px -20px color-mix(in srgb, var(--ink) 60%, transparent); transition: transform .3s ease; }
+.porte:hover .porte-photo { transform: rotate(-2deg) translateY(-6px); }
+.porte:has(.porte-photo) .porte-texte, .porte:has(.porte-photo) h3 { max-width: 52%; }
+.porte.forte { background: var(--brand); border-color: transparent; color: var(--brand-ink); }
+.porte.forte .eyebrow, .porte.forte .porte-lien { color: var(--brand-ink); }
+.porte.forte .porte-texte { color: color-mix(in srgb, var(--brand-ink) 82%, transparent); }
+.porte:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .portes { grid-template-columns: minmax(0, 1fr); }
+  .porte { min-height: 0; padding: 28px 24px; }
+  .porte-photo { position: static; width: 70%; align-self: flex-end; margin: 6px -4px -4px 0; }
+  .porte:has(.porte-photo) .porte-texte, .porte:has(.porte-photo) h3 { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .porte-photo { transition: none; } }
+
+/* Bloc « Offre d'un produit » : photo de la fiche à gauche, formules à droite. */
+.offre-produit { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.offre-produit-photo { display: block; border-radius: var(--r); overflow: hidden; background: var(--tint); }
+.offre-produit-photo img { display: block; width: 100%; height: auto; }
+.offre-produit-infos { display: grid; gap: 18px; }
+.offre-produit-infos > p:last-child { margin: 0; }
+@media (max-width: 900px) { .offre-produit { grid-template-columns: minmax(0, 1fr); } .offre-produit-photo { max-width: 420px; } }
+
+/* Espace pro : avantages du compte (page de connexion), recommande, catalogue réservé aux pros. */
+.ep-avantages { list-style: none; padding: 0; margin: 0 0 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.ep-avantages li { display: grid; gap: 6px; padding: 20px; border-radius: 18px; background: var(--tint); }
+.ep-avantages b { font-size: 1.05rem; color: var(--titres, var(--ink)); }
+.ep-avantages span { color: var(--muted); line-height: 1.5; }
+.ep-recommande { margin: 0 0 24px; }
+.ep-catalogue { margin-top: 40px; }
+.ep-catalogue h2 { margin-bottom: 18px; }
+
 /* En-tête sur fond sombre (réglage entete_sombre) : les jetons du thème sont redéfinis dans l'en-tête, aux couleurs du pied. */
 .site-h.sombre, .allure-dessinee .site-h.sombre { --bg: var(--deep); --ink: var(--deep-ink); --titres: var(--deep-ink); --muted: var(--deep-muted); --tint: color-mix(in srgb, var(--deep-ink) 10%, transparent); --line: color-mix(in srgb, var(--deep-ink) 18%, transparent); --brand-text: var(--brand-soft); background: var(--deep); color: var(--deep-ink); border-bottom-color: transparent; }
 .allure-dessinee .site-h.sombre .h-act .btn.p { background: var(--brand); color: var(--brand-ink); }

@@ -28,8 +28,8 @@ class Modules
         'boutique' => [
             'label' => 'Boutique en ligne',
             'reglage' => 'boutique_active',
-            'blocs' => ['produits'],
-            'description' => 'Rubrique /boutique : catégories et fiches produits rédigées ici, reliées par leur code aux articles d\'APPOLO Gestion, qui donne les prix, le stock et les offres avec abonnement. Bloc « Produits ».',
+            'blocs' => ['produits', 'offre_produit'],
+            'description' => 'Rubrique /boutique : catégories et fiches produits rédigées ici, reliées par leur code aux articles d\'APPOLO Gestion, qui donne les prix, le stock et les offres avec abonnement. Blocs « Produits » et « Offre d\'un produit ».',
         ],
         'diagnostic' => [
             'label' => 'Diagnostic offert',

@@ -22,7 +22,7 @@ class BoutiqueController
     {
         abort_unless(Produit::active(), 404);
         $produits = Produit::enVente();
-        $categories = ProduitCategorie::query()->visibles()->get()
+        $categories = ProduitCategorie::query()->visibles()->ouvertes()->get()
             ->filter(fn (ProduitCategorie $c) => $produits->contains('categorie_id', $c->id))->values();
         $titre = (string) Setting::get('boutique_titre');
 
@@ -47,7 +47,7 @@ class BoutiqueController
         return response()->view('cms::boutique.categorie', [
             'rubrique' => $titre,
             'categorie' => $categorie,
-            'categories' => ProduitCategorie::query()->visibles()->get(),
+            'categories' => ProduitCategorie::query()->visibles()->ouvertes()->get(),
             'produits' => Produit::enVente(Produit::query()->where('categorie_id', $categorie->id)),
             'title' => $categorie->seo('title') ?: $categorie->title.' · '.Setting::siteName(),
             'description' => $categorie->seo('description') ?: Str::limit((string) $categorie->chapo, 155),

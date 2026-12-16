@@ -40,7 +40,7 @@ class SitemapController
         $produits = Produit::active() ? Produit::enVente()->reject(fn (Produit $p) => $p->seo('noindex')) : collect();
         if ($produits->isNotEmpty()) {
             $urls->push(['loc' => url('/boutique'), 'lastmod' => $produits->max('updated_at')]);
-            $categories = ProduitCategorie::query()->visibles()->get()->filter(fn (ProduitCategorie $c) => $produits->contains('categorie_id', $c->id) && ! $c->seo('noindex'));
+            $categories = ProduitCategorie::query()->visibles()->ouvertes(false)->get()->filter(fn (ProduitCategorie $c) => $produits->contains('categorie_id', $c->id) && ! $c->seo('noindex'));
             $urls = $urls->merge($categories->map(fn (ProduitCategorie $c) => ['loc' => $c->url(), 'lastmod' => $c->updated_at]));
             $urls = $urls->merge($produits->map(fn (Produit $p) => ['loc' => $p->url(), 'lastmod' => $p->updated_at]));
         }

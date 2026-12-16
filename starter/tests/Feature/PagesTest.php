@@ -155,11 +155,11 @@ class PagesTest extends TestCase
         foreach ($blocks as $block) {
             $title = $block['data']['titre'] ?? null;
             // Sans média ni page choisie, ces blocs n'ont rien à montrer et ne s'affichent pas.
-            if ($title && ! in_array($block['type'], ['derniers_guides', 'dernieres_realisations', 'produits', 'galerie', 'video'], true) && ! ($block['type'] === 'cartes_secteurs' && empty($block['data']['autres']))) {
+            if ($title && ! in_array($block['type'], ['derniers_guides', 'dernieres_realisations', 'produits', 'offre_produit', 'galerie', 'video'], true) && ! ($block['type'] === 'cartes_secteurs' && empty($block['data']['autres']))) {
                 $response->assertSee((string) Texte::emphase($title), false);
             }
         }
-        $this->assertCount(27, Catalogue::BLOCKS);
+        $this->assertCount(28, Catalogue::BLOCKS);
     }
 
     public function test_faq_balisee_et_references_sans_accord_masquees(): void

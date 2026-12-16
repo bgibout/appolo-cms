@@ -60,6 +60,7 @@ Route::controller(EspaceProController::class)->prefix('espace-pro')->name('espac
     Route::post('/mot-de-passe', 'envoyerLien')->middleware('throttle:boutique-demande')->name('envoyer-lien');
     Route::get('/mot-de-passe/{jeton}', 'nouveau')->name('mot-de-passe.nouveau');
     Route::post('/nouveau-mot-de-passe', 'enregistrer')->middleware('throttle:boutique-connexion')->name('enregistrer');
+    Route::post('/recommander/{reference}', 'recommander')->where('reference', '[A-Za-z0-9-]{1,40}')->name('recommander');
     Route::get('/factures/{reference}', 'facture')->where('reference', '[A-Za-z0-9-]{1,40}')->name('facture');
 });
 

@@ -33,6 +33,7 @@ class Catalogue
         DerniersGuides::class,
         DernieresRealisations::class,
         Produits::class,
+        OffreProduit::class,
         Equipe::class,
         Coordonnees::class,
         Video::class,

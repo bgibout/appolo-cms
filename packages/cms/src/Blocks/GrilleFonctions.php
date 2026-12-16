@@ -14,7 +14,7 @@ use Filament\Forms\Components\TextInput;
  */
 class GrilleFonctions extends Block
 {
-    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage'];
+    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage', 'portes' => 'Deux portes (grandes cartes avec photo)'];
 
     /** Styles où chaque carte a une icône. */
     public const AVEC_ICONE = ['icones', 'portraits', 'autour', 'decalees'];
@@ -48,9 +48,9 @@ class GrilleFonctions extends Block
                 ->itemLabel(fn (array $state) => $state['titre'] ?? $state['citation'] ?? null)->collapsible()->cloneable()->reorderable()
                 ->schema([
                     Fields::icon()->visible(fn ($get) => in_array($get('../../style'), [...self::AVEC_ICONE, null], true)),
-                    Fields::media('media', 'Photo')->visible(fn ($get) => $get('../../style') === 'portraits'),
+                    Fields::media('media', 'Photo')->visible(fn ($get) => in_array($get('../../style'), ['portraits', 'portes'], true)),
                     TextInput::make('numero')->label('Numéro')->maxLength(4)->visible(fn ($get) => in_array($get('../../style'), ['cartes', 'etapes'], true)),
-                    TextInput::make('surtitre')->label('Qui')->maxLength(40)->visible(fn ($get) => $get('../../style') === 'profils'),
+                    TextInput::make('surtitre')->label(fn ($get) => $get('../../style') === 'portes' ? 'Surtitre' : 'Qui')->maxLength(60)->visible(fn ($get) => in_array($get('../../style'), ['profils', 'portes'], true)),
                     TextInput::make('citation')->label('Question ou citation')->maxLength(120)->visible(fn ($get) => $get('../../style') === 'profils'),
                     TextInput::make('titre')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Qui (sous la bulle)' : 'Titre')->maxLength(80)->required(fn ($get) => $get('../../style') !== 'profils')->visible(fn ($get) => $get('../../style') !== 'profils'),
                     Textarea::make('texte')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Texte de la bulle' : 'Texte')->rows(2)->maxLength(400)->columnSpanFull(),
@@ -82,6 +82,10 @@ class GrilleFonctions extends Block
                 ['titre' => 'Un tableur ne relance personne', 'texte' => 'Une date dépassée se découvre trop tard.'],
                 ['titre' => 'Des preuves introuvables', 'texte' => 'Les rapports sont dans les boîtes mail.', 'mention' => 'Dès 49 € HT / mois'],
                 ['titre' => 'Des audits stressants', 'texte' => 'On reconstitue tout la veille.', 'lien' => '/tarifs'],
+            ]],
+            ['titre' => 'Style « deux portes »', 'style' => 'portes', 'colonnes' => 2, 'cartes' => [
+                ['surtitre' => 'Vous tenez un établissement', 'titre' => 'La borne, en abonnement ou à l\'achat', 'texte' => 'Commandée en ligne avec votre SIRET.', 'mention' => 'Découvrir la borne', 'lien' => '/la-borne'],
+                ['surtitre' => 'Vous sortez ce soir', 'titre' => 'Protégez votre verre', 'texte' => 'Des produits simples à glisser dans la poche.', 'mention' => 'Voir les produits', 'lien' => '/boutique'],
             ]],
             ['titre' => 'Style « étapes numérotées »', 'style' => 'etapes', 'colonnes' => 3, 'cartes' => [
                 ['numero' => '01', 'titre' => 'Recenser', 'texte' => 'Importez votre parc.'], ['numero' => '02', 'titre' => 'Planifier', 'texte' => 'Chaque contrôle a sa date.'], ['numero' => '03', 'titre' => 'Prouver', 'texte' => 'Les rapports sont classés.'],

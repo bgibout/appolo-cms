@@ -63,6 +63,10 @@ class Produits extends Block
         $nombre = max(1, min(9, (int) ($data['nombre'] ?? 3) ?: 3));
         $categorie = filled($data['categorie'] ?? null) ? ProduitCategorie::query()->where('slug', $data['categorie'])->value('id') : null;
 
-        return Produit::enVente($categorie ? Produit::query()->where('categorie_id', $categorie) : null)->take($nombre)->values();
+        // Sans catégorie choisie : jamais les catégories réservées aux pros (présentoirs) pour le public.
+        $query = $categorie ? Produit::query()->where('categorie_id', $categorie)
+            : Produit::query()->where(fn ($q) => $q->whereNull('categorie_id')->orWhereIn('categorie_id', ProduitCategorie::query()->ouvertes()->select('id')));
+
+        return Produit::enVente($query)->take($nombre)->values();
     }
 }
