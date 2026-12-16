@@ -25,7 +25,7 @@
         {{-- Options cochées emportées vers la souscription, où elles restent modifiables. --}}
         <form class="fiche-achat" method="get" action="{{ route('boutique.abonnement', $produit->slug) }}">
             @if ($offre['sku'] !== $produit->sku)<input type="hidden" name="formule" value="{{ $offre['sku'] }}">@endif
-            @include('cms::boutique._options', ['optionsOffre' => $optionsOffre])
+            @include('cms::boutique._options', ['optionsOffre' => $optionsOffre, 'court' => $court ?? false])
             <button class="btn p" type="submit">Souscrire</button>
         </form>
     @else
@@ -37,7 +37,7 @@
         <input type="hidden" name="sku" value="{{ $offre['sku'] }}">
         <label for="fiche-qte-{{ $cle }}">Quantité</label>
         <input id="fiche-qte-{{ $cle }}" type="number" name="quantite" value="1" min="1" max="{{ \Appolo\Cms\Boutique\Panier::QUANTITE_MAX }}" inputmode="numeric">
-        @include('cms::boutique._options', ['optionsOffre' => $optionsOffre ?? []])
+        @include('cms::boutique._options', ['optionsOffre' => $optionsOffre ?? [], 'court' => $court ?? false])
         <button class="btn p" type="submit">Ajouter au panier</button>
     </form>
 @endif

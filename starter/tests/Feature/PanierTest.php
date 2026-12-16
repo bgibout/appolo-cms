@@ -321,14 +321,15 @@ class PanierTest extends TestCase
             ['sku' => 'TROLEY', 'label' => 'Troley', 'pro_price_ht' => '129.00', 'public_price_ttc' => null, 'business_only' => true, 'subscription' => null, 'available' => 4],
             ['sku' => 'NON-VENDU', 'label' => 'Rupture', 'pro_price_ht' => '10.00', 'public_price_ttc' => '12.00', 'subscription' => null, 'available' => 0],
         ]);
-        Produit::where('sku', 'BORNE-ABO')->update(['options' => json_encode([
+        Produit::where('sku', 'BORNE-ABO')->update(['formules' => json_encode([['titre' => 'Abonnement', 'sku' => 'BORNE-ABO', 'points' => '']]), 'options' => json_encode([
             ['titre' => 'Option terrain', 'sku' => 'TROLEY', 'description' => 'Pied pliant et sac à roulettes, à la place du support mural.'],
             ['titre' => 'En rupture', 'sku' => 'NON-VENDU', 'description' => ''],
         ])]);
 
         // Fiche : case dans la formule, prix HT de la gestion ; option indisponible absente.
         $this->get('/boutique/ethylotests/borne')->assertOk()
-            ->assertSee('name="options[]" value="TROLEY"', false)->assertSee("+ 129\u{00A0}€ HT")->assertDontSee('En rupture');
+            ->assertSee('name="options[]" value="TROLEY"', false)->assertSee("+ 129\u{00A0}€ HT")->assertDontSee('En rupture')
+            ->assertSee('data-options-bande hidden', false)->assertSee('data-option-globale', false);
         $this->get('/boutique/abonnement/borne?options[]=TROLEY')->assertOk()->assertSee('value="TROLEY" checked', false)->assertSee('Option terrain');
 
         $champs = ['siret' => '12345678900012', 'societe' => 'Prévention 64', 'prenom' => 'Camille', 'nom' => 'Martin', 'email' => 'c@prev.fr', 'telephone' => '0600000000',
