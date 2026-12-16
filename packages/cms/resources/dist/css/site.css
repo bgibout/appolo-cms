@@ -1403,6 +1403,10 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .boutique-tuiles-titre { margin: 0 0 22px; font-size: clamp(24px, 2.6vw, 30px); }
 @media (max-width: 900px) { .boutique-tete.avec-visuel .boutique-tete-grille { grid-template-columns: minmax(0, 1fr); } .boutique-tete-visuel { max-width: 520px; } }
 
+/* Bouton en « lien simple » : souligné, aligné sur la hauteur des boutons. */
+.cta .lien-fleche { display: inline-flex; align-items: center; min-height: 48px; padding: 0 6px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.cta .lien-fleche:hover { text-decoration-thickness: 2px; }
+
 /* Charte « nuit » (jeton signal, préréglage ethylia) : sur fond sombre, surtitres, mots mis en valeur et chiffres forts en vert signal. */
 .sec.d .eyebrow, .site-h.sombre + main .sec.d:first-child .eyebrow { color: var(--signal, var(--brand-soft)); }
 .allure-dessinee .sec.d :is(h1, h2) .emphase::after { background-color: var(--signal, var(--brand-soft)); }

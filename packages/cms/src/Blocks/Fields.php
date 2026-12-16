@@ -106,7 +106,7 @@ class Fields
             ->schema([
                 TextInput::make('libelle')->label('Texte')->required()->maxLength(40),
                 self::link()->required(),
-                Select::make('style')->label('Style')->options(['principal' => 'Principal', 'secondaire' => 'Secondaire'])->default('principal')->selectablePlaceholder(false),
+                Select::make('style')->label('Style')->options(['principal' => 'Principal', 'secondaire' => 'Secondaire', 'lien' => 'Lien simple (souligné, avec une flèche)'])->default('principal')->selectablePlaceholder(false),
             ]);
     }
 

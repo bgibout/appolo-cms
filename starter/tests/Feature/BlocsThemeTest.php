@@ -13,6 +13,7 @@ use Appolo\Cms\Support\Texte;
 use Appolo\Cms\Support\Theme;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
 /** Lot L2 : thème à jetons, blocs proposés par installation, versions de schéma, variantes fusionnées. */
@@ -222,5 +223,15 @@ class BlocsThemeTest extends TestCase
         $this->assertStringNotContainsString('*/', $sans, 'commentaire CSS coupé');
         $this->assertSame(substr_count($sans, '{'), substr_count($sans, '}'), 'accolades CSS déséquilibrées');
         $this->assertStringContainsString('.site-h.sombre, .allure-dessinee .site-h.sombre {', $sans);
+    }
+
+    public function test_bouton_en_lien_simple(): void
+    {
+        $html = Blade::render('<x-boutons :boutons="$b" />', ['b' => [
+            ['libelle' => 'Choisir', 'lien' => '/a', 'style' => 'principal'],
+            ['libelle' => 'Demander un devis', 'lien' => '/devis', 'style' => 'lien'],
+        ]]);
+        $this->assertStringContainsString('class="btn p" href="/a"', $html);
+        $this->assertStringContainsString('class="lien-fleche" href="/devis">Demander un devis', $html);
     }
 }
