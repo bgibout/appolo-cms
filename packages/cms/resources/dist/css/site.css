@@ -1435,6 +1435,12 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .panier-vide-rayons a { display: inline-block; padding: 8px 16px; border-radius: 99px; background: var(--brand-soft); color: var(--brand-text); font-weight: 600; text-decoration: none; }
 .panier-vide-rayons a:hover { background: var(--brand); color: var(--brand-ink); }
 
+/* Allure dessinée : titres et chapôs suivent la largeur du contenu (plafond de lecture à 1000 px) au lieu de s'arrêter à mi-page. */
+.allure-dessinee .sec-head:not(.c), .allure-dessinee .hero.sans-visuel .grid > div:first-child { max-width: none; }
+.allure-dessinee .lede { max-width: 1000px; }
+.allure-dessinee .sec-head.c { max-width: 860px; }
+.allure-dessinee .sec-head.c .lede { margin-inline: auto; }
+
 /* Charte « nuit » (jeton signal, préréglage ethylia) : sur fond sombre, surtitres, mots mis en valeur et chiffres forts en vert signal. */
 .sec.d .eyebrow, .site-h.sombre + main .sec.d:first-child .eyebrow { color: var(--signal, var(--brand-soft)); }
 .allure-dessinee .sec.d :is(h1, h2) .emphase::after { background-color: var(--signal, var(--brand-soft)); }
