@@ -223,6 +223,7 @@ class BlocsThemeTest extends TestCase
         $this->assertStringNotContainsString('*/', $sans, 'commentaire CSS coupé');
         $this->assertSame(substr_count($sans, '{'), substr_count($sans, '}'), 'accolades CSS déséquilibrées');
         $this->assertStringContainsString('.site-h.sombre, .allure-dessinee .site-h.sombre {', $sans);
+        $this->assertStringContainsString('  .bulle.avant { grid-column: 1; grid-row: 1; }', $css, 'témoignage mis en avant sur une colonne en mobile');
     }
 
     public function test_bouton_en_lien_simple(): void

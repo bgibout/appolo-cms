@@ -1195,7 +1195,11 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 @media (max-width: 900px) {
   .bulles { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .bulle, .bulle.g, .bulle:not(.avant):not(.g) { grid-column: 1; grid-row: auto; opacity: 1; text-align: left; padding-top: 0; }
-  .bulle.avant { grid-row: 1; }
+  /* .bulle.avant pèse plus que .bulle : sa colonne d'ordinateur est remise ici, sinon la grille crée une colonne de plus et les cartes se chevauchent. */
+  .bulle.avant { grid-column: 1; grid-row: 1; }
+  .bulle.avant blockquote { padding: 58px 24px 28px; }
+  .bulle.avant blockquote::before { left: 24px; top: 20px; font-size: 56px; }
+  .bulle.avant figcaption { text-align: center; }
 }
 
 /* ── Texte et visuel : petit visuel incrusté sur le coin de l'image, du côté du texte ── */
