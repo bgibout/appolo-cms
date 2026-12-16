@@ -221,6 +221,6 @@ class BlocsThemeTest extends TestCase
         $sans = preg_replace('#/\*.*?\*/#s', '', $css);
         $this->assertStringNotContainsString('*/', $sans, 'commentaire CSS coupé');
         $this->assertSame(substr_count($sans, '{'), substr_count($sans, '}'), 'accolades CSS déséquilibrées');
-        $this->assertStringContainsString('.site-h.sombre, .allure-dessinee .site-h.sombre, .boutique-tete.d {', $sans);
+        $this->assertStringContainsString('.site-h.sombre, .allure-dessinee .site-h.sombre {', $sans);
     }
 }

@@ -1,16 +1,30 @@
 @extends('cms::layouts.site')
 
 @section('content')
-    {{-- Avec l'en-tête sombre, le haut de la boutique le prolonge (même fond, mêmes jetons). --}}
-    <section @class(['sec esp-compact boutique-tete', 'd' => (bool) \Appolo\Cms\Models\Setting::get('entete_sombre')])>
+    {{-- Avec l'en-tête sombre, le haut de la boutique devient une bande à la couleur principale ; avec une photo réglée, texte à gauche et photos à droite. --}}
+    @php($s = \Appolo\Cms\Models\Setting::class)
+    @php($visuel = \Appolo\Cms\Models\Media::cached($s::get('boutique_visuel_media')))
+    @php($visuel2 = \Appolo\Cms\Models\Media::cached($s::get('boutique_visuel_2_media')))
+    <section @class(['sec esp-compact boutique-tete', 'b' => (bool) $s::get('entete_sombre'), 'avec-visuel' => $visuel])>
         <div class="in">
             @include('cms::boutique.barre')
             <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">{{ $titre }}</span></nav>
-            <div class="sec-head">
-                <h1>{{ \Appolo\Cms\Support\Texte::insecables($titre) }}</h1>
-                @if (filled($intro = \Appolo\Cms\Models\Setting::get('boutique_intro')))<p class="lede">{{ \Appolo\Cms\Support\Texte::insecables($intro) }}</p>@endif
+            <div class="boutique-tete-grille">
+                <div class="boutique-tete-texte">
+                    <div class="sec-head">
+                        @if (filled($s::get('boutique_surtitre')))<p class="eyebrow">{{ $s::get('boutique_surtitre') }}</p>@endif
+                        <h1>{{ \Appolo\Cms\Support\Texte::insecables($titre) }}</h1>
+                        @if (filled($intro = $s::get('boutique_intro')))<p class="lede">{{ \Appolo\Cms\Support\Texte::insecables($intro) }}</p>@endif
+                    </div>
+                    @include('cms::boutique._atouts')
+                </div>
+                @if ($visuel)
+                    <div class="boutique-tete-visuel">
+                        <x-media class="plain v1" :id="$visuel->id" sizes="(max-width: 900px) 100vw, 520px" eager />
+                        @if ($visuel2)<x-media class="plain v2" :id="$visuel2->id" sizes="220px" />@endif
+                    </div>
+                @endif
             </div>
-            @include('cms::boutique._atouts')
         </div>
     </section>
     <section class="sec esp-normal boutique-corps">
@@ -19,6 +33,7 @@
                 <p class="lede">La boutique ouvre bientôt.</p>
             @else
                 @if ($categories->count() > 1)
+                    @if (filled($titreTuiles = $s::get('boutique_tuiles_titre')))<h2 class="boutique-tuiles-titre">{{ $titreTuiles }}</h2>@endif
                     {{-- Tuiles des catégories : image de la catégorie, sinon la photo de son premier produit. --}}
                     <ul class="boutique-tuiles" aria-label="Catégories">
                         @foreach ($categories as $c)

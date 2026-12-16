@@ -72,6 +72,10 @@ class Rubriques extends PageDeReglages
                 ->description(fn () => 'Rubrique /boutique : catégories et fiches produits. '.(Produit::active() ? 'Module activé.' : 'Module désactivé : à activer dans Configuration › Modules.'))->schema([
                     TextInput::make('boutique_titre')->label('Titre de la rubrique')->required()->maxLength(80),
                     Textarea::make('boutique_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300),
+                    TextInput::make('boutique_surtitre')->label('Surtitre de la rubrique')->maxLength(60)->placeholder('La boutique'),
+                    TextInput::make('boutique_tuiles_titre')->label('Titre au-dessus des catégories')->maxLength(100)->placeholder('De quoi avez-vous besoin ?'),
+                    Fields::media('boutique_visuel_media', 'Photo de la rubrique (à droite du titre)'),
+                    Fields::media('boutique_visuel_2_media', 'Seconde photo, posée en biais (facultatif)'),
                     Textarea::make('boutique_atouts')->label('Atouts de la boutique')->rows(3)->maxLength(400)->columnSpanFull()
                         ->helperText('Une ligne par atout (paiement, livraison, facture…) : sous la présentation de la boutique et sous le bouton d\'achat des fiches. Vide : rien.'),
                     TextInput::make('espace_pro_accroche')->label('Titre de la page « Espace pro »')->maxLength(120)->columnSpanFull()
