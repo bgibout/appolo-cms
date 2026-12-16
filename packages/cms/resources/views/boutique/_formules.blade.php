@@ -4,13 +4,13 @@
     <div @class(['fiche-formules', 'n'.min(count($formules), 3)])>
         @foreach ($formules as $formule)
             {{-- Carte : prix et bouton à gauche, ce que comprend la formule à droite dès que la carte est assez large. --}}
-            <div @class(['fiche-offre formule', 'avec-points' => count($formule['points'])])>
+            <div @class(['fiche-offre formule', 'avec-points' => count($formule['points'])])><div class="formule-corps">
                 <div class="formule-g">
                     @if ($formule['titre'] !== '')<h2 class="t-petit">{{ $formule['titre'] }}</h2>@endif
                     @include('cms::boutique._offre', ['offre' => \Appolo\Cms\Boutique\Offre::pour($produit, sku: $formule['sku']), 'cle' => $loop->index, 'points' => [], 'titreFormule' => $formule['titre']])
                 </div>
                 @if (count($formule['points']))<ul class="formule-points">@foreach ($formule['points'] as $point)<li>{{ $point }}</li>@endforeach</ul>@endif
-            </div>
+            </div></div>
         @endforeach
     </div>
     @if (filled($lien = \Appolo\Cms\Models\Setting::get('boutique_lien_commande')))

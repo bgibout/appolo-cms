@@ -852,9 +852,10 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .fiche-offre.formule { container-type: inline-size; }
 .formule-g { display: grid; gap: 10px; align-content: start; }
 .formule-g p { margin: 0; }
-@container (min-width: 460px) {
-  .fiche-offre.formule.avec-points { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
-  .fiche-offre.formule.avec-points > .formule-points { margin: 0; padding: 0 0 0 calc(24px + 1.1em); border-left: 1px solid var(--line); align-self: stretch; }
+.formule-corps { display: grid; gap: 10px; }
+@container (min-width: 440px) {
+  .avec-points > .formule-corps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+  .avec-points > .formule-corps > .formule-points { margin: 0; padding: 0 0 0 calc(24px + 1.1em); border-left: 1px solid var(--line); align-self: stretch; }
 }
 .fiche-formules-large { margin-top: clamp(40px, 6vw, 72px); }
 .fiche-formules-large > h2 { margin: 0 0 6px; }
