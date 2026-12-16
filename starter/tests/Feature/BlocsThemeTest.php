@@ -214,4 +214,13 @@ class BlocsThemeTest extends TestCase
         $droite = strpos($html, 'class="mos-col b"');
         $this->assertTrue($gauche < strpos($html, '<b>OSCAR</b>') && strpos($html, '<b>IrisPlay</b>') < $droite && $droite < strpos($html, '<b>Pause Pyrénées</b>'));
     }
+
+    public function test_feuille_de_style_bien_formee(): void
+    {
+        $css = file_get_contents(base_path('../packages/cms/resources/dist/css/site.css'));
+        $sans = preg_replace('#/\*.*?\*/#s', '', $css);
+        $this->assertStringNotContainsString('*/', $sans, 'commentaire CSS coupé');
+        $this->assertSame(substr_count($sans, '{'), substr_count($sans, '}'), 'accolades CSS déséquilibrées');
+        $this->assertStringContainsString('.site-h.sombre, .allure-dessinee .site-h.sombre {', $sans);
+    }
 }
