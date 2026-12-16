@@ -5,6 +5,7 @@
         <div class="in">
             @include('cms::boutique._ariane')
             <h1>{{ $titre }}</h1>
+            @if (\Appolo\Cms\Boutique\Panier::lignes())@include('cms::boutique._etapes', ['etape' => 1])@endif
             @if (session('statut'))<p class="ep-statut" role="status">{{ session('statut') }}</p>@endif
             @if ($annule)<p class="ep-etat" role="status">Paiement annulé : votre panier est gardé.</p>@endif
             @foreach ($erreurs as $erreur)<p class="f-err" role="alert">{{ $erreur }}</p>@endforeach
@@ -33,14 +34,15 @@
                             </tbody>
                         </table>
                     </div>
-                    <p><button class="btn s" type="submit">Mettre à jour les quantités</button></p>
+                    <p class="panier-actions"><a href="/boutique">← Continuer mes achats</a><button class="btn s" type="submit">Mettre à jour les quantités</button></p>
                 </form>
                 @if ($devis)
                     <div class="panier-bas">
                         <p class="muted">{{ ($devis['pro'] ?? false) ? 'Prix pros HT.' : 'Prix publics TTC.' }} Livraison en France métropolitaine.@if ($entreprises ?? false) Ce panier compte un article réservé aux entreprises : SIRET demandé à la commande.@endif</p>
                         <div>
                             @include('cms::boutique._totaux')
-                            <p><a class="btn p" href="{{ route('boutique.commande') }}">Commander</a></p>
+                            <p><a class="btn p panier-go" href="{{ route('boutique.commande') }}">Commander</a></p>
+                            @include('cms::boutique._atouts', ['classe' => 'compact'])
                         </div>
                     </div>
                 @endif

@@ -19,7 +19,7 @@
             @else
                 <div class="produits">
                     @foreach ($produits as $produit)
-                        @include('cms::boutique.carte', ['produit' => $produit])
+                        @include('cms::boutique.carte', ['produit' => $produit, 'sansCategorie' => true])
                     @endforeach
                 </div>
             @endif

@@ -68,6 +68,12 @@ class Offre
         ];
     }
 
+    /** @return list<string> atouts de la boutique (réglage, une ligne par atout) : paiement, livraison, facture… */
+    public static function atouts(): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) Setting::get('boutique_atouts')) ?: []), 'filled'));
+    }
+
     /** Compte pro connecté sur cette page (garde de l'espace pro), seulement si le module est activé. */
     public static function clientConnecte(): ?ClientBoutique
     {

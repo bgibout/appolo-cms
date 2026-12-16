@@ -6,6 +6,7 @@
         <div class="in">
             @include('cms::boutique._ariane')
             <h1>{{ $titre }}</h1>
+            @include('cms::boutique._etapes', ['etape' => 2])
             <div class="commande">
                 <form class="f ep-form ep-large" method="post" action="{{ route('boutique.commander') }}" novalidate>
                     @csrf

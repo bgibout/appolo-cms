@@ -96,6 +96,26 @@ class BoutiqueTest extends TestCase
             ->assertDontSee('Prix réservé aux professionnels');
     }
 
+    public function test_accueil_en_tuiles_atouts_galerie_et_etapes(): void
+    {
+        $this->gestion();
+        $this->produit(['photos' => [901, 902]]);
+        $kits = ProduitCategorie::create(['title' => 'Kits', 'slug' => 'kits', 'active' => true, 'ordre' => 2]);
+        $this->produit(['sku' => 'BORNE-ABO', 'title' => 'Borne ethylia', 'slug' => 'borne', 'categorie_id' => $kits->id]);
+        Setting::put(['boutique_atouts' => "Paiement par carte\n\nLivraison en 48 h"]);
+
+        $this->get('/boutique')->assertOk()->assertSee('class="boutique-tuiles"', false)->assertSee('1 produit')
+            ->assertSee('Paiement par carte')->assertSee('Livraison en 48 h')->assertSee('Entreprises')
+            ->assertSee('demander un compte pro');
+        $this->get('/boutique/ethylotests/ethylotest-jetable')->assertOk()
+            ->assertSee('data-voir="1"', false)->assertSee('Photo 2 sur 2')->assertSee('Paiement par carte');
+        $this->post('/boutique/panier/ajouter', ['sku' => 'ETH-01']);
+        $this->get('/boutique/panier')->assertOk()->assertSee('Étapes de la commande')->assertSee('aria-current="step"', false)
+            ->assertSee('Continuer mes achats');
+        Setting::put(['boutique_atouts' => '']);
+        $this->get('/boutique')->assertDontSee('boutique-atouts');
+    }
+
     public function test_abonnement_sans_engagement(): void
     {
         $catalogue = $this->catalogue();

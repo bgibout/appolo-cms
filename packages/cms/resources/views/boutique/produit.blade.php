@@ -15,10 +15,15 @@
             <div class="fiche">
                 <div class="fiche-photos">
                     @if (count($photos))
-                        <figure class="fiche-photo"><x-media :id="$photos[0]" eager sizes="(max-width: 900px) 100vw, 620px" /></figure>
+                        {{-- Galerie : toutes les photos sont dans la page ; les vignettes (boutons) montrent la photo choisie, sans JavaScript elles restent visibles en dessous. --}}
+                        <div class="fiche-galerie" data-galerie>
+                            @foreach ($photos as $photo)
+                                <figure @class(['fiche-photo', 'autre' => ! $loop->first]) data-photo="{{ $loop->index }}"><x-media :id="$photo" :eager="$loop->first" sizes="(max-width: 900px) 100vw, 620px" /></figure>
+                            @endforeach
+                        </div>
                         @if (count($photos) > 1)
-                            <ul class="fiche-vignettes">
-                                @foreach (array_slice($photos, 1) as $photo)<li><x-media :id="$photo" sizes="160px" /></li>@endforeach
+                            <ul class="fiche-vignettes" hidden>
+                                @foreach ($photos as $photo)<li><button type="button" data-voir="{{ $loop->index }}" @if ($loop->first) aria-current="true" @endif aria-label="Photo {{ $loop->iteration }} sur {{ count($photos) }}"><x-media :id="$photo" sizes="160px" alt="" /></button></li>@endforeach
                             </ul>
                         @endif
                     @else
@@ -52,6 +57,7 @@
                         @endif
                     </div>
                     @endif
+                    @include('cms::boutique._atouts', ['classe' => 'compact'])
 
                     @if (count($caracteristiques) || filled($produit->marque) || $produit->conditionnementLibelle())
                         <dl class="fiche-carac">
@@ -65,6 +71,22 @@
             </div>
         </div>
     </section>
+
+    @if (count($photos) > 1 && empty($preview))
+        <script>
+            (() => {
+                const g = document.querySelector('[data-galerie]'), v = document.querySelector('.fiche-vignettes');
+                if (!g || !v) return;
+                g.classList.add('js'); v.hidden = false;
+                v.addEventListener('click', (e) => {
+                    const b = e.target.closest('[data-voir]'); if (!b) return;
+                    g.querySelectorAll('[data-photo]').forEach((f) => f.classList.toggle('vue', f.dataset.photo === b.dataset.voir));
+                    v.querySelectorAll('[data-voir]').forEach((x) => x.toggleAttribute('aria-current', x === b));
+                });
+                g.querySelector('[data-photo="0"]').classList.add('vue');
+            })();
+        </script>
+    @endif
 
     @include('cms::partials.blocs', ['blocks' => $produit->visibleBlocks(), 'page' => null, 'avecH1' => true])
 

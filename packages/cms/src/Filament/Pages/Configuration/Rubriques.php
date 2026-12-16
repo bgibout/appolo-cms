@@ -72,6 +72,8 @@ class Rubriques extends PageDeReglages
                 ->description(fn () => 'Rubrique /boutique : catégories et fiches produits. '.(Produit::active() ? 'Module activé.' : 'Module désactivé : à activer dans Configuration › Modules.'))->schema([
                     TextInput::make('boutique_titre')->label('Titre de la rubrique')->required()->maxLength(80),
                     Textarea::make('boutique_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300),
+                    Textarea::make('boutique_atouts')->label('Atouts de la boutique')->rows(3)->maxLength(400)->columnSpanFull()
+                        ->helperText('Une ligne par atout (paiement, livraison, facture…) : sous la présentation de la boutique et sous le bouton d\'achat des fiches. Vide : rien.'),
                 ]),
             Section::make('Appli présentée')->columns(3)->description('Facultatif : l\'appli que le site présente (lien de connexion des menus, données structurées).')->schema([
                 TextInput::make('app_nom')->label('Nom de l\'appli')->maxLength(80),

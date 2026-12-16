@@ -7,6 +7,7 @@
         <div class="in">
             @include('cms::boutique._ariane')
             <h1>{{ $titre }}</h1>
+            @include('cms::boutique._etapes', ['etape' => 2, 'premiere' => 'Formule'])
             <div class="commande">
                 <form class="f ep-form ep-large" method="post" action="{{ route('boutique.souscrire', [$produit->slug, ...($offre['sku'] !== $produit->sku ? ['formule' => $offre['sku']] : [])]) }}" data-siret="{{ url('/espace-pro/siret') }}" novalidate>
                     @csrf
@@ -29,6 +30,7 @@
                     <p class="w muted">Paiement sécurisé par Stripe. Vous revenez ensuite sur ce site.</p>
                 </form>
                 <aside class="commande-recap">
+                    @if ($produit->vignette())<figure class="commande-recap-img"><x-media :id="$produit->vignette()" sizes="120px" alt="" /></figure>@endif
                     <h2>{{ $produit->title }}</h2>
                     <p>{{ $a['libelle'] }}</p>
                     <dl class="panier-totaux">
@@ -37,6 +39,7 @@
                         <div><dt>Engagement</dt><dd>{{ $a['engagement'] ? $a['engagement'].' mois' : 'Sans engagement' }}</dd></div>
                     </dl>
                     <p class="muted">La livraison et la première mensualité sont payées avec les frais d'entrée. Montants TTC sur la page de paiement.</p>
+                    <p><a href="{{ $produit->path() }}">Revoir les formules</a></p>
                 </aside>
             </div>
             @unless ($pro)
