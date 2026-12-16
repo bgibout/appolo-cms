@@ -12,6 +12,7 @@ use Appolo\Cms\Models\ClientBoutique;
 use Appolo\Cms\Models\Commande;
 use Appolo\Cms\Models\Produit;
 use Appolo\Cms\Models\Setting;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -42,7 +43,7 @@ class PanierController
         ]);
     }
 
-    public function ajouter(Request $request): RedirectResponse
+    public function ajouter(Request $request): RedirectResponse|JsonResponse
     {
         $this->module();
         $donnees = $request->validate(['sku' => ['required', 'string', 'max:60'], 'quantite' => ['nullable', 'integer', 'min:1', 'max:'.Panier::QUANTITE_MAX]]);
@@ -50,8 +51,33 @@ class PanierController
         $offre = $produit ? Offre::pour($produit, sku: $donnees['sku']) : null;
         abort_unless($offre && $offre['abonnement'] === null && ($offre['prix'] || $offre['prix_pro']), 404);
         Panier::ajouter($donnees['sku'], (int) ($donnees['quantite'] ?? 1));
+        $message = $produit->codes()[$donnees['sku']].' ajouté au panier.';
+        if ($request->expectsJson()) {
+            return response()->json(['nombre' => Panier::nombre(), 'message' => $message, 'html' => $this->tiroir($produit, $message)])
+                ->withHeaders(['Cache-Control' => 'no-store, private']);
+        }
 
-        return redirect()->route('boutique.panier')->with('statut', $produit->codes()[$donnees['sku']].' ajouté au panier.');
+        return redirect()->route('boutique.panier')->with('statut', $message);
+    }
+
+    /**
+     * Tiroir du panier (ajout sans quitter la page) : lignes et total calculés par la gestion, message du port, et une
+     * suggestion de la même catégorie, en vente, en stock, pas encore dans le panier, achetable d'un clic.
+     */
+    private function tiroir(Produit $ajoute, string $message): string
+    {
+        [$devis, $erreurs] = $this->devis();
+        $fiches = self::fiches();
+        $suggestion = Produit::enVente()
+            ->filter(fn (Produit $p) => $p->categorie_id === $ajoute->categorie_id && ! $p->is($ajoute)
+                && ! array_intersect(array_keys($p->codes()), array_keys(Panier::lignes())) && count($p->formulesListe()) < 2)
+            ->first(function (Produit $p) {
+                $o = Offre::pour($p);
+
+                return $o['connu'] && $o['disponible'] && ! $o['abonnement'] && ($o['prix'] || $o['prix_pro']);
+            });
+
+        return view('cms::boutique._tiroir', compact('devis', 'erreurs', 'fiches', 'suggestion', 'message'))->render();
     }
 
     public function changer(Request $request): RedirectResponse

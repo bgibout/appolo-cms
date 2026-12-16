@@ -1,12 +1,19 @@
 @php($principal = \Appolo\Cms\Models\Menu::resolved('principal'))
 @php($actions = \Appolo\Cms\Models\Menu::resolved('entete-action'))
 @php($current = request()->getPathInfo())
-<header class="site-h" id="site-h">
+@php($enteteSombre = (bool) \Appolo\Cms\Models\Setting::get('entete_sombre'))
+<header @class(['site-h', 'sombre' => $enteteSombre]) id="site-h">
     <div class="in">
-        <a class="logo" href="{{ url('/') }}" aria-label="{{ \Appolo\Cms\Models\Setting::siteName() }}, accueil">@include('cms::partials.logo')</a>
+        <a class="logo" href="{{ url('/') }}" aria-label="{{ \Appolo\Cms\Models\Setting::siteName() }}, accueil">@include('cms::partials.logo', ['negatif' => $enteteSombre])</a>
         <div class="h-act">
-            @if (\Appolo\Cms\Models\Produit::active() && ($nombrePanier = \Appolo\Cms\Boutique\Panier::nombre()))
-                <a class="ghost h-panier" href="{{ route('boutique.panier') }}" aria-label="Panier, {{ $nombrePanier }} article{{ $nombrePanier > 1 ? 's' : '' }}">Panier <span class="pastille">{{ $nombrePanier }}</span></a>
+            @if (\Appolo\Cms\Models\Produit::active())
+                {{-- Panier toujours là quand la boutique est ouverte (aussi sur mobile) ; le tiroir le met à jour après un ajout. --}}
+                @php($nombrePanier = \Appolo\Cms\Boutique\Panier::nombre())
+                <a class="h-panier" href="{{ route('boutique.panier') }}" data-panier-lien aria-label="Panier, {{ $nombrePanier }} article{{ $nombrePanier > 1 ? 's' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.4 11.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
+                    <span class="h-panier-txt">Panier</span>
+                    <span class="pastille" data-panier-nombre{{ $nombrePanier ? "" : " hidden" }}>{{ $nombrePanier }}</span>
+                </a>
             @endif
             @foreach ($actions as $item)
                 <a @class(['btn p sm' => $item['bouton'], 'ghost' => ! $item['bouton']]) href="{{ $item['url'] }}" @if ($item['nouvel_onglet']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a>

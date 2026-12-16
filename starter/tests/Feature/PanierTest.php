@@ -64,6 +64,42 @@ class PanierTest extends TestCase
             'adresse' => '1 rue du Port', 'code_postal' => '64300', 'ville' => 'Orthez', 'cgv' => '1'];
     }
 
+    public function test_ajout_depuis_la_fiche_ouvre_le_tiroir_et_barre_d_achat_mobile(): void
+    {
+        $this->gestion(['gestion.test/api/v1/boutique/quote' => Http::response(self::DEVIS)], [
+            ['sku' => 'ETH-02', 'label' => 'Éthylotest double', 'pro_price_ht' => '2.00', 'public_price_ttc' => '2.40', 'subscription' => null, 'available' => 9],
+        ]);
+        Produit::create(['sku' => 'ETH-02', 'title' => 'Éthylotest double', 'slug' => 'ethylotest-double', 'categorie_id' => Produit::where('sku', 'ETH-01')->value('categorie_id'), 'status' => 'publiee']);
+
+        // En-tête : panier toujours présent quand la boutique est ouverte, pastille masquée à vide ; tiroir dans la page.
+        $this->get('/boutique/ethylotests/ethylotest')->assertOk()
+            ->assertSee('data-panier-lien', false)->assertSee('data-panier-nombre hidden', false)
+            ->assertSee('id="tiroir-panier"', false)
+            ->assertSee('id="fiche-achat-x"', false)->assertSee('form="fiche-achat-x"', false)->assertSee('data-fiche-barre', false);
+        // Sans prix public (réservé aux pros) : pas de barre ; borne avec abonnement : la barre remonte à l'offre.
+        $this->get('/boutique/ethylotests/kit-pro')->assertDontSee('data-fiche-barre', false);
+        $this->get('/boutique/ethylotests/borne')->assertSee('data-fiche-barre', false)->assertSee('href="#offre"', false)->assertDontSee('form="fiche-achat', false);
+
+        $html = $this->postJson('/boutique/panier/ajouter', ['sku' => 'ETH-01', 'quantite' => 4])->assertOk()->assertJson(['nombre' => 4])->json('html');
+        $this->assertStringContainsString('Votre panier', $html);
+        $this->assertStringContainsString("14,28\u{00A0}€", $html);
+        $this->assertStringContainsString('Franco à 150 € HT', $html);
+        $this->assertStringContainsString('Éthylotest double', $html, 'suggestion de la même catégorie');
+        $this->assertStringNotContainsString('Kit pro', $html, 'jamais un article sans prix public en suggestion');
+        $this->assertStringContainsString(route('boutique.commande'), $html);
+
+        // Sans JavaScript : retour au panier comme avant.
+        $this->post('/boutique/panier/ajouter', ['sku' => 'ETH-01'])->assertRedirect('/boutique/panier');
+    }
+
+    public function test_entete_sur_fond_sombre(): void
+    {
+        $this->gestion();
+        $this->get('/boutique')->assertDontSee('class="site-h sombre"', false);
+        Setting::put(['entete_sombre' => true]);
+        $this->get('/boutique')->assertSee('class="site-h sombre"', false);
+    }
+
     public function test_ajout_au_panier_puis_prix_de_la_gestion(): void
     {
         $this->gestion(['gestion.test/api/v1/boutique/quote' => Http::response(self::DEVIS)]);
@@ -227,7 +263,7 @@ class PanierTest extends TestCase
         $this->post('/boutique/panier/ajouter', ['sku' => 'BORNE-PACK'])->assertRedirect('/boutique/panier');
         $this->get('/boutique/panier')->assertOk()->assertSee('Borne ethylia · Achat')->assertSee('SIRET demandé à la commande');
         Http::assertSent(fn (ClientRequest $r) => str_ends_with($r->url(), '/quote') && $r['business'] === true);
-        $this->get('/boutique/ethylotests')->assertSee('class="ghost h-panier"', false);
+        $this->get('/boutique/ethylotests')->assertSee('data-panier-lien', false)->assertDontSee('data-panier-nombre hidden', false);
 
         // Pas de choix « particulier » : raison sociale et SIRET exigés.
         $this->get('/boutique/commande')->assertOk()->assertDontSee('en tant que particulier')->assertDontSee('rétractation de 14 jours');

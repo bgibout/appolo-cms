@@ -36,6 +36,7 @@
                     @if (filled($produit->chapo))<p class="lede chapo">{{ \Appolo\Cms\Support\Texte::insecables($produit->chapo) }}</p>@endif
 
                     @php($formules = $produit->formulesListe())
+                    <span id="offre" class="ancre" aria-hidden="true"></span>
                     @if (count($formules))
                         {{-- Formules côte à côte (achat, abonnement…) : chacune son article de la gestion, son prix et son bouton. --}}
                         <div @class(['fiche-formules', 'n'.min(count($formules), 3)])>
@@ -71,6 +72,33 @@
             </div>
         </div>
     </section>
+
+    @if (empty($preview))
+        {{-- Barre d'achat sur mobile : nom, prix et bouton restent en bas de l'écran une fois l'offre dépassée. Une seule offre achetable :
+             le bouton envoie son formulaire (attribut form) ; plusieurs formules ou un abonnement : il remonte aux formules. --}}
+        @php($offres = count($formules) ? collect($formules)->map(fn ($f, $i) => [$i, \Appolo\Cms\Boutique\Offre::pour($produit, sku: $f['sku'])]) : collect([['x', $offre]]))
+        @php($achetables = $offres->filter(fn ($o) => $o[1]['connu'] && $o[1]['disponible'] && ($o[1]['prix'] || $o[1]['prix_pro'] || $o[1]['abonnement'])))
+        @if ($achetables->isNotEmpty())
+            @php([$cleBarre, $offreBarre] = $achetables->first())
+            @php($prixBarre = $offreBarre['abonnement'] ? $offreBarre['abonnement']['mensualite'].' / mois' : ($offreBarre['prix_pro'] ?: $offreBarre['prix']))
+            <div class="fiche-barre" data-fiche-barre>
+                <div><p class="fiche-barre-nom">{{ $produit->title }}</p>@if ($prixBarre)<p class="fiche-barre-prix">{{ $achetables->count() > 1 ? 'Dès ' : '' }}{{ $prixBarre }}</p>@endif</div>
+                @if ($achetables->count() === 1 && ! $offreBarre['abonnement'] && ($offreBarre['prix'] || $offreBarre['prix_pro']))
+                    <button class="btn p" type="submit" form="fiche-achat-{{ $cleBarre }}">Ajouter au panier</button>
+                @else
+                    <a class="btn p" href="#offre">{{ count($formules) > 1 ? 'Choisir ma formule' : 'Voir l\'offre' }}</a>
+                @endif
+            </div>
+            <script>
+                (() => {
+                    // La barre s'efface tant que l'offre elle-même est à l'écran.
+                    const barre = document.querySelector('[data-fiche-barre]'), offre = document.querySelector('.fiche-formules, .fiche-offre');
+                    if (!barre || !offre || !('IntersectionObserver' in window)) return;
+                    new IntersectionObserver(([e]) => barre.classList.toggle('cachee', e.isIntersecting)).observe(offre);
+                })();
+            </script>
+        @endif
+    @endif
 
     @if (count($photos) > 1 && empty($preview))
         <script>

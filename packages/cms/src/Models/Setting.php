@@ -68,6 +68,7 @@ class Setting extends Model
         // En-tête des pages sans visuel : « colonne » (titre et chapô dans une colonne de lecture) ou « large » (toute
         // la largeur, comme une réalisation ; le texte qui suit s'élargit aussi).
         'pages_entete' => 'colonne',
+        'entete_sombre' => false,
         // Mise en page d'un guide : « encadre » (repères dans un encadré à côté des premiers textes), « colonne » ou « article » (sommaire à côté).
         'guides_mise_en_page' => 'encadre',
         // Phrase de la case de consentement des formulaires ; vide : la phrase du CMS.

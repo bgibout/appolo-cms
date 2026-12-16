@@ -11,6 +11,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -61,6 +62,8 @@ class Apparence extends PageDeReglages
                     Fieldset::make('Couleurs en thème sombre')->statePath('sombre')->columns(4)->columnSpanFull()->schema(self::colorFields('sombre')),
                 ]),
             Section::make('Pages')->schema([
+                Toggle::make('entete_sombre')->label('En-tête sur fond sombre')
+                    ->helperText('Couleurs du pied de page (fond « profond ») et logo négatif s\'il est déposé.'),
                 Select::make('pages_entete')->label('En-tête des pages sans visuel')->selectablePlaceholder(false)->default('colonne')
                     ->options(['colonne' => 'Dans une colonne de lecture', 'large' => 'Sur toute la largeur, comme une réalisation'])
                     ->helperText('Pleine largeur : titre et chapô s\'étendent sur la page, et le texte qui suit l\'en-tête aussi.'),

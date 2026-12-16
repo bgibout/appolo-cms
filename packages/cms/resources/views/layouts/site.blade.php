@@ -39,6 +39,40 @@
     @yield('content')
 </main>
 @include('cms::partials.footer')
+@if (empty($preview) && \Appolo\Cms\Models\Produit::active())
+{{-- Tiroir du panier : un ajout fait depuis une fiche s'y affiche sans quitter la page. Sans JavaScript, le formulaire mène au panier comme avant. --}}
+<dialog class="tiroir" id="tiroir-panier" aria-labelledby="tiroir-titre"><div class="tiroir-panneau" data-tiroir-contenu></div></dialog>
+<script>
+    (() => {
+        const d = document.getElementById('tiroir-panier'), c = d.querySelector('[data-tiroir-contenu]');
+        if (typeof d.showModal !== 'function' || !window.fetch) return;
+        const majEntete = (n) => {
+            const lien = document.querySelector('[data-panier-lien]'), p = document.querySelector('[data-panier-nombre]');
+            if (!lien || !p) return;
+            p.textContent = n; p.hidden = !n;
+            lien.setAttribute('aria-label', 'Panier, ' + n + ' article' + (n > 1 ? 's' : ''));
+            lien.removeAttribute('data-pop'); void lien.offsetWidth; lien.setAttribute('data-pop', '');
+        };
+        document.addEventListener('submit', async (e) => {
+            const f = e.target;
+            if (!f.matches('form.fiche-achat, form[data-tiroir-ajout]')) return;
+            e.preventDefault();
+            const b = f.querySelector('[type=submit]') || document.querySelector('[form="' + f.id + '"]');
+            if (b) b.disabled = true;
+            try {
+                const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+                if (!r.ok) { f.submit(); return; }
+                const j = await r.json();
+                c.innerHTML = j.html;
+                majEntete(j.nombre);
+                if (!d.open) d.showModal();
+                const ok = c.querySelector('.btn.p'); if (ok) ok.focus();
+            } catch (_) { f.submit(); } finally { if (b) b.disabled = false; }
+        });
+        d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-tiroir-fermer]')) d.close(); });
+    })();
+</script>
+@endif
 <script>
     // Bouton qui a mené au formulaire (« Demander une démo · /tarifs ») : transmis avec la demande, rien d'autre n'est suivi.
     (() => {

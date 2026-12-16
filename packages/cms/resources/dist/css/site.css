@@ -66,7 +66,7 @@ img, video { max-width: 100%; height: auto; display: block; }
 @media (max-width: 960px) {
   .site-h > .in { flex-wrap: wrap; gap: 12px; }
   .burger { display: inline-flex; }
-  .h-act .ghost { display: none; }
+  .h-act .ghost:not(.h-panier) { display: none; }
   .nav { display: none; order: 4; flex: 1 0 100%; flex-direction: column; padding-bottom: 14px; }
   /* L'en-tête reste collé en haut : un menu plus haut que l'écran défile dans sa propre zone, sinon son bas reste hors d'atteinte. */
   .site-h.open .nav { display: flex; max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
@@ -849,7 +849,13 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .formule-points { margin: 6px 0 0; padding-left: 1.1em; font-size: 15px; line-height: 1.5; }
 .formule-points li + li { margin-top: 4px; }
 .fiche-unitaire, .fiche-entreprises { font-size: 14px; }
-.h-panier { display: inline-flex; align-items: center; gap: 6px; }
+.h-panier { display: inline-flex; align-items: center; gap: 7px; position: relative; padding: 8px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font: 600 15px/1 var(--f-body); }
+.h-panier:hover { background: var(--tint); }
+.h-panier svg { width: 22px; height: 22px; flex: none; }
+.h-panier[data-pop] .pastille { animation: panier-pop .45s ease; }
+@keyframes panier-pop { 40% { transform: scale(1.35); } }
+@media (max-width: 960px) { .h-panier-txt { display: none; } .h-panier .pastille { position: absolute; top: -2px; right: -4px; } }
+@media (prefers-reduced-motion: reduce) { .h-panier[data-pop] .pastille { animation: none; } }
 .h-panier .pastille { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
 .fiche-carac { margin: 28px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
 .fiche-carac div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -1263,3 +1269,54 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 @media (max-width: 900px) { .form-wrap.pleine form.f > .fld:not(.w), .form-wrap.pleine form.f > .fld.w:has(> [name="societe"]) { grid-column: span 3; } }
 @media (max-width: 560px) { .form-wrap.pleine form.f { grid-template-columns: minmax(0, 1fr); } .form-wrap.pleine form.f > * { grid-column: 1 / -1 !important; } }
 .allure-dessinee form.f, .allure-dessinee .f-ok { border: 0; border-radius: var(--r); box-shadow: var(--shadow); }
+
+/* Tiroir du panier (dialog) : glisse depuis la droite, plein écran sur mobile. */
+.tiroir { padding: 0; margin: 0 0 0 auto; border: 0; height: 100dvh; max-height: 100dvh; width: min(420px, 100vw); max-width: 100vw; background: var(--bg); color: var(--ink); box-shadow: -24px 0 60px -20px color-mix(in srgb, var(--ink) 35%, transparent); }
+.tiroir::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.tiroir[open] { animation: tiroir-entre .25s ease-out; }
+@keyframes tiroir-entre { from { transform: translateX(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tiroir[open] { animation: none; } }
+.tiroir-panneau { display: flex; flex-direction: column; gap: 18px; padding: 22px 24px 28px; min-height: 100%; box-sizing: border-box; }
+.tiroir-tete { display: flex; align-items: center; justify-content: space-between; }
+.tiroir-tete h2 { font-size: 1.35rem; margin: 0; }
+.tiroir-fermer { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.tiroir-fermer svg { width: 18px; height: 18px; }
+.tiroir-ok { display: flex; gap: 10px; align-items: center; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--brand-soft); color: var(--brand-text); font-weight: 600; }
+.tiroir-ok svg { width: 20px; height: 20px; flex: none; }
+.tiroir-lignes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.tiroir-lignes li, .tiroir-suggestion > div { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.tiroir-vignette { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: var(--tint); display: block; }
+.tiroir-vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tiroir-nom { display: grid; gap: 2px; font-weight: 600; line-height: 1.3; }
+.tiroir-nom a { color: inherit; text-decoration: none; }
+.tiroir-nom a:hover { text-decoration: underline; }
+.tiroir-nom small { font-weight: 400; }
+.tiroir-prix { font-weight: 700; white-space: nowrap; }
+.tiroir-total { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px; }
+.tiroir-total p { margin: 0; }
+.tiroir-total p:first-child { display: flex; justify-content: space-between; font-size: 1.15rem; }
+.tiroir-suggestion { padding: 14px; border-radius: 16px; background: var(--tint); display: grid; gap: 10px; }
+.tiroir-suggestion .eyebrow { margin: 0; }
+.tiroir-actions { display: grid; gap: 10px; margin-top: auto; }
+.tiroir-actions .btn { justify-content: center; text-align: center; }
+.tiroir-actions .lien { justify-self: center; }
+.tiroir .boutique-atouts { margin: 0; }
+
+/* Barre d'achat de la fiche : en bas de l'écran sur mobile, effacée quand l'offre est visible. */
+.fiche-barre { display: none; }
+.ancre { display: block; position: relative; top: -90px; }
+@media (max-width: 760px) {
+  .fiche-barre { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -12px 30px -18px color-mix(in srgb, var(--ink) 40%, transparent); transition: transform .2s ease; }
+  .fiche-barre.cachee { transform: translateY(110%); }
+  .fiche-barre > div { min-width: 0; }
+  .fiche-barre p { margin: 0; }
+  .fiche-barre-nom { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fiche-barre-prix { font-size: 14px; color: var(--muted); }
+  .fiche-barre .btn { flex: none; }
+  body:has(.fiche-barre) .site-f { padding-bottom: 76px; }
+}
+
+/* En-tête sur fond sombre (réglage entete_sombre) : les jetons du thème sont redéfinis dans l'en-tête, aux couleurs du pied. */
+.site-h.sombre, .allure-dessinee .site-h.sombre { --bg: var(--deep); --ink: var(--deep-ink); --titres: var(--deep-ink); --muted: var(--deep-muted); --tint: color-mix(in srgb, var(--deep-ink) 10%, transparent); --line: color-mix(in srgb, var(--deep-ink) 18%, transparent); --brand-text: var(--brand-soft); background: var(--deep); color: var(--deep-ink); border-bottom-color: transparent; }
+.allure-dessinee .site-h.sombre .h-act .btn.p { background: var(--brand); color: var(--brand-ink); }
+.site-h.sombre .nav > li > a[aria-current], .site-h.sombre .nav > .on > a { color: var(--brand-soft); }

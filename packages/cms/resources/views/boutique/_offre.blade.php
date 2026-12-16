@@ -23,7 +23,7 @@
 @if (empty($preview) && $offre['connu'] && $offre['abonnement'] && $offre['disponible'])
     <p><a class="btn p" href="{{ route('boutique.abonnement', [$produit->slug, ...($offre['sku'] !== $produit->sku ? ['formule' => $offre['sku']] : [])]) }}">Souscrire</a></p>
 @elseif (empty($preview) && $offre['connu'] && $offre['disponible'] && ($offre['prix'] || $offre['prix_pro']))
-    <form class="fiche-achat" method="post" action="{{ route('boutique.panier.ajouter') }}">
+    <form class="fiche-achat" id="fiche-achat-{{ $cle }}" method="post" action="{{ route('boutique.panier.ajouter') }}">
         @csrf
         <input type="hidden" name="sku" value="{{ $offre['sku'] }}">
         <label for="fiche-qte-{{ $cle }}">Quantité</label>
