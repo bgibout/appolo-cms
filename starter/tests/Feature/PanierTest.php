@@ -97,7 +97,7 @@ class PanierTest extends TestCase
         $this->gestion();
         $this->get('/boutique')->assertDontSee('class="site-h sombre"', false);
         Setting::put(['entete_sombre' => true]);
-        $this->get('/boutique')->assertSee('class="site-h sombre"', false);
+        $this->get('/boutique')->assertSee('class="site-h sombre"', false)->assertSee('boutique-tete d"', false);
     }
 
     public function test_ajout_au_panier_puis_prix_de_la_gestion(): void

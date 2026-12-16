@@ -1,7 +1,8 @@
 @extends('cms::layouts.site')
 
 @section('content')
-    <section class="sec esp-compact boutique-tete">
+    {{-- Avec l'en-tête sombre, le haut de la boutique le prolonge (même fond, mêmes jetons). --}}
+    <section @class(['sec esp-compact boutique-tete', 'd' => (bool) \Appolo\Cms\Models\Setting::get('entete_sombre')])>
         <div class="in">
             @include('cms::boutique.barre')
             <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">{{ $titre }}</span></nav>

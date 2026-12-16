@@ -1378,6 +1378,6 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .allure-dessinee .site-h.sombre + main > .sec.d:first-child { margin-top: -1px; }
 
 /* En-tête sur fond sombre (réglage entete_sombre) : les jetons du thème sont redéfinis dans l'en-tête, aux couleurs du pied. */
-.site-h.sombre, .allure-dessinee .site-h.sombre { --bg: var(--deep); --ink: var(--deep-ink); --titres: var(--deep-ink); --muted: var(--deep-muted); --tint: color-mix(in srgb, var(--deep-ink) 10%, transparent); --line: color-mix(in srgb, var(--deep-ink) 18%, transparent); --brand-text: var(--brand-soft); background: var(--deep); color: var(--deep-ink); border-bottom-color: transparent; }
+.site-h.sombre, .allure-dessinee .site-h.sombre, .boutique-tete.d { --bg: var(--deep); --ink: var(--deep-ink); --titres: var(--deep-ink); --muted: var(--deep-muted); --tint: color-mix(in srgb, var(--deep-ink) 10%, transparent); --line: color-mix(in srgb, var(--deep-ink) 18%, transparent); --brand-text: var(--brand-soft); background: var(--deep); color: var(--deep-ink); border-bottom-color: transparent; }
 .allure-dessinee .site-h.sombre .h-act .btn.p { background: var(--brand); color: var(--brand-ink); }
 .site-h.sombre .nav > li > a[aria-current], .site-h.sombre .nav > .on > a { color: var(--brand-soft); }
