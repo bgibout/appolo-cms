@@ -1189,8 +1189,8 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 
 /* ── Allure dessinée : mots clés soulignés à la main, surtitres manuscrits, bandes de couleur en panneaux arrondis ── */
 .allure-dessinee body { font-weight: 500; letter-spacing: -.02em; line-height: 1.75; }
-:where(.allure-dessinee) h1 { font-weight: 700; font-size: clamp(36px, 4.6vw, 54px); line-height: 1.12; letter-spacing: -.04em; color: var(--titres, var(--ink)); }
-:where(.allure-dessinee) h2 { font-weight: 500; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.2; letter-spacing: -.04em; color: var(--titres, var(--ink)); }
+:where(.allure-dessinee) h1 { font-weight: 800; font-size: clamp(38px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -.035em; color: var(--titres, var(--ink)); }
+:where(.allure-dessinee) h2 { font-weight: 800; font-size: clamp(30px, 3.8vw, 50px); line-height: 1.08; letter-spacing: -.03em; color: var(--titres, var(--ink)); }
 :where(.allure-dessinee) h3 { color: var(--titres, var(--ink)); letter-spacing: -.02em; }
 .allure-dessinee .sec.d :is(h1, h2, h3), .allure-dessinee .sec.b :is(h1, h2, h3), .allure-dessinee .cta-band :is(h1, h2, h3) { color: inherit; }
 .allure-dessinee .lede { font-size: 17px; color: var(--ink); }
@@ -1250,7 +1250,7 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .allure-dessinee .site-f .legal span { flex: 1; }
 .allure-dessinee .site-f .legal a { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 .allure-dessinee .site-f .brand p.accroche { font: 400 clamp(28px, 3.4vw, 44px)/1.2 var(--f-display); letter-spacing: -.04em; opacity: 1; max-width: 18ch; margin: 18px 0 22px; }
-.allure-dessinee .site-f h2 { font: 500 15px/1.4 var(--f-body); letter-spacing: -.02em; text-transform: none; color: var(--deep-muted); opacity: 1; }
+.allure-dessinee .site-f h2 { font: 700 16px/1.4 var(--f-body); letter-spacing: -.02em; text-transform: none; color: var(--deep-ink); opacity: 1; }
 .allure-dessinee .site-f ul { font-size: 15px; gap: 10px; }
 .allure-dessinee .site-f ul a { opacity: 1; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--deep-ink) 50%, transparent); text-underline-offset: 4px; }
 @media (max-width: 820px) { .allure-dessinee .site-f .in { grid-template-columns: 1fr 1fr; } .allure-dessinee .site-f .legal span { flex-basis: 100%; } .allure-dessinee .site-f { padding-top: 96px; } }
@@ -1359,7 +1359,21 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .ep-catalogue { margin-top: 40px; }
 .ep-catalogue h2 { margin-bottom: 18px; }
 
-/* En-tête sur fond sombre (réglage entete_sombre) : les jetons du thème sont redéfinis dans l'en-tête, aux couleurs du pied. */
+/* Haut de page « duo » : deux photos qui se chevauchent et une annotation manuscrite. */
+.duo { position: relative; min-height: 520px; }
+.duo-1 { position: absolute; right: 0; top: 0; width: 78%; height: 380px; object-fit: cover; border-radius: calc(var(--r) * 1.5); }
+.duo-2 { position: absolute; left: 0; bottom: 0; width: 52%; height: 380px; object-fit: cover; border-radius: calc(var(--r) * 1.5); border: 6px solid var(--bg); }
+.sec.d .duo-2 { border-color: var(--deep); }
+.duo-note { position: absolute; right: 18px; bottom: 34px; margin: 0; font: 600 28px/1.1 var(--f-label); color: var(--brand-text); transform: rotate(-4deg); max-width: 40%; }
+.sec.d .duo-note { color: var(--signal, var(--brand-soft)); }
+@media (max-width: 900px) { .duo { min-height: 0; display: grid; gap: 12px; } .duo-1, .duo-2 { position: static; width: 100%; height: 260px; border: 0; } .duo-note { position: static; max-width: none; transform: none; } }
+
+/* Charte « nuit » (jeton signal, préréglage ethylia) : sur fond sombre, surtitres, mots mis en valeur et chiffres forts en vert signal. */
+.sec.d .eyebrow, .site-h.sombre + main .sec.d:first-child .eyebrow { color: var(--signal, var(--brand-soft)); }
+.allure-dessinee .sec.d :is(h1, h2) .emphase::after { background-color: var(--signal, var(--brand-soft)); }
+.sec.d .proof b, .sec.d .proof strong { color: var(--signal, var(--brand-soft)); }
+.allure-dessinee .site-h.sombre + main > .sec.d:first-child { margin-top: -1px; }
+ (réglage entete_sombre) : les jetons du thème sont redéfinis dans l'en-tête, aux couleurs du pied. */
 .site-h.sombre, .allure-dessinee .site-h.sombre { --bg: var(--deep); --ink: var(--deep-ink); --titres: var(--deep-ink); --muted: var(--deep-muted); --tint: color-mix(in srgb, var(--deep-ink) 10%, transparent); --line: color-mix(in srgb, var(--deep-ink) 18%, transparent); --brand-text: var(--brand-soft); background: var(--deep); color: var(--deep-ink); border-bottom-color: transparent; }
 .allure-dessinee .site-h.sombre .h-act .btn.p { background: var(--brand); color: var(--brand-ink); }
 .site-h.sombre .nav > li > a[aria-current], .site-h.sombre .nav > .on > a { color: var(--brand-soft); }

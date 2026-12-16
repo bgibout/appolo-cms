@@ -157,21 +157,21 @@ class Theme
         'ethylia' => [
             'label' => 'Violet et marine, dessiné (d\'après ethylia)',
             'clair' => [
-                'bg' => '#f8f8f8', 'tint' => '#ffffff', 'ink' => '#14152b', 'muted' => '#4b4d63', 'line' => '#e4e4ec', 'titres' => '#02074e',
+                'bg' => '#f6f5fb', 'tint' => '#ffffff', 'ink' => '#14152b', 'muted' => '#4b4d63', 'line' => '#e6e3f5', 'titres' => '#02074e', 'signal' => '#d4ff5a',
                 'brand' => '#7861ff', 'brand-ink' => '#ffffff', 'brand-soft' => '#e1ddff', 'brand-text' => '#5b42e8',
                 'accent' => '#6c52f5', 'accent-ink' => '#ffffff', 'accent-text' => '#5b42e8', 'accent-soft' => '#e1ddff',
                 'deep' => '#02074e', 'deep-ink' => '#ffffff', 'deep-muted' => '#c9cbea', 'bezel' => '#1b1b1f',
                 'ok' => '#178a4c', 'warn' => '#b45309', 'no' => '#b91c1c', 'shadow' => '0 1px 0 rgba(0, 0, 0, .04), 0 2px 7px rgba(0, 0, 0, .05), 0 12px 22px rgba(0, 0, 0, .06)',
             ],
             'sombre' => [
-                'bg' => '#0b0d24', 'tint' => '#13163a', 'ink' => '#e8e9f7', 'muted' => '#a9abc8', 'line' => '#262a55', 'titres' => '#ffffff',
+                'bg' => '#0b0d24', 'tint' => '#13163a', 'ink' => '#e8e9f7', 'muted' => '#a9abc8', 'line' => '#262a55', 'titres' => '#ffffff', 'signal' => '#d4ff5a',
                 'brand' => '#7861ff', 'brand-ink' => '#ffffff', 'brand-soft' => '#262059', 'brand-text' => '#b3a8ff',
                 'accent' => '#7861ff', 'accent-ink' => '#ffffff', 'accent-text' => '#b3a8ff', 'accent-soft' => '#262059',
                 'deep' => '#02052e', 'deep-ink' => '#ffffff', 'deep-muted' => '#b9bbe0', 'bezel' => '#000000',
                 'ok' => '#4ade80', 'warn' => '#fbbf24', 'no' => '#f87171', 'shadow' => self::OMBRE_SOMBRE,
             ],
             'police_titres' => 'plus-jakarta-sans', 'police_texte' => 'plus-jakarta-sans', 'police_etiquettes' => 'caveat',
-            'rayon' => 'doux', 'boutons' => 'pilule', 'graisse_boutons' => 600, 'taille_texte' => 16, 'allure' => 'dessinee',
+            'rayon' => 'rond', 'boutons' => 'pilule', 'graisse_boutons' => 700, 'taille_texte' => 17, 'allure' => 'dessinee',
         ],
     ];
 

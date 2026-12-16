@@ -170,7 +170,7 @@ class EspaceProTest extends TestCase
         Produit::create(['sku' => 'KIT-PRO', 'title' => 'Kit pro', 'slug' => 'kit-pro', 'categorie_id' => $cat->id, 'status' => 'publiee']);
         Produit::create(['sku' => 'ETH-01', 'title' => 'Éthylotest', 'slug' => 'ethylotest', 'categorie_id' => $cat->id, 'status' => 'publiee']);
 
-        $this->get('/boutique/kits/kit-pro')->assertOk()->assertDontSee('42,00')->assertSee('Prix réservé aux professionnels')->assertSee('demander un compte pro');
+        $this->get('/boutique/kits/kit-pro')->assertOk()->assertDontSee('42,00')->assertSee('Prix réservé aux professionnels')->assertSee('Demander un compte pro');
         $this->actingAs($this->client(['statut' => ClientBoutique::PENDING]), 'boutique')
             ->get('/boutique/kits/kit-pro')->assertDontSee("42\u{00A0}€ HT")->assertSee('compte en cours de validation');
         $this->actingAs($this->client(['email' => 'pro@pro.fr']), 'boutique');

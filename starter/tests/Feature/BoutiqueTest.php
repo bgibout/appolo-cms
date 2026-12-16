@@ -119,7 +119,7 @@ class BoutiqueTest extends TestCase
 
         $this->get('/boutique')->assertOk()->assertSee('class="boutique-tuiles"', false)->assertSee('1 produit')
             ->assertSee('Paiement par carte')->assertSee('Livraison en 48 h')->assertSee('Entreprises')
-            ->assertSee('demander un compte pro');
+            ->assertSee('Demander un compte pro');
         $this->get('/boutique/ethylotests/ethylotest-jetable')->assertOk()
             ->assertSee('data-voir="1"', false)->assertSee('Photo 2 sur 2')->assertSee('Paiement par carte');
         $this->post('/boutique/panier/ajouter', ['sku' => 'ETH-01']);

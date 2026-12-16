@@ -83,6 +83,14 @@
                             @endif
                         </div>
                         @break
+                    @case('duo')
+                        {{-- Deux photos : la première en haut à droite, la seconde devant en bas à gauche, une annotation manuscrite. --}}
+                        <div class="duo">
+                            <x-media class="plain duo-1" :id="$data['media'] ?? null" sizes="(max-width: 900px) 80vw, 460px" eager />
+                            @if (\Appolo\Cms\Models\Media::cached($data['second_media'] ?? null))<x-media class="plain duo-2" :id="$data['second_media']" sizes="(max-width: 900px) 55vw, 300px" />@endif
+                            @if (filled($data['annotation'] ?? null))<p class="duo-note">{{ $data['annotation'] }}</p>@endif
+                        </div>
+                        @break
                     @case('mosaique')
                         @php($tuiles = array_values(array_filter($data['tuiles'] ?? [], fn ($t) => filled($t['nom'] ?? null) || filled($t['media'] ?? null))))
                         <div class="mosaique" role="group" aria-label="{{ collect($tuiles)->map(fn ($t) => trim(($t['nature'] ?? '').' '.($t['nom'] ?? '')))->join(', ') }}">
