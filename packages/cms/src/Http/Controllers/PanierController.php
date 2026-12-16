@@ -264,6 +264,8 @@ class PanierController
         $produit = Produit::enVente(Produit::query()->where('slug', $slug))->first();
         $sku = is_string($formule) && $produit && array_key_exists($formule, $produit->codes()) ? $formule : $produit?->sku;
         abort_unless($produit && ! empty(CatalogueGestion::article($sku)['subscription']), 404);
+        // Comme l'achat : pas de souscription tant que la gestion n'a rien en stock à expédier.
+        abort_unless(Offre::pour($produit, sku: $sku)['disponible'], 404);
 
         return [$produit, $sku];
     }

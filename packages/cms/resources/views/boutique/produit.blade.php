@@ -42,7 +42,7 @@
                             @foreach ($formules as $formule)
                                 <div class="fiche-offre formule">
                                     @if ($formule['titre'] !== '')<h2 class="t-petit">{{ $formule['titre'] }}</h2>@endif
-                                    @include('cms::boutique._offre', ['offre' => \Appolo\Cms\Boutique\Offre::pour($produit, sku: $formule['sku']), 'cle' => $loop->index, 'points' => $formule['points']])
+                                    @include('cms::boutique._offre', ['offre' => \Appolo\Cms\Boutique\Offre::pour($produit, sku: $formule['sku']), 'cle' => $loop->index, 'points' => $formule['points'], 'titreFormule' => $formule['titre']])
                                 </div>
                             @endforeach
                         </div>

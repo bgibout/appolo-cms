@@ -8,7 +8,7 @@
     @if ($offre['entreprises'])<p class="fiche-entreprises muted">Réservé aux entreprises : SIRET demandé à la commande.</p>@endif
     @if ($offre['abonnement'])
         <div class="fiche-abonnement">
-            <p class="t-petit">{{ $offre['abonnement']['libelle'] }}</p>
+            @if (empty($titreFormule) || mb_strtolower($titreFormule) !== mb_strtolower($offre['abonnement']['libelle']) && ! str_contains(mb_strtolower($offre['abonnement']['libelle']), mb_strtolower($titreFormule)))<p class="t-petit">{{ $offre['abonnement']['libelle'] }}</p>@endif
             <p class="fiche-prix">{{ $offre['abonnement']['mensualite'] }}<small> / mois</small></p>
             <p class="muted">{{ $offre['abonnement']['entree'] }} à la commande, {{ $offre['abonnement']['engagement'] ? 'engagement de '.$offre['abonnement']['engagement'].' mois puis sans engagement' : 'sans engagement, résiliable chaque mois' }}. Réservé aux entreprises.</p>
         </div>
@@ -20,7 +20,7 @@
 @if (count($points ?? []))
     <ul class="formule-points">@foreach ($points as $point)<li>{{ $point }}</li>@endforeach</ul>
 @endif
-@if (empty($preview) && $offre['connu'] && $offre['abonnement'])
+@if (empty($preview) && $offre['connu'] && $offre['abonnement'] && $offre['disponible'])
     <p><a class="btn p" href="{{ route('boutique.abonnement', [$produit->slug, ...($offre['sku'] !== $produit->sku ? ['formule' => $offre['sku']] : [])]) }}">Souscrire</a></p>
 @elseif (empty($preview) && $offre['connu'] && $offre['disponible'] && ($offre['prix'] || $offre['prix_pro']))
     <form class="fiche-achat" method="post" action="{{ route('boutique.panier.ajouter') }}">
