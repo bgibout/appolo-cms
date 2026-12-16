@@ -1,7 +1,7 @@
 @extends('cms::layouts.site')
 
 @section('content')
-    <x-espace-pro-cadre :titre="$titre">
+    <x-espace-pro-cadre :titre="$titre" centre>
         <form class="f ep-form" method="post" action="{{ route('espace-pro.enregistrer') }}">
             @csrf
             <input type="hidden" name="jeton" value="{{ $jeton }}">

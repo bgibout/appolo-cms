@@ -303,4 +303,11 @@ class PanierTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         $this->get(CommandeResource::getUrl('index'))->assertOk()->assertSee('Camille Martin')->assertSee('À payer');
     }
+
+    public function test_panier_vide_et_petites_pages_centrees(): void
+    {
+        $this->gestion();
+        $this->get('/boutique/panier')->assertOk()->assertSee('class="panier-vide"', false)->assertSee('Votre panier est vide.');
+        $this->get('/espace-pro/mot-de-passe')->assertOk()->assertSee('ep-centre', false);
+    }
 }

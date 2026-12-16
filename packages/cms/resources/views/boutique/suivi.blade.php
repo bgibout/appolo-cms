@@ -1,7 +1,7 @@
 @extends('cms::layouts.site')
 
 @section('content')
-    <section class="sec esp-normal panier">
+    <section class="sec esp-normal panier ep-centre">
         <div class="in">
             @include('cms::boutique._ariane')
             <h1>{{ $titre }}</h1>

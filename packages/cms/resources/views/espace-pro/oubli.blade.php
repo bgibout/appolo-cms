@@ -1,7 +1,7 @@
 @extends('cms::layouts.site')
 
 @section('content')
-    <x-espace-pro-cadre :titre="$titre">
+    <x-espace-pro-cadre :titre="$titre" centre>
         <form class="f ep-form" method="post" action="{{ route('espace-pro.envoyer-lien') }}">
             @csrf
             <p class="w">Indiquez l'adresse de votre compte pro : nous vous envoyons un lien pour choisir un mot de passe.</p>
