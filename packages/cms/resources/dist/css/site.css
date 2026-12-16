@@ -855,6 +855,8 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .h-panier[data-pop] .pastille { animation: panier-pop .45s ease; }
 @keyframes panier-pop { 40% { transform: scale(1.35); } }
 @media (max-width: 960px) { .h-panier-txt { display: none; } .h-panier .pastille { position: absolute; top: -2px; right: -4px; } }
+.h-panier .pastille[hidden] { display: none; }
+@media (max-width: 440px) { .h-panier { padding: 6px; } .h-act { gap: 6px; } .allure-dessinee .h-act .btn.p { padding: 0 14px; } }
 @media (prefers-reduced-motion: reduce) { .h-panier[data-pop] .pastille { animation: none; } }
 .h-panier .pastille { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
 .fiche-carac { margin: 28px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
