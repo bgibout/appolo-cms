@@ -1483,6 +1483,8 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .option-carte:has(input:checked) .option-bouton .avec { display: inline; }
 .option-note { margin: 0; font-size: 13.5px; }
 @media (max-width: 640px) { .option-carte { grid-template-columns: minmax(0, 1fr) auto; } .option-texte { grid-column: 1 / -1; } }
+/* Masquées par le script (bande des options à la place) : l'attribut hidden doit passer devant display: grid. */
+.fiche-options[hidden], .options-bande[hidden] { display: none; }
 /* Sans script : une ligne courte dans la formule. */
 .fiche-options.court .fiche-option { padding: 8px 12px; font-size: 14px; }
 
