@@ -218,5 +218,13 @@ class GuidesSeoTest extends TestCase
         $this->get('/guides')->assertOk()->assertSee('class="vignette ecran"', false)->assertSee('class="vignette"', false);
         $this->get('/guides/taux-de-frequence')->assertSee('class="guide-cover portrait ecran"', false);
         $this->get('/guides/photo')->assertSee('class="guide-cover portrait"', false);
+
+        // Photo en hauteur dans un guide à intertitres : « À retenir » à côté, plus de vide à droite.
+        $this->guide(['slug' => 'photo-texte', 'title' => 'Photo et texte', 'cover_media' => $photo->id, 'blocks' => [
+            ['type' => 'texte', 'data' => ['titre' => 'Deux unités', 'contenu' => '<p>g/l et mg/l.</p>', 'options' => []]],
+            ['type' => 'texte', 'data' => ['titre' => 'Les repères', 'contenu' => '<p>0,5 g/l.</p>', 'options' => []]],
+        ]]);
+        $this->get('/guides/photo-texte')->assertOk()
+            ->assertSeeInOrder(['class="guide-cover-duo"', 'class="guide-cover portrait"', 'À retenir', 'href="#s-deux-unites"', 'href="#s-les-reperes"'], false);
     }
 }

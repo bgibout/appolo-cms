@@ -151,6 +151,14 @@ class ProduitResource extends Resource
                                 TextInput::make('sku')->label('Code de l\'article dans la gestion')->required()->maxLength(60),
                                 Textarea::make('points')->label('Ce qu\'elle comprend (une ligne par point)')->rows(3)->maxLength(800)->columnSpanFull(),
                             ]),
+                        Repeater::make('options')->label('Options')->columns(2)->reorderable()->defaultItems(0)->columnSpanFull()
+                            ->addActionLabel('Ajouter une option')
+                            ->helperText('Articles de la gestion pris en plus, une fois : une case à cocher dans chaque formule, prix lu dans la gestion.')
+                            ->schema([
+                                TextInput::make('titre')->label('Titre de l\'option')->required()->maxLength(80),
+                                TextInput::make('sku')->label('Code de l\'article dans la gestion')->required()->maxLength(60),
+                                Textarea::make('description')->label('Explication (une phrase)')->rows(2)->maxLength(300)->columnSpanFull(),
+                            ]),
                     ]),
                     Builder::make('blocks')->label('Blocs')->hiddenLabel()
                         ->blocks(fn (?Model $record) => Catalogue::builderBlocks($record?->blocks))

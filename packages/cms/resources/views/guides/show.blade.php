@@ -41,6 +41,10 @@
         @php([$corps, $sommaire] = \Appolo\Cms\Support\Sommaire::ancrer(view('cms::partials.blocs', ['blocks' => $blocks, 'page' => null, 'avecH1' => true])->render().$faq))
         <div class="sec esp-normal article-zone">
             <div class="in article-grille">
+                {{-- Couverture en portrait : à côté, les premiers intertitres en « À retenir » pour ne pas laisser de vide. --}}
+                @if ($figure !== '' && $couverture && $couverture->height > $couverture->width && count($sommaire) > 1)
+                    @php($figure = '<div class="guide-cover-duo">'.$figure.view('cms::guides.a-retenir', ['entrees' => array_slice($sommaire, 0, 3)])->render().'</div>')
+                @endif
                 <div class="article-corps">{!! $figure !!}{!! $corps !!}</div>
                 <aside class="article-cote">
                     @if ($encadre)

@@ -23,6 +23,9 @@
                         @include('cms::boutique._champ', ['nom' => 'email', 'libelle' => 'Adresse e-mail', 'type' => 'email', 'auto' => 'email', 'requis' => true, 'valeur' => $client?->email])
                         @include('cms::boutique._champ', ['nom' => 'telephone', 'libelle' => 'Téléphone', 'type' => 'tel', 'auto' => 'tel', 'requis' => true, 'valeur' => $client?->telephone])
                     @endif
+                    @if (count($optionsOffre))
+                        <div class="w"><p class="t-petit">Options</p>@include('cms::boutique._options', ['optionsOffre' => $optionsOffre, 'coches' => $coches])</div>
+                    @endif
                     @include('cms::boutique._livraison', ['toujours' => true, 'nomLivraison' => $client?->societe, 'telephone' => $client?->telephone])
                     <label @class(['consent', 'err' => $errors->has('engagement')])><input type="checkbox" name="engagement" value="1" required @checked(old('engagement'))> <span>Je souscris un abonnement de {{ $a['mensualite'] }} par mois, {{ $a['engagement'] ? 'engagé '.$a['engagement'].' mois puis sans engagement' : 'sans engagement' }} (préavis d'un mois), prélevé chaque mois par carte ou prélèvement SEPA.@if ($errors->has('engagement'))<small class="e">{{ $errors->first('engagement') }}</small>@endif</span></label>
                     @include('cms::boutique._cgv')
@@ -36,9 +39,10 @@
                     <dl class="panier-totaux">
                         <div><dt>À la commande</dt><dd>{{ $a['entree'] }}</dd></div>
                         <div><dt>Puis chaque mois</dt><dd>{{ $a['mensualite'] }}</dd></div>
+                        @foreach ($optionsOffre as $o)@if (in_array($o['sku'], $coches, true))<div><dt>{{ $o['titre'] }}</dt><dd>{{ $o['prix'] }}</dd></div>@endif @endforeach
                         <div><dt>Engagement</dt><dd>{{ $a['engagement'] ? $a['engagement'].' mois' : 'Sans engagement' }}</dd></div>
                     </dl>
-                    <p class="muted">La livraison et la première mensualité sont payées avec les frais d'entrée. Montants TTC sur la page de paiement.</p>
+                    <p class="muted">La livraison, les options et la première mensualité sont payées avec les frais d'entrée. Montants TTC sur la page de paiement.</p>
                     <p><a href="{{ $produit->path() }}">Revoir les formules</a></p>
                 </aside>
             </div>

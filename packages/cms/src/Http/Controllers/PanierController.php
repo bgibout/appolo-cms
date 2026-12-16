@@ -46,12 +46,19 @@ class PanierController
     public function ajouter(Request $request): RedirectResponse|JsonResponse
     {
         $this->module();
-        $donnees = $request->validate(['sku' => ['required', 'string', 'max:60'], 'quantite' => ['nullable', 'integer', 'min:1', 'max:'.Panier::QUANTITE_MAX]]);
+        $donnees = $request->validate(['sku' => ['required', 'string', 'max:60'], 'quantite' => ['nullable', 'integer', 'min:1', 'max:'.Panier::QUANTITE_MAX],
+            'options' => ['nullable', 'array', 'max:10'], 'options.*' => ['string', 'max:60']]);
         $produit = Produit::parCode($donnees['sku']);
         $offre = $produit ? Offre::pour($produit, sku: $donnees['sku']) : null;
         abort_unless($offre && $offre['abonnement'] === null && ($offre['prix'] || $offre['prix_pro']), 404);
-        Panier::ajouter($donnees['sku'], (int) ($donnees['quantite'] ?? 1));
-        $message = $produit->codes()[$donnees['sku']].' ajouté au panier.';
+        $quantite = (int) ($donnees['quantite'] ?? 1);
+        Panier::ajouter($donnees['sku'], $quantite);
+        // Options cochées dans la formule : une par article acheté.
+        $options = self::optionsCochees($produit, $donnees['options'] ?? []);
+        foreach ($options as $o) {
+            Panier::ajouter($o['sku'], $quantite);
+        }
+        $message = $produit->codes()[$donnees['sku']].($options ? ' et '.implode(', ', array_column($options, 'titre')).' ajoutés' : ' ajouté').' au panier.';
         if ($request->expectsJson()) {
             return response()->json(['nombre' => Panier::nombre(), 'message' => $message, 'html' => $this->tiroir($produit, $message)])
                 ->withHeaders(['Cache-Control' => 'no-store, private']);
@@ -148,8 +155,10 @@ class PanierController
     {
         $this->module();
         [$fiche, $sku] = $this->produitAbonnement($produit, $request->query('formule'));
+        $coches = array_column(self::optionsCochees($fiche, (array) $request->query('options', [])), 'sku');
 
-        return $this->vue('abonnement', 'Souscrire : '.$fiche->codes()[$sku], ['produit' => $fiche, 'offre' => Offre::pour($fiche, sku: $sku), 'client' => Offre::clientConnecte()]);
+        return $this->vue('abonnement', 'Souscrire : '.$fiche->codes()[$sku], ['produit' => $fiche, 'offre' => Offre::pour($fiche, sku: $sku), 'client' => Offre::clientConnecte(),
+            'optionsOffre' => Offre::options($fiche), 'coches' => old('options', $coches)]);
     }
 
     public function souscrire(Request $request, string $produit): RedirectResponse
@@ -171,17 +180,20 @@ class PanierController
             ...self::reglesLivraison(),
             'cgv' => ['accepted'],
             'engagement' => ['accepted'],
+            'options' => ['nullable', 'array', 'max:10'], 'options.*' => ['string', 'max:60'],
         ], self::messages() + ['engagement.accepted' => 'Merci de confirmer l\'engagement de l\'abonnement.'], self::attributs());
 
         $commande = Commande::create([
             'type' => Commande::ABONNEMENT, 'client_id' => $client?->id,
             'email' => $pro ? $client->email : $donnees['email'],
             'nom' => $pro ? $client->nomComplet() : trim($donnees['prenom'].' '.$donnees['nom']),
-            'lignes' => [['sku' => $sku, 'label' => $fiche->codes()[$sku], 'quantity' => 1]],
+            'lignes' => [['sku' => $sku, 'label' => $fiche->codes()[$sku], 'quantity' => 1],
+                ...array_map(fn (array $o) => ['sku' => $o['sku'], 'label' => $o['titre'], 'quantity' => 1], $options = self::optionsCochees($fiche, $donnees['options'] ?? []))],
         ]);
         $retour = [$fiche->slug, ...($sku !== $fiche->sku ? ['formule' => $sku] : [])];
         $payload = [
             'sku' => $sku,
+            ...$options ? ['options' => array_column($options, 'sku')] : [],
             'success_url' => route('boutique.suivi', $commande->numero),
             'cancel_url' => route('boutique.abonnement', $retour),
             'delivery' => self::livraison($donnees + ['type' => 'entreprise'], $pro ? $client : null),
@@ -282,6 +294,14 @@ class PanierController
         }
 
         return array_intersect_key($fiches, Panier::lignes());
+    }
+
+    /** @return list<array{sku: string, titre: string, description: string, prix: string}> options de la fiche cochées (codes inconnus ignorés) */
+    private static function optionsCochees(Produit $produit, array $codes): array
+    {
+        $codes = array_filter($codes, 'is_string');
+
+        return array_values(array_filter(Offre::options($produit), fn (array $o) => in_array($o['sku'], $codes, true)));
     }
 
     /** @return array{0: Produit, 1: string} fiche et code de l'offre avec abonnement (le sien ou celui d'une formule) */

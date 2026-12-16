@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Appolo\Cms\Boutique\CatalogueGestion;
 use Appolo\Cms\Boutique\CommandesGestion;
+use Appolo\Cms\Boutique\Panier;
 use Appolo\Cms\Filament\Resources\Commandes\CommandeResource;
 use Appolo\Cms\Mail\Boutique\CommandeConfirmee;
 use Appolo\Cms\Models\ClientBoutique;
@@ -309,5 +310,35 @@ class PanierTest extends TestCase
         $this->gestion();
         $this->get('/boutique/panier')->assertOk()->assertSee('class="panier-vide"', false)->assertSee('Votre panier est vide.');
         $this->get('/espace-pro/mot-de-passe')->assertOk()->assertSee('ep-centre', false);
+    }
+
+    public function test_option_cochee_avec_l_abonnement_ou_l_achat(): void
+    {
+        $this->gestion([
+            'gestion.test/api/v1/boutique/quote' => Http::response(self::DEVIS),
+            'gestion.test/api/v1/boutique/subscriptions/*/checkout' => Http::response(['checkout' => ['url' => 'https://checkout.stripe.com/c/pay/cs_abo', 'amount_ttc' => '950.16']], 201),
+        ], [
+            ['sku' => 'TROLEY', 'label' => 'Troley', 'pro_price_ht' => '129.00', 'public_price_ttc' => null, 'business_only' => true, 'subscription' => null, 'available' => 4],
+            ['sku' => 'NON-VENDU', 'label' => 'Rupture', 'pro_price_ht' => '10.00', 'public_price_ttc' => '12.00', 'subscription' => null, 'available' => 0],
+        ]);
+        Produit::where('sku', 'BORNE-ABO')->update(['options' => json_encode([
+            ['titre' => 'Option terrain', 'sku' => 'TROLEY', 'description' => 'Pied pliant et sac à roulettes, à la place du support mural.'],
+            ['titre' => 'En rupture', 'sku' => 'NON-VENDU', 'description' => ''],
+        ])]);
+
+        // Fiche : case dans la formule, prix HT de la gestion ; option indisponible absente.
+        $this->get('/boutique/ethylotests/borne')->assertOk()
+            ->assertSee('name="options[]" value="TROLEY"', false)->assertSee("+ 129\u{00A0}€ HT")->assertDontSee('En rupture');
+        $this->get('/boutique/abonnement/borne?options[]=TROLEY')->assertOk()->assertSee('value="TROLEY" checked', false)->assertSee('Option terrain');
+
+        $champs = ['siret' => '12345678900012', 'societe' => 'Prévention 64', 'prenom' => 'Camille', 'nom' => 'Martin', 'email' => 'c@prev.fr', 'telephone' => '0600000000',
+            'livraison_nom' => 'Prévention 64', 'livraison_adresse' => '1 rue du Port', 'livraison_code_postal' => '64300', 'livraison_ville' => 'Orthez', 'cgv' => '1', 'engagement' => '1'];
+        $this->post('/boutique/abonnement/borne', $champs + ['options' => ['TROLEY', 'INCONNU']])->assertRedirect('https://checkout.stripe.com/c/pay/cs_abo');
+        Http::assertSent(fn (ClientRequest $r) => str_ends_with($r->url(), '/checkout') && $r['options'] === ['TROLEY']);
+        $this->assertSame(['BORNE-ABO', 'TROLEY'], array_column(Commande::sole()->lignes, 'sku'));
+
+        // Achat : l'option rejoint le panier avec l'article, une par article.
+        $this->post('/boutique/panier/ajouter', ['sku' => 'ETH-01', 'quantite' => 2])->assertRedirect();
+        $this->assertArrayNotHasKey('TROLEY', Panier::lignes(), 'option d\'une autre fiche ignorée');
     }
 }

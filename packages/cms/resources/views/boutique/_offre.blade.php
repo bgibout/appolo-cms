@@ -21,13 +21,23 @@
     <ul class="formule-points">@foreach ($points as $point)<li>{{ $point }}</li>@endforeach</ul>
 @endif
 @if (empty($preview) && $offre['connu'] && $offre['abonnement'] && $offre['disponible'])
-    <p><a class="btn p" href="{{ route('boutique.abonnement', [$produit->slug, ...($offre['sku'] !== $produit->sku ? ['formule' => $offre['sku']] : [])]) }}">Souscrire</a></p>
+    @if (count($optionsOffre ?? []))
+        {{-- Options cochées emportées vers la souscription, où elles restent modifiables. --}}
+        <form class="fiche-achat" method="get" action="{{ route('boutique.abonnement', $produit->slug) }}">
+            @if ($offre['sku'] !== $produit->sku)<input type="hidden" name="formule" value="{{ $offre['sku'] }}">@endif
+            @include('cms::boutique._options', ['optionsOffre' => $optionsOffre])
+            <button class="btn p" type="submit">Souscrire</button>
+        </form>
+    @else
+        <p><a class="btn p" href="{{ route('boutique.abonnement', [$produit->slug, ...($offre['sku'] !== $produit->sku ? ['formule' => $offre['sku']] : [])]) }}">Souscrire</a></p>
+    @endif
 @elseif (empty($preview) && $offre['connu'] && $offre['disponible'] && ($offre['prix'] || $offre['prix_pro']))
     <form class="fiche-achat" id="fiche-achat-{{ $cle }}" method="post" action="{{ route('boutique.panier.ajouter') }}">
         @csrf
         <input type="hidden" name="sku" value="{{ $offre['sku'] }}">
         <label for="fiche-qte-{{ $cle }}">Quantité</label>
         <input id="fiche-qte-{{ $cle }}" type="number" name="quantite" value="1" min="1" max="{{ \Appolo\Cms\Boutique\Panier::QUANTITE_MAX }}" inputmode="numeric">
+        @include('cms::boutique._options', ['optionsOffre' => $optionsOffre ?? []])
         <button class="btn p" type="submit">Ajouter au panier</button>
     </form>
 @endif

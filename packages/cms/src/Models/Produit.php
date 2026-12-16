@@ -19,13 +19,13 @@ class Produit extends Model
 {
     protected $table = 'boutique_produits';
 
-    protected $fillable = ['sku', 'title', 'slug', 'categorie_id', 'chapo', 'photos', 'caracteristiques', 'blocks', 'en_avant', 'ordre', 'status', 'published_at', 'seo', 'marque', 'conditionnement', 'unite', 'formules'];
+    protected $fillable = ['sku', 'title', 'slug', 'categorie_id', 'chapo', 'photos', 'caracteristiques', 'blocks', 'en_avant', 'ordre', 'status', 'published_at', 'seo', 'marque', 'conditionnement', 'unite', 'formules', 'options'];
 
     protected function casts(): array
     {
         return ['blocks' => BlocksCast::class, 'photos' => 'array', 'caracteristiques' => 'array', 'seo' => 'array',
             'published_at' => 'datetime', 'categorie_id' => 'integer', 'ordre' => 'integer', 'en_avant' => 'boolean',
-            'formules' => 'array', 'conditionnement' => 'integer'];
+            'formules' => 'array', 'options' => 'array', 'conditionnement' => 'integer'];
     }
 
     protected static function booted(): void
@@ -103,13 +103,36 @@ class Produit extends Model
         ], (array) $this->formules), fn (array $f) => $f['sku'] !== '' && isset($articles[$f['sku']])));
     }
 
-    /** @return array<string, string> codes vendus par cette fiche (le sien et ceux de ses formules) => intitulé */
+    /**
+     * Options de la fiche : articles de la gestion pris en plus d'une formule, une fois (case dans chaque formule). Seules
+     * celles que la gestion vend sans abonnement sont gardées.
+     *
+     * @return list<array{sku: string, titre: string, description: string}>
+     */
+    public function optionsListe(): array
+    {
+        $articles = CatalogueGestion::articles();
+
+        return array_values(array_filter(array_map(fn ($o) => [
+            'sku' => trim((string) ($o['sku'] ?? '')),
+            'titre' => trim((string) ($o['titre'] ?? '')),
+            'description' => trim((string) ($o['description'] ?? '')),
+        ], (array) $this->options), fn (array $o) => $o['sku'] !== '' && $o['sku'] !== $this->sku
+            && isset($articles[$o['sku']]) && empty($articles[$o['sku']]['subscription'])));
+    }
+
+    /** @return array<string, string> codes vendus par cette fiche (le sien, ceux de ses formules et de ses options) => intitulé */
     public function codes(): array
     {
         $codes = [$this->sku => $this->title];
         foreach ((array) $this->formules as $f) {
             if (filled($f['sku'] ?? null)) {
                 $codes[trim((string) $f['sku'])] = filled($f['titre'] ?? null) ? $this->title.' · '.trim((string) $f['titre']) : $this->title;
+            }
+        }
+        foreach ((array) $this->options as $o) {
+            if (filled($o['sku'] ?? null)) {
+                $codes[trim((string) $o['sku'])] ??= 'Option : '.(filled($o['titre'] ?? null) ? trim((string) $o['titre']) : $this->title);
             }
         }
 

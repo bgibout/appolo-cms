@@ -17,6 +17,25 @@ use Illuminate\Support\Facades\Auth;
 class Offre
 {
     /**
+     * Options d'une fiche à cocher avec une formule : connues de la gestion, disponibles, avec un prix (pro HT pour un
+     * article vendu aux entreprises, sinon public).
+     *
+     * @return list<array{sku: string, titre: string, description: string, prix: string}>
+     */
+    public static function options(Produit $produit): array
+    {
+        $liste = [];
+        foreach ($produit->optionsListe() as $o) {
+            $offre = self::pour($produit, sku: $o['sku']);
+            if ($offre['connu'] && $offre['disponible'] && ($prix = $offre['prix_pro'] ?: $offre['prix'])) {
+                $liste[] = $o + ['prix' => $prix];
+            }
+        }
+
+        return $liste;
+    }
+
+    /**
      * @return array{connu: bool, sku: string, prix_ttc: ?string, prix: ?string, prix_pro: ?string, pro: bool, entreprises: bool, mention_pro: ?string, unitaire: ?string, abonnement: ?array<string, mixed>, disponible: bool, stock: string, sous_reserve: bool}
      */
     public static function pour(Produit $produit, ?ClientBoutique $client = null, ?string $sku = null): array

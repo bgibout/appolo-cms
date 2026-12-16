@@ -113,6 +113,7 @@ class Portable
             'conditionnement' => $produit->conditionnement,
             'unite' => $produit->unite,
             'formules' => array_values($produit->formules ?? []),
+            'options' => array_values($produit->options ?? []),
             'en_avant' => (bool) $produit->en_avant,
             'ordre' => (int) $produit->ordre,
             'status' => $produit->status,
