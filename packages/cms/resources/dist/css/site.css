@@ -848,6 +848,21 @@ a.ligne:hover h3, a.ligne:hover .bout { color: var(--brand-text); }
 .fiche-offre.formule h2 { margin: 0 0 2px; }
 .formule-points { margin: 6px 0 0; padding-left: 1.1em; font-size: 15px; line-height: 1.5; }
 .formule-points li + li { margin-top: 4px; }
+/* Formule : prix et bouton à gauche, points à droite quand la carte est assez large (requête de conteneur). */
+.fiche-offre.formule { container-type: inline-size; }
+.formule-g { display: grid; gap: 10px; align-content: start; }
+.formule-g p { margin: 0; }
+@container (min-width: 540px) {
+  .fiche-offre.formule.avec-points { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+  .fiche-offre.formule.avec-points > .formule-points { margin: 0; padding: 0 0 0 calc(24px + 1.1em); border-left: 1px solid var(--line); align-self: stretch; }
+}
+.fiche-formules-large { margin-top: clamp(40px, 6vw, 72px); }
+.fiche-formules-large > h2 { margin: 0 0 6px; }
+.fiche-formules-large .fiche-formules { margin-top: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.fiche-renvoi { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 24px 0 0; }
+.offre-produit.large { grid-template-columns: minmax(0, 1fr); }
+.offre-produit.large .offre-produit-photo { display: none; }
+.offre-produit.large .fiche-formules { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .fiche-unitaire, .fiche-entreprises { font-size: 14px; }
 .h-panier { display: inline-flex; align-items: center; gap: 7px; position: relative; padding: 8px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font: 600 15px/1 var(--f-body); }
 .h-panier:hover { background: var(--tint); }

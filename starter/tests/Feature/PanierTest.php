@@ -257,7 +257,7 @@ class PanierTest extends TestCase
 
         // Les deux formules côte à côte, prix HT du pack public, la formule inconnue de la gestion absente.
         $this->get('/boutique/ethylotests/borne')->assertOk()
-            ->assertSeeInOrder(['Abonnement', "49\u{00A0}€ HT", 'Étalonnage annuel inclus', 'Souscrire', 'Achat', "1\u{202F}399\u{00A0}€ HT", 'Réservé aux entreprises', 'value="BORNE-PACK"'], false)
+            ->assertSeeInOrder(['Choisir ma formule', 'Choisissez votre formule', 'Abonnement', "49\u{00A0}€ HT", 'Souscrire', 'Étalonnage annuel inclus', 'Achat', "1\u{202F}399\u{00A0}€ HT", 'Réservé aux entreprises', 'value="BORNE-PACK"'], false)
             ->assertDontSee('Inconnue')->assertSee('"brand":{"@type":"Brand","name":"ethylia"}', false);
 
         $this->post('/boutique/panier/ajouter', ['sku' => 'BORNE-PACK'])->assertRedirect('/boutique/panier');

@@ -36,8 +36,13 @@
                     @if (filled($produit->chapo))<p class="lede chapo">{{ \Appolo\Cms\Support\Texte::insecables($produit->chapo) }}</p>@endif
 
                     @php($formules = $produit->formulesListe())
-                    <span id="offre" class="ancre" aria-hidden="true"></span>
-                    @include('cms::boutique._formules')
+                    @if (count($formules) > 1)
+                        {{-- Plusieurs formules : elles passent sous la photo, sur toute la largeur ; ici, un renvoi. --}}
+                        <p class="fiche-renvoi"><a class="btn p" href="#offre">Choisir ma formule</a><span class="muted">{{ count($formules) }} formules : {{ collect($formules)->pluck('titre')->filter()->map(fn ($t) => mb_strtolower($t))->join(' ou ') }}</span></p>
+                    @else
+                        <span id="offre" class="ancre" aria-hidden="true"></span>
+                        @include('cms::boutique._formules')
+                    @endif
                     @include('cms::boutique._atouts', ['classe' => 'compact'])
 
                     @if (count($caracteristiques) || filled($produit->marque) || $produit->conditionnementLibelle())
@@ -50,6 +55,13 @@
                     <p class="fiche-ref muted"><small>Référence {{ $produit->sku }}</small></p>
                 </div>
             </div>
+            @if (count($formules) > 1)
+                <div class="fiche-formules-large">
+                    <span id="offre" class="ancre" aria-hidden="true"></span>
+                    <h2>Choisissez votre formule</h2>
+                    @include('cms::boutique._formules')
+                </div>
+            @endif
         </div>
     </section>
 
