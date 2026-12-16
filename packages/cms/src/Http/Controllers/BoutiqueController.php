@@ -6,6 +6,7 @@ use Appolo\Cms\Boutique\Offre;
 use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Produit;
 use Appolo\Cms\Models\ProduitCategorie;
+use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Support\Seo;
 use Illuminate\Support\Facades\URL;
@@ -41,7 +42,11 @@ class BoutiqueController
     public function categorie(string $categorie): Response
     {
         abort_unless(Produit::active(), 404);
-        $categorie = ProduitCategorie::query()->where('active', true)->where('slug', $categorie)->firstOrFail();
+        $trouvee = ProduitCategorie::query()->where('active', true)->where('slug', $categorie)->first();
+        if (! $trouvee) {
+            return Redirect::pour(request()) ?? abort(404);
+        }
+        $categorie = $trouvee;
         $titre = (string) Setting::get('boutique_titre');
 
         return response()->view('cms::boutique.categorie', [

@@ -18,13 +18,7 @@ class PageController
         $page = Page::published()->where('path', $path)->first();
 
         if (! $page) {
-            if ($redirect = Redirect::where('from_path', $path)->first()) {
-                $redirect->hit();
-                $query = $request->getQueryString();
-
-                return redirect()->to($redirect->to_path.($query ? '?'.$query : ''), $redirect->status_code);
-            }
-            abort(404);
+            return Redirect::pour($request) ?? abort(404);
         }
 
         return $this->render($page);

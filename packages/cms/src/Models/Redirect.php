@@ -3,6 +3,8 @@
 namespace Appolo\Cms\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /** Redirection d'une ancienne adresse du site (301 par défaut). Créée à la main ou au changement d'adresse d'une page. */
 class Redirect extends Model
@@ -29,6 +31,19 @@ class Redirect extends Model
                 $redirect->to_path = self::normalize($redirect->to_path);
             }
         });
+    }
+
+    /** Redirection enregistrée pour l'adresse demandée (page, catégorie ou fiche de la boutique disparue), sinon null. */
+    public static function pour(Request $request): ?RedirectResponse
+    {
+        $redirect = self::where('from_path', self::normalize($request->getPathInfo()))->first();
+        if (! $redirect) {
+            return null;
+        }
+        $redirect->hit();
+        $query = $request->getQueryString();
+
+        return redirect()->to($redirect->to_path.($query ? '?'.$query : ''), $redirect->status_code);
     }
 
     /** Ancienne adresse → nouvelle, sans chaîne : les redirections qui menaient à l'ancienne mènent désormais à la nouvelle. */

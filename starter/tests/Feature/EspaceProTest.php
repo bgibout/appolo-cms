@@ -13,6 +13,7 @@ use Appolo\Cms\Mail\Boutique\MotDePasse;
 use Appolo\Cms\Models\ClientBoutique;
 use Appolo\Cms\Models\Produit;
 use Appolo\Cms\Models\ProduitCategorie;
+use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Models\User;
 use Appolo\Cms\Support\AntiSpam;
@@ -254,6 +255,11 @@ class EspaceProTest extends TestCase
         $this->get('/boutique')->assertOk()->assertSee('Protéger mon verre')->assertDontSee('Présentoir de comptoir');
         $this->assertSame(['VERRE-1'], Produits::items(['nombre' => 9])->pluck('sku')->all());
         $this->get('/boutique/presentoirs/presentoir')->assertOk(); // la fiche reste joignable
+        // Ancienne catégorie retirée : la redirection enregistrée est suivie.
+        ProduitCategorie::create(['title' => 'Ancienne', 'slug' => 'ancienne', 'active' => false]);
+        Redirect::create(['from_path' => '/boutique/ancienne', 'to_path' => '/boutique']);
+        $this->get('/boutique/ancienne')->assertRedirect('/boutique');
+        $this->get('/boutique/inconnue')->assertNotFound();
         $this->get('/sitemap.xml')->assertDontSee('/boutique/presentoirs<', false);
 
         // Vitrine de la page de connexion : avantages et produits réservés aux pros.
