@@ -4,6 +4,8 @@
     @php($err = fn (string $champ) => $errors->first($champ))
     <x-espace-pro-cadre :titre="$titre">
         <p class="lede">Votre SIRET est vérifié dans le répertoire SIRENE. Nous validons ensuite votre compte et vous écrivons dès qu'il est ouvert.</p>
+        {{-- Formulaire à gauche ; à droite, ce que le compte apporte et les étapes, qui restent à l'écran pendant la saisie. --}}
+        <div class="ep-demande">
         <form class="f ep-form ep-large" method="post" action="{{ route('espace-pro.demander') }}" data-siret="{{ url('/espace-pro/siret') }}" novalidate>
             @csrf
             <input type="hidden" name="jeton" value="{{ \Appolo\Cms\Support\AntiSpam::jeton() }}">
@@ -32,6 +34,25 @@
             <button class="btn p" type="submit">Envoyer ma demande</button>
             <p class="w">Déjà un compte ? <a href="{{ route('espace-pro.connexion') }}">Se connecter</a></p>
         </form>
+        <aside class="ep-aparte">
+            @php($avantages = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) \Appolo\Cms\Models\Setting::get('espace_pro_avantages'))))))
+            @if (count($avantages))
+                <h2>Ce que vous obtenez</h2>
+                <ul class="ep-aparte-liste">
+                    @foreach ($avantages as $avantage)
+                        @php([$tAv, $xAv] = array_pad(array_map('trim', explode(':', $avantage, 2)), 2, null))
+                        <li><b>{{ $tAv }}</b>@if (filled($xAv))<span>{{ $xAv }}</span>@endif</li>
+                    @endforeach
+                </ul>
+            @endif
+            <h2>Comment ça se passe</h2>
+            <ol class="ep-etapes">
+                <li><b>Vous envoyez votre demande</b><span>Votre SIRET est contrôlé dans le répertoire SIRENE.</span></li>
+                <li><b>Nous validons votre compte</b><span>En général sous un jour ouvré, puis nous vous écrivons.</span></li>
+                <li><b>Vous commandez à vos prix</b><span>Connectez-vous : vos prix pros s'affichent sur tout le catalogue.</span></li>
+            </ol>
+        </aside>
+        </div>
         <script>
             // Préremplit la raison sociale d'après SIRENE ; sans script, le serveur vérifie le SIRET à l'envoi.
             (() => {

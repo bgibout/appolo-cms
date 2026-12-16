@@ -293,4 +293,11 @@ class EspaceProTest extends TestCase
         $this->assertStringContainsString('/boutique/proteger-mon-verre/capot', $html);
         $this->assertSame('', trim(view('cms::blocks.offre-produit', ['data' => ['produit' => 'INCONNU'], 'options' => []])->render()));
     }
+
+    public function test_demande_de_compte_avec_avantages_et_etapes(): void
+    {
+        Setting::put(['espace_pro_avantages' => 'Prix négociés : vos prix HT dès la connexion']);
+        $this->get('/espace-pro/demande')->assertOk()
+            ->assertSeeInOrder(['class="ep-demande"', 'Envoyer ma demande', 'Ce que vous obtenez', 'Prix négociés', 'Comment ça se passe', 'Nous validons votre compte'], false);
+    }
 }
