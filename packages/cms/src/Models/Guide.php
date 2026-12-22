@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Guide pratique publié dans /guides/{slug}. Rédigé en blocs (mêmes blocs que les pages), avec une catégorie,
+ * Guide pratique (ou actualité) publié dans /guides/{slug}, ou à l'adresse réglée pour la rubrique. Rédigé en blocs (mêmes blocs que les pages), avec une catégorie,
  * un chapô qui répond directement à la question du titre, une FAQ (balisée FAQPage) et la publication programmée.
  */
 class Guide extends Model
@@ -67,7 +67,27 @@ class Guide extends Model
 
     public function path(): string
     {
-        return '/guides/'.$this->slug;
+        return self::racine().'/'.$this->slug;
+    }
+
+    /** Adresse de la rubrique (Configuration › Rubriques › Guides), « /guides » par défaut. */
+    public static function racine(): string
+    {
+        $chemin = trim((string) Setting::get('guides_chemin'), '/');
+
+        return '/'.(preg_match('/^[a-z0-9-]+$/', $chemin) ? $chemin : 'guides');
+    }
+
+    /** Nom de la rubrique, dans le fil d'Ariane et les liens. */
+    public static function rubrique(): string
+    {
+        return (string) (Setting::get('guides_nom') ?: 'Guides');
+    }
+
+    /** « Tous les guides », ou « Tout voir : Actualités » quand la rubrique porte un autre nom (ni genre ni accord à deviner). */
+    public static function toutVoir(): string
+    {
+        return self::rubrique() === 'Guides' ? 'Tous les guides' : 'Tout voir : '.self::rubrique();
     }
 
     public function url(): string
@@ -100,6 +120,23 @@ class Guide extends Model
     public function visibleBlocks(): array
     {
         return Page::filterVisible($this->blocks ?? []);
+    }
+
+    /** Premier paragraphe de texte de l'article, pour la carte d'un article sans chapô. */
+    public function debut(): string
+    {
+        foreach ($this->blocks ?? [] as $bloc) {
+            if (($bloc['type'] ?? null) === 'texte' && preg_match_all('#<p\b[^>]*>(.*?)</p>#s', (string) ($bloc['data']['contenu'] ?? ''), $trouves)) {
+                foreach ($trouves[1] as $paragraphe) {
+                    $texte = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($paragraphe), ENT_QUOTES | ENT_HTML5)));
+                    if (mb_strlen($texte) > 60) {
+                        return $texte;
+                    }
+                }
+            }
+        }
+
+        return '';
     }
 
     /** Durée de lecture estimée, à 220 mots par minute. */

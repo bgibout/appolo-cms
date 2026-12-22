@@ -56,6 +56,12 @@ class Setting extends Model
         'offre_description' => null,
         // Guides : catégories, auteur par défaut, titre de la rubrique, appel à l'action sous chaque guide.
         'guides_titre' => 'Guides',
+        // Nom de la rubrique (fil d'Ariane, liens) et adresse : « actualites » donne /actualites et /actualites/{article}.
+        'guides_nom' => 'Guides',
+        'guides_chemin' => 'guides',
+        // Avertissement montré à l'arrivée sur le site, une fois par visite (vide : rien), et texte de son bouton.
+        'avertissement_texte' => null,
+        'avertissement_bouton' => 'J\'ai compris',
         'guides_intro' => null,
         'guides_categories' => [['cle' => 'conseils', 'libelle' => 'Conseils']],
         'guides_auteur' => null,

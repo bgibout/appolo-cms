@@ -32,8 +32,8 @@ class DemandeController
         // Structure réglée dans le bloc, relue dans la page (jamais dans ce que le navigateur envoie).
         $bloc = $this->bloc($request);
         $contact = $type === 'contact';
-        $telRequis = (bool) ($bloc['telephone_obligatoire'] ?? $type === 'demo');
-        $socRequise = (bool) ($bloc['societe_obligatoire'] ?? ! $contact);
+        $telRequis = empty($bloc['sans_telephone']) && ($bloc['telephone_obligatoire'] ?? $type === 'demo');
+        $socRequise = empty($bloc['sans_societe']) && ($bloc['societe_obligatoire'] ?? ! $contact);
         $data = $request->validate([
             'prenom' => ['required', 'string', 'max:80'],
             'nom' => ['required', 'string', 'max:80'],

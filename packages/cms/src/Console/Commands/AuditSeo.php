@@ -29,11 +29,11 @@ class AuditSeo extends Command
     public function handle(Kernel $kernel): int
     {
         $paths = Page::published()->orderBy('path')->get()->reject(fn (Page $p) => $p->seo('noindex'))->pluck('path')
-            ->merge(Guide::published()->exists() ? ['/guides'] : [])
+            ->merge(Guide::published()->exists() ? [Guide::racine()] : [])
             ->merge(Guide::published()->get()->reject(fn (Guide $g) => $g->seo('noindex'))->map->path())
             ->merge(Realisation::active() && Realisation::published()->exists() ? ['/realisations'] : [])
             ->merge(Realisation::active() ? Realisation::published()->get()->reject(fn (Realisation $r) => $r->seo('noindex'))->map->path() : [])
-            ->values();
+            ->unique()->values();
 
         $errors = $warnings = [];
         $titles = $descriptions = [];

@@ -27,7 +27,10 @@ class SitemapController
 
         $guides = Guide::published()->latest('published_at')->get()->reject(fn (Guide $g) => $g->seo('noindex'));
         if ($guides->isNotEmpty()) {
-            $urls->push(['loc' => url('/guides'), 'lastmod' => $guides->max('updated_at')]);
+            // Une page du site peut porter la rubrique : elle est déjà dans la liste.
+            if (! $urls->contains('loc', url(Guide::racine()))) {
+                $urls->push(['loc' => url(Guide::racine()), 'lastmod' => $guides->max('updated_at')]);
+            }
             $urls = $urls->merge($guides->map(fn (Guide $g) => ['loc' => $g->url(), 'lastmod' => $g->updated_at]));
         }
 

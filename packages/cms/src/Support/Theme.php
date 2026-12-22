@@ -44,6 +44,7 @@ class Theme
         'geist-mono' => ['nom' => 'Geist Mono', 'repli' => 'ui-monospace, Menlo, monospace', 'graisses' => '100 900'],
         'jetbrains-mono' => ['nom' => 'JetBrains Mono', 'repli' => 'ui-monospace, Menlo, monospace', 'graisses' => '100 800'],
         'plus-jakarta-sans' => ['nom' => 'Plus Jakarta Sans', 'repli' => 'system-ui, -apple-system, "Segoe UI", sans-serif', 'graisses' => '200 800'],
+        'open-sans' => ['nom' => 'Open Sans', 'repli' => '"Helvetica Neue", Arial, sans-serif', 'graisses' => '300 800'],
         'caveat' => ['nom' => 'Caveat', 'repli' => '"Segoe Print", "Bradley Hand", cursive', 'graisses' => '400 700'],
         'systeme' => ['nom' => null, 'repli' => 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', 'graisses' => null],
     ];
@@ -69,9 +70,10 @@ class Theme
 
     /**
      * Allure générale : affirmée (titres très gras, grands boutons), sobre (dessin d'origine des sites IrisPlay) ou dessinée
-     * (mots clés soulignés d'un trait à la main, surtitres manuscrits, bandes de couleur en panneaux arrondis, cartes ombrées).
+     * (mots clés soulignés d'un trait à la main, surtitres manuscrits, bandes de couleur en panneaux arrondis, cartes ombrées),
+     * ou à bandeaux (titres semi-gras, bandeaux photo voilés sur toute la largeur, boutons à trait, visuels à angles droits).
      */
-    public const ALLURES = ['affirmee' => 'Affirmée', 'sobre' => 'Sobre', 'dessinee' => 'Dessinée'];
+    public const ALLURES = ['affirmee' => 'Affirmée', 'sobre' => 'Sobre', 'dessinee' => 'Dessinée', 'bandeaux' => 'Bandeaux photo'];
 
     public const MODES = ['auto' => 'Selon l\'appareil (clair ou sombre)', 'clair' => 'Toujours clair', 'sombre' => 'Toujours sombre'];
 
@@ -173,6 +175,25 @@ class Theme
             'police_titres' => 'plus-jakarta-sans', 'police_texte' => 'plus-jakarta-sans', 'police_etiquettes' => 'caveat',
             'rayon' => 'rond', 'boutons' => 'pilule', 'graisse_boutons' => 700, 'taille_texte' => 17, 'allure' => 'dessinee',
         ],
+        'ecoeco' => [
+            'label' => 'Rose et marine, bandeaux photo (d\'après Ecoeco)',
+            'clair' => [
+                'bg' => '#ffffff', 'tint' => '#f9f9f9', 'ink' => '#333333', 'muted' => '#5f5f5f', 'line' => '#e3e3e8', 'titres' => '#1f2f56',
+                'brand' => '#ee4695', 'brand-ink' => '#ffffff', 'brand-soft' => '#fde6f0', 'brand-text' => '#d42a7b',
+                'accent' => '#ee4695', 'accent-ink' => '#ffffff', 'accent-text' => '#d42a7b', 'accent-soft' => '#fde6f0',
+                'deep' => '#1f2f56', 'deep-ink' => '#ffffff', 'deep-muted' => '#dfe3ee', 'bezel' => '#1f2f56',
+                'ok' => '#15803d', 'warn' => '#b45309', 'no' => '#b91c1c', 'shadow' => '0 0 25px rgba(0, 0, 0, .2)',
+            ],
+            'sombre' => [
+                'bg' => '#121a30', 'tint' => '#18223e', 'ink' => '#e8ebf4', 'muted' => '#b3bad0', 'line' => '#2d3a60', 'titres' => '#ffffff',
+                'brand' => '#ee4695', 'brand-ink' => '#ffffff', 'brand-soft' => '#4a1c35', 'brand-text' => '#ff85bb',
+                'accent' => '#ee4695', 'accent-ink' => '#ffffff', 'accent-text' => '#ff85bb', 'accent-soft' => '#4a1c35',
+                'deep' => '#0d1529', 'deep-ink' => '#ffffff', 'deep-muted' => '#c3c9db', 'bezel' => '#000000',
+                'ok' => '#4ade80', 'warn' => '#fbbf24', 'no' => '#f87171', 'shadow' => self::OMBRE_SOMBRE,
+            ],
+            'police_titres' => 'open-sans', 'police_texte' => 'open-sans', 'police_etiquettes' => 'open-sans',
+            'rayon' => 'net', 'boutons' => 'pilule', 'graisse_boutons' => 400, 'taille_texte' => 16, 'allure' => 'bandeaux',
+        ],
     ];
 
     /** Réglages du thème, complétés par le préréglage choisi. */
@@ -241,7 +262,7 @@ class Theme
         };
     }
 
-    /** Classe de la balise <html> selon l'allure (« allure-sobre », « allure-dessinee »), vide pour l'allure par défaut. */
+    /** Classe de la balise <html> selon l'allure (« allure-sobre », « allure-dessinee », « allure-bandeaux »), vide pour l'allure par défaut. */
     public static function classe(?array $theme = null): string
     {
         $theme ??= self::current();
@@ -249,6 +270,7 @@ class Theme
         return match ($theme['allure'] ?? 'affirmee') {
             'sobre' => 'allure-sobre',
             'dessinee' => 'allure-dessinee',
+            'bandeaux' => 'allure-bandeaux',
             default => '',
         };
     }

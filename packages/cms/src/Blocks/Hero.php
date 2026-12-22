@@ -18,7 +18,7 @@ use Filament\Forms\Components\Toggle;
  */
 class Hero extends Block
 {
-    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)', 'pastilles' => 'Photo avec des pastilles sur son bord (étapes d\'un parcours)', 'mosaique' => 'Mosaïque de captures (logiciels, sites clients…)', 'duo' => 'Deux photos qui se chevauchent, annotées à la main'];
+    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)', 'pastilles' => 'Photo avec des pastilles sur son bord (étapes d\'un parcours)', 'mosaique' => 'Mosaïque de captures (logiciels, sites clients…)', 'duo' => 'Deux photos qui se chevauchent, annotées à la main', 'moitie' => 'Photo sur la moitié droite, bord à bord'];
 
     public const CADRES = ['navigateur' => 'Fenêtre de navigateur', 'ecran' => 'Écran sur pied'];
 
@@ -47,7 +47,7 @@ class Hero extends Block
 
         $large = $visuel === 'aucun' && Setting::get('pages_entete') === 'large';
 
-        return trim('hero '.($visuel === 'aucun' ? 'sans-visuel' : '').($large ? ' entete-large' : '').' '.match ($data['mise_en_page'] ?? 'texte-gauche') {
+        return trim('hero '.($visuel === 'aucun' ? 'sans-visuel' : '').($large ? ' entete-large' : '').($visuel === 'moitie' ? 'photo-moitie' : '').' '.match ($data['mise_en_page'] ?? 'texte-gauche') {
             'texte-droite' => 'visuel-gauche',
             'centre' => 'centre',
             default => '',
@@ -71,7 +71,7 @@ class Hero extends Block
                 Fields::screenFormat()->visible(fn ($get) => $get('visuel') === 'ecran'),
             ]),
             Fields::row([
-                Fields::media('media', 'Image ou capture')->visible(fn ($get) => in_array($get('visuel'), ['image', 'ecran', 'diffusion', 'telephones', 'pastilles', 'duo'], true)),
+                Fields::media('media', 'Image ou capture')->visible(fn ($get) => in_array($get('visuel'), ['image', 'ecran', 'diffusion', 'telephones', 'pastilles', 'duo', 'moitie'], true)),
                 Fields::media('second_media', 'Second téléphone (facultatif)')->label(fn ($get) => $get('visuel') === 'duo' ? 'Seconde photo (devant, en bas à gauche)' : 'Second téléphone (facultatif)')->visible(fn ($get) => in_array($get('visuel'), ['telephones', 'duo'], true)),
                 TextInput::make('annotation')->label('Annotation manuscrite sur les photos')->maxLength(60)->placeholder('Quelques secondes, sans personnel')->visible(fn ($get) => $get('visuel') === 'duo'),
                 TextInput::make('legende_ecran')->label('Légende sous l\'écran')->maxLength(60)->placeholder('Vitrine centre-ville')->visible(fn ($get) => in_array($get('visuel'), ['ecran', 'diffusion'], true)),
@@ -158,6 +158,7 @@ class Hero extends Block
             ['surtitre' => 'Démonstration', 'titre' => 'Un titre centré, sans visuel.', 'texte' => 'Mise en page « centré ».', 'visuel' => 'aucun', 'mise_en_page' => 'centre',
                 'boutons' => [['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']], 'preuves' => ['Sans engagement', 'Hébergé en France']],
             ['surtitre' => 'Bars, discothèques', 'titre' => 'Vos clients repartent en sécurité.', 'emphase' => 'Vous, en règle.', 'texte' => 'Deux photos qui se chevauchent.', 'visuel' => 'duo', 'media' => null, 'second_media' => null, 'annotation' => 'Quelques secondes, sans personnel', 'options' => ['fond' => 'sombre']],
+            ['titre' => 'Une solution *pour les particuliers*', 'texte' => 'Photo bord à bord, sur la moitié droite de l\'écran.', 'visuel' => 'moitie', 'media' => null, 'options' => ['fond' => 'sombre']],
         ];
     }
 }

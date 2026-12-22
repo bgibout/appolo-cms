@@ -29,7 +29,7 @@ class Fields
         'mobile' => 'Mobile', 'code' => 'Code', 'cadeau' => 'Cadeau', 'megaphone' => 'Communication',
         'verre' => 'Verre', 'souffle' => 'Souffle', 'pouce' => 'Pouce levé', 'musique' => 'Musique', 'ballon' => 'Ballon',
         'mairie' => 'Mairie', 'voiture' => 'Voiture', 'balance' => 'Balance', 'coeur' => 'Cœur', 'message' => 'Message',
-        'outil' => 'Outil', 'etiquette' => 'Étiquette de prix',
+        'outil' => 'Outil', 'etiquette' => 'Étiquette de prix', 'graine' => 'Graine', 'pot' => 'Pot de fleurs', 'plante' => 'Plante', 'arbre' => 'Arbre',
     ];
 
     /** Options communes à tous les blocs, rangées sous « options » dans les données du bloc. */
@@ -39,6 +39,8 @@ class Fields
             Select::make('fond')->label('Fond')->options(['clair' => 'Clair', 'teinte' => 'Teinté', 'sombre' => 'Sombre', 'bleu' => 'Couleur principale'])->default('clair')->selectablePlaceholder(false),
             Select::make('espacement')->label('Espacement')->options(['compact' => 'Compact', 'normal' => 'Normal', 'large' => 'Large'])->default('normal')->selectablePlaceholder(false),
             TextInput::make('ancre')->label('Ancre')->prefix('#')->maxLength(60)->rule('regex:/^[a-z0-9-]*$/')->helperText('Pour un lien vers ce bloc.'),
+            self::media('fond_media', 'Photo de fond')->columnSpan(2)->live()->helperText('Derrière le bloc, sur toute la largeur, sous un voile à la couleur du fond choisi.'),
+            TextInput::make('voile')->label('Voile (%)')->numeric()->minValue(0)->maxValue(100)->default(80)->helperText('100 : la photo ne se voit plus.')->visible(fn ($get) => filled($get('fond_media'))),
             Toggle::make('titre_centre')->label('Titre de section centré'),
             Toggle::make('masque')->label('Masquer ce bloc')->helperText('Il reste dans la page, sans s\'afficher.'),
             DatePicker::make('visible_du')->label('Afficher à partir du')->native(false)->displayFormat('d/m/Y'),

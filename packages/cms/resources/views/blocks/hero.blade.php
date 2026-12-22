@@ -83,6 +83,9 @@
                             @endif
                         </div>
                         @break
+                    @case('moitie')
+                        <x-media class="moitie" :id="$data['media'] ?? null" sizes="60vw" eager />
+                        @break
                     @case('duo')
                         {{-- Deux photos : la première en haut à droite, la seconde devant en bas à gauche, une annotation manuscrite. --}}
                         <div class="duo">

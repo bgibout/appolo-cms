@@ -70,7 +70,7 @@ class GuideResource extends Resource
                                 }
                             })->helperText('La question à laquelle le guide répond, dans les mots du lecteur.'),
                         Select::make('categorie')->label('Catégorie')->options(Guide::categories())->required(),
-                        TextInput::make('slug')->label('Adresse')->prefix('/guides/')->required()->maxLength(120)
+                        TextInput::make('slug')->label('Adresse')->prefix(fn () => Guide::racine().'/')->required()->maxLength(120)
                             ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true)
                             ->helperText('Minuscules et tirets. À ne plus changer une fois le guide en ligne.'),
                         TextInput::make('author')->label('Auteur')->maxLength(120)->placeholder(Guide::defaultAuthor()),

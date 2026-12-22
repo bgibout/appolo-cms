@@ -1,6 +1,10 @@
 {{-- Icône au trait du site (24 × 24, couleur du texte). Liste des noms : Appolo\Cms\Blocks\Fields::ICONS. --}}
 @props(['nom' => null])
 @php($paths = [
+    'graine' => '<path d="M12 21v-9"/><path d="M12 12C12 8 9 5.5 4.5 5.5 4.5 9.5 7.5 12 12 12z"/><path d="M12 14c0-3 2.5-5 7-5 0 3.5-3 5-7 5z"/>',
+    'pot' => '<path d="M6 14h12l-1.5 7h-9z"/><path d="M12 14V8"/><path d="M12 9c0-3-2-5-5-5 0 3 2 5 5 5zM12 11c0-2.5 2-4 5-4 0 2.5-2 4-5 4z"/>',
+    'plante' => '<path d="M12 21V6"/><path d="M12 8c0-3 1.5-5 4-6 .5 3-1 5.5-4 6zM12 12c0-3-2.5-5-6-5 0 3 2.5 5 6 5zM12 15c0-3 2.5-5 6-5 0 3-2.5 5-6 5zM12 19c0-2.5-2-4-5-4 0 2.5 2 4 5 4z"/>',
+    'arbre' => '<path d="M12 22V11M12 16l3-3M12 14l-2.5-2.5"/><path d="M8 18a5 5 0 0 1-3-9 4.5 4.5 0 0 1 4-5.5 4.5 4.5 0 0 1 7 .5A4.5 4.5 0 0 1 19 9a5 5 0 0 1-3 9z"/>',
     'ecran' => '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     'tv' => '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="m8 2 4 4 4-4"/>',
     'image' => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',

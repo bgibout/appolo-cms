@@ -37,7 +37,7 @@ class Texte extends Block
             ]),
             Select::make('ton')->label('Ton de l\'encadré')->options(self::TONS)->default('info')->selectablePlaceholder(false)
                 ->visible(fn ($get) => $get('style') === 'encadre'),
-            RichEditor::make('contenu')->label('Contenu')->required()
+            RichEditor::make('contenu')->label('Contenu')->required(fn ($get) => blank($get('titre')))
                 ->toolbarButtons([['h2', 'h3', 'bold', 'italic', 'link'], ['bulletList', 'orderedList', 'blockquote', 'table'], ['undo', 'redo']]),
         ];
     }

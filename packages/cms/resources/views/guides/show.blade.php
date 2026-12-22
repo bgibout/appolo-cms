@@ -18,7 +18,7 @@
     <div @class(['article' => ! $colonne, 'avec-encadre' => $encadre])>
     <section class="sec esp-compact guide-head">
         <div class="in">
-            <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><a href="/guides">Guides</a><span aria-hidden="true">›</span><a href="/guides?categorie={{ $guide->categorie }}">{{ $guide->categorieLabel() }}</a></nav>
+            <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">›</span><a href="{{ \Appolo\Cms\Models\Guide::racine() }}">{{ \Appolo\Cms\Models\Guide::rubrique() }}</a><span aria-hidden="true">›</span><a href="{{ \Appolo\Cms\Models\Guide::racine() }}?categorie={{ $guide->categorie }}">{{ $guide->categorieLabel() }}</a></nav>
             <div @class(['guide-titre' => ! $colonne, 'prose' => $colonne])>
                 <p class="eyebrow">{{ $guide->categorieLabel() }}</p>
                 <h1>{{ \Appolo\Cms\Support\Texte::insecables($guide->title) }}</h1>

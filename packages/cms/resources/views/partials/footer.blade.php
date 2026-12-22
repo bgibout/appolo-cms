@@ -15,7 +15,7 @@
             @if (count($items))
                 <nav aria-label="{{ $menu->name }}">
                     <h2>{{ $menu->name }}</h2>
-                    <ul>@foreach ($items as $item)<li><a href="{{ $item['url'] }}" @if ($item['nouvel_onglet']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a></li>@endforeach</ul>
+                    <ul>@foreach ($items as $item)<li><a @class(['btn p' => $item['bouton']]) href="{{ $item['url'] }}" @if ($item['nouvel_onglet']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a></li>@endforeach</ul>
                 </nav>
             @endif
         @endforeach
