@@ -174,6 +174,7 @@ class BlocsThemeTest extends TestCase
     {
         $parent = $this->page([], ['title' => 'Contrôles', 'slug' => 'controles']);
         Page::create(['title' => 'Extincteurs', 'slug' => 'extincteurs', 'parent_id' => $parent->id, 'status' => 'publiee', 'blocks' => [], 'seo' => ['description' => 'Vérification annuelle.']]);
+        Page::create(['title' => 'Électricité', 'slug' => 'electricite', 'parent_id' => $parent->id, 'status' => 'publiee', 'blocks' => [], 'seo' => ['description' => 'Description pour Google.', 'resume' => 'Résumé court.']]);
         Page::create(['title' => 'Brouillon caché', 'slug' => 'cache', 'parent_id' => $parent->id, 'status' => 'brouillon', 'blocks' => []]);
 
         $this->page([
@@ -191,8 +192,18 @@ class BlocsThemeTest extends TestCase
             ->assertSee('aria-label="Fil d\'Ariane"', false)->assertSee('<span class="etiq">Début 2027</span>', false)
             ->assertSee('class="tbl-prix"', false)->assertSee('Habilitations')
             ->assertSee('<b>Extincteurs</b><span>Vérification annuelle.</span>', false)->assertDontSee('Brouillon caché')
+            ->assertSee('<b>Électricité</b><span>Résumé court.</span>', false)->assertDontSee('Description pour Google.')
             ->assertSee('prose c encadre ton-attention', false)
             ->assertSee('<div class="cta-seul">', false);
+    }
+
+    public function test_captures_agrandies_au_clic_en_option(): void
+    {
+        $this->page([], ['title' => 'Captures', 'slug' => 'captures']);
+        $this->get('/captures')->assertOk()->assertDontSee("d.className = 'agrandi'", false);
+
+        Setting::put(['captures_agrandir' => true]);
+        $this->get('/captures')->assertOk()->assertSee("d.className = 'agrandi'", false);
     }
 
     public function test_hero_mosaique_de_captures_etiquetees(): void

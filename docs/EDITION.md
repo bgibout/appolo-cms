@@ -19,7 +19,7 @@ Un compte créé avec `php artisan make:filament-user` est administrateur. Les a
 - **Dupliquer** : copie en brouillon, pour partir d'une page existante (une page secteur, par exemple).
 - **Changer l'adresse** crée une redirection 301 de l'ancienne adresse, et des adresses des sous-pages, sans chaîne de redirections.
 - **Révisions** : les 20 dernières versions, sous le formulaire ; « Restaurer » reprend une version (la version actuelle reste dans l'historique).
-- **Référencement** : titre pour Google (60 caractères), description (155), image de partage, adresse canonique, noindex.
+- **Référencement** : titre pour Google (60 caractères), description (155), résumé court (cartes du bloc « Liens vers des pages »), image de partage, adresse canonique, noindex.
 - Une seule page d'accueil (adresse `/`) : en cocher une autre fait passer l'ancienne à `/accueil-precedent`.
 
 ### Aperçu en direct
@@ -44,7 +44,7 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 | Grille de cartes | Styles icônes en mosaïque, cartes, étapes numérotées ou profils (qui, question, texte) ; 2, 3 ou 4 colonnes ; étiquette, mention, lien ; visuel, boutons et liens en pastilles sous la grille |
 | Capture annotée | Capture de l'appli avec repères numérotés (positions en %) |
 | Mur d'écrans | 2 à 6 slides dans des cadres d'écran, paysage ou portrait |
-| Liens vers des pages | Pages choisies ou sous-pages d'une page, plus des liens libres ; cartes avec visuel (image de partage), cartes avec résumé (description SEO) ou pastilles |
+| Liens vers des pages | Pages choisies ou sous-pages d'une page, plus des liens libres ; cartes avec visuel (image de partage), cartes avec résumé (résumé court de la page, sinon description SEO) ou pastilles |
 | Chiffres clés | 2 à 4 chiffres avec source |
 | Grille tarifaire | Offres avec accroche, prix HT ou « Sur devis », liste, bouton, mise en avant, note sous la grille |
 | Options et modules | Lignes avec prix ou « Sur devis » |
@@ -175,3 +175,7 @@ Pour essayer un préréglage sans l'enregistrer, une personne connectée à l'ad
 Admin › Configuration › **Modules** : fonctions à activer selon le site. **Réalisations** (portfolio) et **Diagnostic offert** (bloc « Diagnostic offert » : score, trois priorités, rapport par e-mail, demande dans Gestion). Un module désactivé disparaît du site (adresses en 404, bloc vide) et de l'éditeur ; ses contenus et réglages sont gardés. Le diagnostic se règle sur la même page une fois activé : clé PageSpeed Insights (bouton « Tester la clé PageSpeed »), délai de rappel annoncé, diagnostics par e-mail et par jour. Un paquet de site qui emploie un module l'active à l'import.
 
 Admin › Configuration › **Formulaires et liaisons** : adresse et secret d'APPOLO Gestion (Gestion › Réglages › Prospects), source affichée dans Gestion, destinataires des demandes par e-mail. Les secrets ne sont jamais réaffichés : laisser le champ vide garde la valeur enregistrée, une case l'efface. Ces liaisons sont propres à chaque installation et ne partent jamais dans un paquet de site.
+
+## Captures agrandies au clic
+
+Configuration › Apparence › « Agrandir les captures au clic » : chaque capture d'écran s'ouvre en grand (clic, ou Entrée au clavier). Désactivé par défaut.

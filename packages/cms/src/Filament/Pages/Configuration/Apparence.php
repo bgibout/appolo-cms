@@ -62,6 +62,8 @@ class Apparence extends PageDeReglages
                     Fieldset::make('Couleurs en thème sombre')->statePath('sombre')->columns(4)->columnSpanFull()->schema(self::colorFields('sombre')),
                 ]),
             Section::make('Pages')->schema([
+                Toggle::make('captures_agrandir')->label('Agrandir les captures au clic')
+                    ->helperText('Un clic sur une capture d\'écran l\'ouvre en grand ; Échap ou un clic à côté la ferme.'),
                 Toggle::make('entete_sombre')->label('En-tête sur fond sombre')
                     ->helperText('Couleurs du pied de page (fond « profond ») et logo négatif s\'il est déposé.'),
                 Select::make('pages_entete')->label('En-tête des pages sans visuel')->selectablePlaceholder(false)->default('colonne')

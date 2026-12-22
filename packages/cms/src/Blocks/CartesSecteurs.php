@@ -43,7 +43,7 @@ class CartesSecteurs extends Block
                 ->options(fn () => Page::query()->orderBy('path')->pluck('path', 'id')->all())
                 ->required(fn ($get) => $get('source') === 'enfants')->visible(fn ($get) => $get('source') === 'enfants'),
             Fields::pages('pages', 'Pages')->required(fn ($get) => $get('source') !== 'enfants' && blank($get('autres')))->visible(fn ($get) => $get('source') !== 'enfants')
-                ->helperText('Le visuel et l\'accroche viennent de l\'image de partage et de la description SEO de chaque page.'),
+                ->helperText('Le visuel et l\'accroche viennent de l\'image de partage et du résumé court de chaque page (Référencement), à défaut de sa description.'),
             Repeater::make('autres')->label('Autres liens, à la suite')->columns(2)->defaultItems(0)->reorderable()->addActionLabel('Ajouter un lien')
                 ->schema([TextInput::make('libelle')->label('Libellé')->required()->maxLength(60), Fields::link()->required()]),
             Fields::row([Fields::media('media', 'Visuel sous les liens'), TextInput::make('legende')->label('Légende')->maxLength(160)]),
@@ -73,7 +73,7 @@ class CartesSecteurs extends Block
             $ids = array_map('intval', $data['pages'] ?? []);
             $pages = Page::published()->whereIn('id', $ids)->get()->sortBy(fn (Page $p) => array_search($p->id, $ids, true))->values();
         }
-        $items = $pages->map(fn (Page $p) => ['label' => $p->title, 'url' => $p->path, 'resume' => $p->seo('description'), 'page' => $p])->all();
+        $items = $pages->map(fn (Page $p) => ['label' => $p->title, 'url' => $p->path, 'resume' => $p->seo('resume') ?: $p->seo('description'), 'page' => $p])->all();
         foreach ($data['autres'] ?? [] as $l) {
             if (filled($l['libelle'] ?? null) && filled($l['lien'] ?? null)) {
                 $items[] = ['label' => (string) $l['libelle'], 'url' => (string) $l['lien'], 'resume' => null, 'page' => null];

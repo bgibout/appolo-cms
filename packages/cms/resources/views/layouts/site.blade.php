@@ -121,5 +121,30 @@
     })();
 </script>
 @endif
+@if (\Appolo\Cms\Models\Setting::get('captures_agrandir'))
+<script>
+    // Captures agrandies au clic ou au clavier (Configuration › Apparence) : taille réelle, défilables sur mobile.
+    (() => {
+        const captures = [...document.querySelectorAll('main img.shot')].filter((i) => !i.closest('a'));
+        if (!captures.length || !window.HTMLDialogElement) return;
+        const d = document.createElement('dialog');
+        d.className = 'agrandi';
+        d.setAttribute('aria-label', 'Capture agrandie');
+        d.innerHTML = '<button type="button" class="btn s">Fermer</button><div><img alt=""></div>';
+        document.body.append(d);
+        const img = d.querySelector('img');
+        d.addEventListener('click', (e) => { if (e.target !== img) d.close(); });
+        for (const c of captures) {
+            c.tabIndex = 0;
+            c.setAttribute('role', 'button');
+            c.setAttribute('aria-label', 'Agrandir : ' + c.alt);
+            c.classList.add('agrandissable');
+            const ouvrir = () => { img.src = c.src; img.alt = c.alt; d.showModal(); };
+            c.addEventListener('click', ouvrir);
+            c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); } });
+        }
+    })();
+</script>
+@endif
 </body>
 </html>

@@ -114,7 +114,9 @@ class PageResource extends Resource
                             ->helperText(fn (?string $state) => Longueur::conseil($state, 60, 'du titre').' Vide : titre de la page suivi de « · '.Setting::siteName().' ».'),
                         TextInput::make('canonical')->label('Adresse canonique')->url()->maxLength(255)->helperText('Seulement si le contenu existe à une autre adresse.'),
                         Textarea::make('description')->label('Description pour Google')->maxLength(320)->rows(2)->live(debounce: 400)->columnSpanFull()
-                            ->helperText(fn (?string $state) => Longueur::conseil($state, 155, 'de la description').' Reprise aussi par le bloc « Liens vers des pages ».'),
+                            ->helperText(fn (?string $state) => Longueur::conseil($state, 155, 'de la description').' Reprise aussi par le bloc « Liens vers des pages », sauf résumé court.'),
+                        TextInput::make('resume')->label('Résumé court')->maxLength(200)->columnSpanFull()
+                            ->helperText('Texte de la carte de cette page dans le bloc « Liens vers des pages ». Vide : la description ci-dessus.'),
                         Fields::media('image_media', 'Image de partage (1200 × 630)'),
                         Toggle::make('noindex')->label('Ne pas indexer cette page')->inline(false),
                     ]),

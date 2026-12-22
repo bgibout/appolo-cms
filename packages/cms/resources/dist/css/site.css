@@ -441,6 +441,7 @@ form.f { border: 1px solid var(--line); border-radius: 18px; padding: 28px; disp
 .f-err { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--no); color: var(--no); font-size: 14px; }
 fieldset.choix { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
 fieldset.choix legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 6px; width: 100%; }
+fieldset.choix input { width: auto; flex: none; margin: 0; }
 fieldset.choix label { display: flex; gap: 8px; align-items: center; font-size: 14.5px; }
 .consent a { color: inherit; text-decoration: underline; }
 .piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -1498,3 +1499,11 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .site-h.sombre, .allure-dessinee .site-h.sombre { --bg: var(--deep); --ink: var(--deep-ink); --titres: var(--deep-ink); --muted: var(--deep-muted); --tint: color-mix(in srgb, var(--deep-ink) 10%, transparent); --line: color-mix(in srgb, var(--deep-ink) 18%, transparent); --brand-text: var(--brand-soft); background: var(--deep); color: var(--deep-ink); border-bottom-color: transparent; }
 .allure-dessinee .site-h.sombre .h-act .btn.p { background: var(--brand); color: var(--brand-ink); }
 .site-h.sombre .nav > li > a[aria-current], .site-h.sombre .nav > .on > a { color: var(--brand-soft); }
+
+/* Captures agrandies au clic (réglage captures_agrandir). */
+.agrandissable { cursor: zoom-in; }
+.agrandi { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 94vh; overflow: visible; }
+.agrandi::backdrop { background: rgb(0 0 0 / .8); }
+.agrandi > div { overflow: auto; max-height: calc(94vh - 60px); border-radius: var(--r); cursor: zoom-out; }
+.agrandi img { display: block; max-width: none; width: max(100%, 760px); height: auto; }
+.agrandi .btn { display: flex; margin: 0 0 10px auto; background: var(--bg); color: var(--ink); }
