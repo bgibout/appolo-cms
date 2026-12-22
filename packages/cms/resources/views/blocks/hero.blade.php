@@ -2,7 +2,7 @@
 <div class="in">
     <div class="grid">
         <div>
-            @if (in_array($visuel, ['aucun', 'scene'], true) && ! empty($data['ariane']) && $page)
+            @if (in_array($visuel, ['aucun', 'scene', 'image'], true) && ! empty($data['ariane']) && $page)
                 <nav class="crumbs" aria-label="Fil d'Ariane">
                     @foreach (\Appolo\Cms\Support\Seo::pageTrail($page) as [$label, $url])
                         @if (! $loop->last)<a href="{{ url($url) }}">{{ $label }}</a> <span aria-hidden="true">›</span> @else<span aria-current="page">{{ $label }}</span>@endif
@@ -127,10 +127,14 @@
                         <div class="screen media-video"><x-media :id="$data['video_media'] ?? null" /></div>
                         @break
                     @default
-                        <figure><x-media class="plain" :id="$data['media'] ?? null" eager />@if (filled($data['legende'] ?? null))<figcaption>{{ $data['legende'] }}</figcaption>@endif</figure>
+                        <figure>@if (\Appolo\Cms\Models\Media::cached($data['mobile_media'] ?? null))<x-illustration :id="$data['media'] ?? null" :mobile="$data['mobile_media']" eager />@else<x-media class="plain" :id="$data['media'] ?? null" eager />@endif@if (filled($data['legende'] ?? null))<figcaption>{{ $data['legende'] }}</figcaption>@endif</figure>
                 @endswitch
             </div>
         @endif
     </div>
+    @php($acces = array_filter($data['acces'] ?? [], fn ($a) => filled($a['libelle'] ?? null) && filled($a['lien'] ?? null)))
+    @if (count($acces))
+        <nav class="acces" aria-label="Dans cette page"><ul>@foreach ($acces as $a)<li><a href="{{ $a['lien'] }}">{{ $a['libelle'] }}</a></li>@endforeach</ul></nav>
+    @endif
 </div>
 @if (! empty($data['fleche']))<span class="suite" id="suite"></span>@endif

@@ -65,6 +65,8 @@
                     <x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />
                     <x-media class="mini" :id="$data['incruste_media']" sizes="220px" />
                 </div>
+            @elseif (\Appolo\Cms\Models\Media::cached($data['mobile_media'] ?? null))
+                <x-illustration :id="$data['media'] ?? null" :mobile="$data['mobile_media']" sizes="(max-width: 900px) 100vw, 640px" />
             @else
                 <div class="photo-cadre"><x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" /></div>
             @endif

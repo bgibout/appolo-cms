@@ -72,6 +72,7 @@ class TexteVisuel extends Block
                 TextInput::make('barre')->label('Texte de la barre du navigateur')->maxLength(80)->visible(fn ($get) => $get('cadre') === 'navigateur'),
                 TextInput::make('legende_ecran')->label('Légende sous l\'écran')->maxLength(60)->visible(fn ($get) => $get('cadre') === 'ecran'),
                 Fields::screenFormat()->visible(fn ($get) => $get('cadre') === 'ecran'),
+                Fields::media('mobile_media', 'Version pour téléphone (facultatif)')->helperText('La même image, avec moins de détails et des textes plus gros.')->visible(fn ($get) => $get('cadre') === 'image'),
                 Fields::media('incruste_media', 'Petit visuel incrusté (coin bas)')->helperText('Une capture d\'écran posée sur le coin de l\'image, du côté du texte.')->visible(fn ($get) => $get('cadre') === 'image'),
             ])->visible(fn ($get) => $get('cadre') !== 'prix'),
             Fields::row([

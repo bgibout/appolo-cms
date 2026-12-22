@@ -1419,6 +1419,9 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 
 /* Bouton en « lien simple » : souligné, aligné sur la hauteur des boutons. */
 .cta .lien-fleche { display: inline-flex; align-items: center; min-height: 48px; padding: 0 6px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.cta .lien-fleche span { white-space: pre; }
+.cta .lien-fleche:first-child { padding-left: 0; }
+.note + .cta:has(> .lien-fleche:first-child) { margin-top: 10px; }
 .cta .lien-fleche:hover { text-decoration-thickness: 2px; }
 
 /* Demande de compte pro : formulaire à gauche, avantages et étapes à droite (colonne qui reste visible). */
@@ -1928,3 +1931,15 @@ a.carte-photo:hover > img { transform: scale(1.04); }
   .gm-image { display: none; }
   .gm-phrase { margin-top: 3px; color: var(--muted); font-size: 14.5px; line-height: 1.4; }
 }
+
+/* Accès rapides : une ligne de liens sous le bandeau. */
+.sec.hero:has(.acces) { padding-bottom: 40px; }
+.acces { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 18px; }
+.acces ul { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin: 0; padding: 0; }
+.acces a { color: inherit; font-size: 15px; font-weight: 650; text-decoration: none; }
+.acces a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+:is(.sec.d, .sec.b, .sec.ac) .acces { border-color: color-mix(in srgb, currentColor 24%, transparent); }
+@media (max-width: 900px) { .acces { display: none; } }
+
+/* Image avec version pour téléphone, placée à gauche : elle garde la colonne large. */
+@media (min-width: 901px) { .split.rev:has(> .illus) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }

@@ -86,9 +86,12 @@ class Hero extends Block
             Fields::video('video_media')->visible(fn ($get) => $get('visuel') === 'video'),
             Fields::row([
                 Fields::media('mobile_media', 'Version pour téléphone (facultatif)')->helperText('Même scène, avec moins de détails.'),
-                Toggle::make('sol')->label('Bande de sol sous la scène, sur toute la largeur')->inline(false),
-            ])->visible(fn ($get) => $get('visuel') === 'scene'),
-            Toggle::make('ariane')->label('Fil d\'Ariane au-dessus du titre')->visible(fn ($get) => in_array($get('visuel'), ['aucun', 'scene'], true)),
+                Toggle::make('sol')->label('Bande de sol sous la scène, sur toute la largeur')->inline(false)->visible(fn ($get) => $get('visuel') === 'scene'),
+            ])->visible(fn ($get) => in_array($get('visuel'), ['scene', 'image'], true)),
+            Toggle::make('ariane')->label('Fil d\'Ariane au-dessus du titre')->visible(fn ($get) => in_array($get('visuel'), ['aucun', 'scene', 'image'], true)),
+            Repeater::make('acces')->label('Accès rapides sous le bandeau')->columns(2)->defaultItems(0)->maxItems(10)->reorderable()->addActionLabel('Ajouter un accès')
+                ->helperText('Une ligne de liens vers les parties de la page (adresse de la forme #ancre) ou vers d\'autres pages. Masquée sur téléphone.')
+                ->schema([TextInput::make('libelle')->label('Texte')->required()->maxLength(40), TextInput::make('lien')->label('Adresse')->required()->maxLength(200)->placeholder('#planning')->regex('~^(#[A-Za-z][\w-]*|/(?!/)\S*)$~')]),
             TextInput::make('legende')->label('Légende sous l\'image')->maxLength(160)->visible(fn ($get) => $get('visuel') === 'image'),
             Fields::row([
                 TextInput::make('carnet_titre')->label('Titre du tableau')->maxLength(60)->default('Échéances de la semaine'),

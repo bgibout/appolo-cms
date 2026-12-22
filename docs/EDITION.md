@@ -35,7 +35,7 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 
 | Bloc | Usage et variantes |
 |---|---|
-| Hero | Haut de page, titre principal (H1) avec fin mise en valeur, étiquette, 2 boutons, arguments ; visuel : aucun (avec fil d'Ariane possible), image légendée, cadre d'écran, téléphones, éditeur diffusé, vidéo, tableau d'exemple (échéances) ; texte à gauche, à droite ou centré |
+| Hero | Haut de page, titre principal (H1) avec fin mise en valeur, étiquette, 2 boutons, arguments ; visuel : aucun (avec fil d'Ariane possible), image légendée (avec version pour téléphone), cadre d’écran, téléphones, éditeur diffusé, vidéo, tableau d'exemple (échéances) ; accès rapides (ligne de liens vers les parties de la page) ; texte à gauche, à droite ou centré |
 | Réassurance | 1 à 6 arguments courts avec icône |
 | Texte | Texte riche ; présentation « encadré » avec un ton (information, réussite, attention, neutre) |
 | Texte + visuel | Étiquette, titre grand ou moyen, texte, puces, étiquettes, note, boutons ; image, capture, cadre d'écran, navigateur ou encadré de prix ; disposition « rangées alternées » (plusieurs textes et visuels, surtitres numérotés) |

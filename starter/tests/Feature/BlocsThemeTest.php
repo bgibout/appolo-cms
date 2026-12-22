@@ -6,6 +6,7 @@ use Appolo\Cms\Blocks\Catalogue;
 use Appolo\Cms\Blocks\Colonnes;
 use Appolo\Cms\Blocks\Hero;
 use Appolo\Cms\Blocks\Schema;
+use Appolo\Cms\Models\Media;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Models\User;
@@ -15,6 +16,7 @@ use Appolo\Cms\Support\Theme;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /** Lot L2 : thème à jetons, blocs proposés par installation, versions de schéma, variantes fusionnées. */
@@ -275,5 +277,20 @@ class BlocsThemeTest extends TestCase
         $portable = References::pourExport()->blocs([$bloc]);
         $this->assertSame('page:/btp', $portable[0]['data']['illustrees'][0]['page']);
         $this->assertSame($btp->id, References::pourImport()->blocs($portable)[0]['data']['illustrees'][0]['page']);
+    }
+
+    public function test_image_pour_telephone_et_acces_rapides(): void
+    {
+        [$grande, $petite] = array_map(fn ($n) => Media::create(['uuid' => (string) Str::uuid(), 'name' => $n, 'original_name' => $n.'.png', 'type' => 'image', 'mime' => 'image/png', 'size' => 10, 'width' => 800, 'height' => 600]), ['ordinateur', 'telephone']);
+        Page::create(['title' => 'Écrans', 'slug' => 'ecrans', 'status' => 'publiee', 'blocks' => [
+            ['type' => 'hero', 'data' => ['titre' => 'Tout voir', 'visuel' => 'image', 'ariane' => true, 'media' => $grande->id, 'mobile_media' => $petite->id, 'acces' => [['libelle' => 'Le planning', 'lien' => '#planning'], ['libelle' => 'Vide', 'lien' => '']]]],
+            ['type' => 'texte_visuel', 'data' => ['titre' => 'Planning', 'cadre' => 'image', 'media' => $grande->id, 'mobile_media' => $petite->id, 'options' => ['ancre' => 'planning']]],
+            ['type' => 'texte_visuel', 'data' => ['titre' => 'Sans version', 'cadre' => 'image', 'media' => $grande->id]],
+        ]]);
+
+        $html = $this->get('/ecrans')->assertOk()->assertSee('class="crumbs"', false)->assertSee('<li><a href="#planning">Le planning</a></li>', false)->assertDontSee('Vide')->getContent();
+        $this->assertSame(2, substr_count($html, '<source media="(max-width: 700px)"'));
+        $this->assertSame(1, substr_count($html, 'photo-cadre'));
+        $this->assertStringContainsString('id="planning"', $html);
     }
 }
