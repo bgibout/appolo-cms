@@ -2,7 +2,7 @@
 <div class="in">
     <div class="grid">
         <div>
-            @if ($visuel === 'aucun' && ! empty($data['ariane']) && $page)
+            @if (in_array($visuel, ['aucun', 'scene'], true) && ! empty($data['ariane']) && $page)
                 <nav class="crumbs" aria-label="Fil d'Ariane">
                     @foreach (\Appolo\Cms\Support\Seo::pageTrail($page) as [$label, $url])
                         @if (! $loop->last)<a href="{{ url($url) }}">{{ $label }}</a> <span aria-hidden="true">›</span> @else<span aria-current="page">{{ $label }}</span>@endif
@@ -115,6 +115,9 @@
                                 </div>
                             @endforeach
                         </div>
+                        @break
+                    @case('scene')
+                        <x-illustration :id="$data['media'] ?? null" :mobile="$data['mobile_media'] ?? null" sizes="(max-width: 900px) 100vw, 700px" eager />
                         @break
                     @case('video')
                         <div class="screen media-video"><x-media :id="$data['video_media'] ?? null" /></div>

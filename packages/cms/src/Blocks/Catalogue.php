@@ -16,6 +16,7 @@ class Catalogue
         TexteVisuel::class,
         Colonnes::class,
         Etapes::class,
+        Journee::class,
         GrilleFonctions::class,
         CaptureAnnotee::class,
         MurEcrans::class,

@@ -9,6 +9,7 @@ use Appolo\Cms\Blocks\Schema;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Setting;
 use Appolo\Cms\Models\User;
+use Appolo\Cms\Paquet\References;
 use Appolo\Cms\Support\Texte;
 use Appolo\Cms\Support\Theme;
 use Database\Seeders\DatabaseSeeder;
@@ -245,5 +246,34 @@ class BlocsThemeTest extends TestCase
         ]]);
         $this->assertStringContainsString('class="btn p" href="/a"', $html);
         $this->assertStringContainsString('class="lien-fleche" href="/devis">Demander un devis', $html);
+    }
+
+    public function test_journee_cartes_illustrees_scene_et_tableau_a_points(): void
+    {
+        $btp = Page::create(['title' => 'BTP', 'slug' => 'btp', 'status' => 'publiee', 'blocks' => [], 'seo' => ['resume' => 'Résumé du BTP']]);
+        $brouillon = Page::create(['title' => 'Pas en ligne', 'slug' => 'pas-en-ligne', 'status' => 'brouillon', 'blocks' => []]);
+        $this->page([
+            ['type' => 'hero', 'data' => ['titre' => 'Titre', 'visuel' => 'scene', 'ariane' => true, 'sol' => true, 'options' => ['fond' => 'accent']]],
+            ['type' => 'cartes_secteurs', 'data' => ['style' => 'illustrees', 'colonnes' => 3, 'vedette' => true, 'illustrees' => [
+                ['page' => $btp->id, 'accroche' => 'Est-elle à jour ?', 'lien_libelle' => 'Suivre une journée'], ['page' => $brouillon->id, 'accroche' => 'Jamais montrée']]]],
+            ['type' => 'journee', 'data' => ['titre' => 'Une journée', 'moments' => [['heure' => '6 h 45', 'lieu' => 'Au dépôt', 'titre' => 'Départ', 'lien' => '/btp', 'lien_libelle' => 'Le magasin'], ['heure' => '8 h', 'titre' => 'Bureau']]]],
+            ['type' => 'tableau', 'data' => ['titre' => 'Repères', 'intro' => 'Un repère', 'disposition' => 'cote', 'marques' => 'points', 'colonnes' => ['', 'BTP'], 'lignes' => [['cellules' => ['Levage', 'oui'], 'lien' => '/btp']]]],
+        ]);
+
+        $this->get('/essai')->assertOk()
+            ->assertSee('ac esp-normal hero avec-scene avec-sol', false)->assertSee('class="crumbs"', false)
+            ->assertSee('illustrees c3 vedette', false)->assertSee('Est-elle à jour ?')->assertSee('Résumé du BTP')->assertSee('Suivre une journée')->assertDontSee('Jamais montrée')
+            ->assertSee('<b>6 h 45</b> · Au dépôt', false)->assertSee('Le magasin')
+            ->assertSee('tab-cote', false)->assertSee('pt-oui', false)->assertSee('<a href="/btp">Levage</a>', false);
+    }
+
+    public function test_les_pages_des_cartes_illustrees_suivent_dans_le_paquet(): void
+    {
+        $btp = $this->page([], ['title' => 'BTP', 'slug' => 'btp']);
+        $bloc = ['type' => 'cartes_secteurs', 'data' => ['style' => 'illustrees', 'illustrees' => [['page' => $btp->id, 'accroche' => 'A']]]];
+
+        $portable = References::pourExport()->blocs([$bloc]);
+        $this->assertSame('page:/btp', $portable[0]['data']['illustrees'][0]['page']);
+        $this->assertSame($btp->id, References::pourImport()->blocs($portable)[0]['data']['illustrees'][0]['page']);
     }
 }

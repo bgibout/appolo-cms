@@ -36,7 +36,7 @@ class Fields
     public static function options(): Section
     {
         return Section::make('Affichage')->statePath('options')->collapsed()->compact()->columns(4)->schema([
-            Select::make('fond')->label('Fond')->options(['clair' => 'Clair', 'teinte' => 'Teinté', 'sombre' => 'Sombre', 'bleu' => 'Couleur principale'])->default('clair')->selectablePlaceholder(false),
+            Select::make('fond')->label('Fond')->options(['clair' => 'Clair', 'teinte' => 'Teinté', 'sombre' => 'Sombre', 'bleu' => 'Couleur principale', 'accent' => 'Couleur des boutons'])->default('clair')->selectablePlaceholder(false),
             Select::make('espacement')->label('Espacement')->options(['compact' => 'Compact', 'normal' => 'Normal', 'large' => 'Large'])->default('normal')->selectablePlaceholder(false),
             TextInput::make('ancre')->label('Ancre')->prefix('#')->maxLength(60)->rule('regex:/^[a-z0-9-]*$/')->helperText('Pour un lien vers ce bloc.'),
             Toggle::make('titre_centre')->label('Titre de section centré'),

@@ -16,7 +16,7 @@
         <section @class([
             'sec',
             'bloc-'.str_replace('_', '-', $block['type']),
-            ['clair' => '', 'teinte' => 't', 'sombre' => 'd', 'bleu' => 'b'][$options['fond'] ?? 'clair'] ?? '',
+            ['clair' => '', 'teinte' => 't', 'sombre' => 'd', 'bleu' => 'b', 'accent' => 'ac'][$options['fond'] ?? 'clair'] ?? '',
             'esp-'.($options['espacement'] ?? 'normal'),
             $class::sectionClass($data),
         ]) @if (filled($options['ancre'] ?? null)) id="{{ $options['ancre'] }}" @endif @isset($block['_i']) data-cms-bloc="{{ $block['_i'] }}" @endisset>

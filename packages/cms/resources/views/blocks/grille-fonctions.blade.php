@@ -18,6 +18,16 @@
                 </div>
             @endforeach
         </div>
+    @elseif ($style === 'filets')
+        <div class="filets c{{ $colonnes }}">
+            @foreach ($data['cartes'] ?? [] as $c)
+                <div>
+                    <h3>{{ $c['titre'] ?? '' }}@if (filled($c['etiquette'] ?? null)) <span class="etiq">{{ $c['etiquette'] }}</span>@endif</h3>
+                    @if (filled($c['texte'] ?? null))<p>{{ $c['texte'] }}</p>@endif
+                    @if (filled($c['lien'] ?? null))<a class="lien-fort" href="{{ $c['lien'] }}">{{ $c['mention'] ?? 'En savoir plus' }}</a>@elseif (filled($c['mention'] ?? null))<p class="mention">{{ $c['mention'] }}</p>@endif
+                </div>
+            @endforeach
+        </div>
     @elseif ($style === 'portraits')
         <div class="portraits c{{ $colonnes }}">
             @foreach ($data['cartes'] ?? [] as $c)

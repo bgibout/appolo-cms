@@ -41,14 +41,15 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 | Texte + visuel | Étiquette, titre grand ou moyen, texte, puces, étiquettes, note, boutons ; image, capture, cadre d'écran, navigateur ou encadré de prix ; disposition « rangées alternées » (plusieurs textes et visuels, surtitres numérotés) |
 | Colonnes | Une ou deux colonnes : texte, liste cochée, petit tableau de prix, questions, note, boutons, à plat ou en carte |
 | Étapes | 2 à 5 étapes numérotées avec visuel |
+| Journée heure par heure | Frise de 2 à 8 moments : heure, lieu, titre, texte, lien et écran (navigateur, téléphone, tablette ou image) |
 | Grille de cartes | Styles icônes en mosaïque, cartes, étapes numérotées ou profils (qui, question, texte) ; 2, 3 ou 4 colonnes ; étiquette, mention, lien ; visuel, boutons et liens en pastilles sous la grille |
 | Capture annotée | Capture de l'appli avec repères numérotés (positions en %) |
 | Mur d'écrans | 2 à 6 slides dans des cadres d'écran, paysage ou portrait |
-| Liens vers des pages | Pages choisies ou sous-pages d'une page, plus des liens libres ; cartes avec visuel (image de partage), cartes avec résumé (résumé court de la page, sinon description SEO) ou pastilles |
+| Liens vers des pages | Pages choisies ou sous-pages d'une page, plus des liens libres ; cartes avec visuel (image de partage), cartes avec résumé (résumé court de la page, sinon description SEO) ou pastilles, grandes cartes illustrées (image, accroche et texte de lien propres à chaque page) |
 | Chiffres clés | 2 à 4 chiffres avec source |
 | Grille tarifaire | Offres avec accroche, prix HT ou « Sur devis », liste, bouton, mise en avant, note sous la grille |
 | Options et modules | Lignes avec prix ou « Sur devis » |
-| Tableau comparatif | Colonnes et lignes libres ; « oui » s'affiche en coche |
+| Tableau comparatif | Colonnes et lignes libres ; « oui » s'affiche en coche ou en point plein ; introduction, titre à côté du tableau, lien par ligne |
 | FAQ | Questions/réponses avec balisage FAQPage |
 | Témoignage | Citation ; affichée seulement si l'accord du client est coché |
 | Logos clients | Logo (ou nom), lien ; en cartes ou en logos seuls (partenaires) ; seuls les clients avec accord s'affichent |

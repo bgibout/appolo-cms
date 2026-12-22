@@ -1,12 +1,27 @@
-{{-- Liens vers des pages : cartes avec visuel (style d'origine), cartes avec résumé ou pastilles. --}}
-@php($items = \Appolo\Cms\Blocks\CartesSecteurs::items($data))
+{{-- Liens vers des pages : cartes avec visuel (style d'origine), cartes avec résumé, pastilles ou grandes cartes illustrées. --}}
 @php($style = $data['style'] ?? 'visuels')
+@php($items = $style === 'illustrees' ? \Appolo\Cms\Blocks\CartesSecteurs::illustrees($data) : \Appolo\Cms\Blocks\CartesSecteurs::items($data))
 @if (count($items))
     <div class="in">
         <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :intro="$data['intro'] ?? null" :options="$options" />
         @switch($style)
             @case('pastilles')
                 <div class="pastilles">@foreach ($items as $l)<a href="{{ $l['url'] }}">{{ $l['label'] }}</a>@endforeach</div>
+                @break
+            @case('illustrees')
+                <div @class(['illustrees', 'c3' => (int) ($data['colonnes'] ?? 2) === 3, 'vedette' => ! empty($data['vedette'])])>
+                    @foreach ($items as $c)
+                        <article class="illu">
+                            @if (\Appolo\Cms\Models\Media::cached($c['media']))<x-illustration :id="$c['media']" :mobile="$c['mobile']" />@endif
+                            <div class="illu-t">
+                                <h2 class="h">{{ $c['titre'] }}</h2>
+                                @if (filled($c['accroche']))<p class="q">{{ $c['accroche'] }}</p>@endif
+                                @if (filled($c['texte']))<p>{{ $c['texte'] }}</p>@endif
+                                <a class="lien-fort" href="{{ $c['url'] }}">{{ $c['lien'] }}</a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
                 @break
             @case('resumes')
                 <div class="hub">@foreach ($items as $l)<a href="{{ $l['url'] }}"><b>{{ $l['label'] }}</b>@if (filled($l['resume']))<span>{{ $l['resume'] }}</span>@endif</a>@endforeach</div>

@@ -14,7 +14,7 @@ use Filament\Forms\Components\TextInput;
  */
 class GrilleFonctions extends Block
 {
-    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage', 'portes' => 'Deux portes (grandes cartes avec photo)'];
+    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage', 'portes' => 'Deux portes (grandes cartes avec photo)', 'filets' => 'Colonnes séparées par un filet'];
 
     /** Styles où chaque carte a une icône. */
     public const AVEC_ICONE = ['icones', 'portraits', 'autour', 'decalees'];
@@ -55,7 +55,7 @@ class GrilleFonctions extends Block
                     TextInput::make('titre')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Qui (sous la bulle)' : 'Titre')->maxLength(80)->required(fn ($get) => $get('../../style') !== 'profils')->visible(fn ($get) => $get('../../style') !== 'profils'),
                     Textarea::make('texte')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Texte de la bulle' : 'Texte')->rows(2)->maxLength(400)->columnSpanFull(),
                     TextInput::make('etiquette')->label('Étiquette après le titre')->maxLength(40)->placeholder('Début 2027'),
-                    TextInput::make('mention')->label('Mention en petit (prix…)')->maxLength(60),
+                    TextInput::make('mention')->label('Mention en petit (prix…)')->maxLength(60)->helperText(fn ($get) => $get('../../style') === 'filets' ? 'Texte du lien.' : null),
                     Fields::link()->helperText('Le titre devient un lien (toute la carte, hors style « icônes »).'),
                 ]),
             Fields::row([Fields::media('media', 'Visuel sous les cartes')->helperText('Au centre des cartes en style « autour du visuel ».'), TextInput::make('legende')->label('Légende du visuel')->maxLength(160)]),
@@ -86,6 +86,9 @@ class GrilleFonctions extends Block
             ['titre' => 'Style « deux portes »', 'style' => 'portes', 'colonnes' => 2, 'cartes' => [
                 ['surtitre' => 'Vous tenez un établissement', 'titre' => 'La borne, en abonnement ou à l\'achat', 'texte' => 'Commandée en ligne avec votre SIRET.', 'mention' => 'Découvrir la borne', 'lien' => '/la-borne'],
                 ['surtitre' => 'Vous sortez ce soir', 'titre' => 'Protégez votre verre', 'texte' => 'Des produits simples à glisser dans la poche.', 'mention' => 'Voir les produits', 'lien' => '/boutique'],
+            ]],
+            ['titre' => 'Style « colonnes séparées par un filet »', 'style' => 'filets', 'colonnes' => 3, 'cartes' => [
+                ['titre' => 'Levage', 'texte' => 'Nacelles, grues, chariots.', 'mention' => 'Suivi des VGP', 'lien' => '/vgp'], ['titre' => 'Véhicules', 'texte' => 'Utilitaires et camions.', 'mention' => 'Suivi de la flotte', 'lien' => '/flotte'], ['titre' => 'Équipes', 'texte' => 'Titres et formations.'],
             ]],
             ['titre' => 'Style « étapes numérotées »', 'style' => 'etapes', 'colonnes' => 3, 'cartes' => [
                 ['numero' => '01', 'titre' => 'Recenser', 'texte' => 'Importez votre parc.'], ['numero' => '02', 'titre' => 'Planifier', 'texte' => 'Chaque contrôle a sa date.'], ['numero' => '03', 'titre' => 'Prouver', 'texte' => 'Les rapports sont classés.'],

@@ -14,11 +14,12 @@ use Filament\Forms\Components\Toggle;
  * Visuels : aucun, image, un ou deux téléphones inclinés sur des confettis (accueil de la maquette), capture dans un cadre, « diffusion » (l'éditeur dans un navigateur et le slide
  * sur deux écrans, comme sur l'accueil de la maquette), vidéo, tableau d'exemple, carte de diagnostic (score sur 100 et points relevés, sur fond foncé)
  * ou photo carrée avec des pastilles qui débordent sur son bord droit (les étapes d'un parcours, la dernière en vert),
+ * ou scène illustrée (image détourée) posée au bas du bandeau, sur une bande de sol facultative, avec une version pour téléphone,
  * ou mosaïque de deux à quatre captures (fenêtres de navigateur ou écrans sur pied) avec une étiquette chacune, sur deux colonnes décalées.
  */
 class Hero extends Block
 {
-    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)', 'pastilles' => 'Photo avec des pastilles sur son bord (étapes d\'un parcours)', 'mosaique' => 'Mosaïque de captures (logiciels, sites clients…)', 'duo' => 'Deux photos qui se chevauchent, annotées à la main'];
+    public const VISUELS = ['aucun' => 'Aucun (titre de page seul)', 'image' => 'Image', 'telephones' => 'Un ou deux téléphones (jeu en cours)', 'ecran' => 'Capture dans un cadre', 'diffusion' => 'Éditeur diffusé sur deux écrans', 'video' => 'Vidéo', 'carnet' => 'Tableau d\'exemple (échéances, tâches…)', 'diagnostic' => 'Carte de diagnostic (score et points relevés)', 'pastilles' => 'Photo avec des pastilles sur son bord (étapes d\'un parcours)', 'mosaique' => 'Mosaïque de captures (logiciels, sites clients…)', 'duo' => 'Deux photos qui se chevauchent, annotées à la main', 'scene' => 'Scène illustrée, posée au bas du bandeau'];
 
     public const CADRES = ['navigateur' => 'Fenêtre de navigateur', 'ecran' => 'Écran sur pied'];
 
@@ -47,7 +48,7 @@ class Hero extends Block
 
         $large = $visuel === 'aucun' && Setting::get('pages_entete') === 'large';
 
-        return trim('hero '.($visuel === 'aucun' ? 'sans-visuel' : '').($large ? ' entete-large' : '').' '.match ($data['mise_en_page'] ?? 'texte-gauche') {
+        return trim('hero '.($visuel === 'aucun' ? 'sans-visuel' : '').($visuel === 'scene' ? 'avec-scene'.(! empty($data['sol']) ? ' avec-sol' : '') : '').($large ? ' entete-large' : '').' '.match ($data['mise_en_page'] ?? 'texte-gauche') {
             'texte-droite' => 'visuel-gauche',
             'centre' => 'centre',
             default => '',
@@ -71,7 +72,7 @@ class Hero extends Block
                 Fields::screenFormat()->visible(fn ($get) => $get('visuel') === 'ecran'),
             ]),
             Fields::row([
-                Fields::media('media', 'Image ou capture')->visible(fn ($get) => in_array($get('visuel'), ['image', 'ecran', 'diffusion', 'telephones', 'pastilles', 'duo'], true)),
+                Fields::media('media', 'Image ou capture')->visible(fn ($get) => in_array($get('visuel'), ['image', 'ecran', 'diffusion', 'telephones', 'pastilles', 'duo', 'scene'], true)),
                 Fields::media('second_media', 'Second téléphone (facultatif)')->label(fn ($get) => $get('visuel') === 'duo' ? 'Seconde photo (devant, en bas à gauche)' : 'Second téléphone (facultatif)')->visible(fn ($get) => in_array($get('visuel'), ['telephones', 'duo'], true)),
                 TextInput::make('annotation')->label('Annotation manuscrite sur les photos')->maxLength(60)->placeholder('Quelques secondes, sans personnel')->visible(fn ($get) => $get('visuel') === 'duo'),
                 TextInput::make('legende_ecran')->label('Légende sous l\'écran')->maxLength(60)->placeholder('Vitrine centre-ville')->visible(fn ($get) => in_array($get('visuel'), ['ecran', 'diffusion'], true)),
@@ -82,7 +83,11 @@ class Hero extends Block
                 TextInput::make('legende_ecran_2')->label('Légende du second écran')->maxLength(60)->placeholder('Comptoir'),
             ], 3)->visible(fn ($get) => $get('visuel') === 'diffusion'),
             Fields::video('video_media')->visible(fn ($get) => $get('visuel') === 'video'),
-            Toggle::make('ariane')->label('Fil d\'Ariane au-dessus du titre')->visible(fn ($get) => $get('visuel') === 'aucun'),
+            Fields::row([
+                Fields::media('mobile_media', 'Version pour téléphone (facultatif)')->helperText('Même scène, avec moins de détails.'),
+                Toggle::make('sol')->label('Bande de sol sous la scène, sur toute la largeur')->inline(false),
+            ])->visible(fn ($get) => $get('visuel') === 'scene'),
+            Toggle::make('ariane')->label('Fil d\'Ariane au-dessus du titre')->visible(fn ($get) => in_array($get('visuel'), ['aucun', 'scene'], true)),
             TextInput::make('legende')->label('Légende sous l\'image')->maxLength(160)->visible(fn ($get) => $get('visuel') === 'image'),
             Fields::row([
                 TextInput::make('carnet_titre')->label('Titre du tableau')->maxLength(60)->default('Échéances de la semaine'),
@@ -158,6 +163,8 @@ class Hero extends Block
             ['surtitre' => 'Démonstration', 'titre' => 'Un titre centré, sans visuel.', 'texte' => 'Mise en page « centré ».', 'visuel' => 'aucun', 'mise_en_page' => 'centre',
                 'boutons' => [['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']], 'preuves' => ['Sans engagement', 'Hébergé en France']],
             ['surtitre' => 'Bars, discothèques', 'titre' => 'Vos clients repartent en sécurité.', 'emphase' => 'Vous, en règle.', 'texte' => 'Deux photos qui se chevauchent.', 'visuel' => 'duo', 'media' => null, 'second_media' => null, 'annotation' => 'Quelques secondes, sans personnel', 'options' => ['fond' => 'sombre']],
+            ['titre' => 'Une scène posée au bas du bandeau.', 'texte' => 'Visuel « scène illustrée », fond de la couleur des boutons.', 'visuel' => 'scene', 'ariane' => true, 'sol' => true, 'media' => null, 'mobile_media' => null,
+                'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal']], 'options' => ['fond' => 'accent']],
         ];
     }
 }
