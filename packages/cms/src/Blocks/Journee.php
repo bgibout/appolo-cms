@@ -41,6 +41,7 @@ class Journee extends Block
                     Textarea::make('texte')->label('Texte')->rows(3)->maxLength(400)->columnSpanFull(),
                     Fields::media('media', 'Écran ou image'),
                     Select::make('cadre')->label('Cadre')->options(self::CADRES)->default('navigateur')->selectablePlaceholder(false),
+                    Fields::media('mobile_media', 'Version pour téléphone (facultatif)')->helperText('La même image, avec moins de détails et des textes plus gros.')->visible(fn ($get) => $get('cadre') === 'image')->columnSpanFull(),
                     TextInput::make('lien_libelle')->label('Texte du lien')->maxLength(60),
                     Fields::link(),
                 ]),

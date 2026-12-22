@@ -37,7 +37,7 @@ class Galerie extends Block
             ]),
             Textarea::make('intro')->label('Introduction')->rows(2)->maxLength(400),
             Repeater::make('images')->label('Images')->minItems(1)->maxItems(24)->grid(2)->addActionLabel('Ajouter une image')
-                ->schema([Fields::media()->required(), TextInput::make('legende')->label('Légende')->maxLength(160)]),
+                ->schema([Fields::media()->required(), Fields::media('mobile_media', 'Version pour téléphone (facultatif)')->visible(fn ($get) => $get('../../cadre') === 'aucun'), TextInput::make('legende')->label('Légende')->maxLength(160)]),
         ];
     }
 

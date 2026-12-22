@@ -146,7 +146,7 @@
         </div>
     @endif
     @if ($style !== 'autour' && \Appolo\Cms\Models\Media::cached($data['media'] ?? null))
-        <figure class="sous-visuel"><x-media class="shot" :id="$data['media']" sizes="(max-width: 1200px) 100vw, 1170px" />@if (filled($data['legende'] ?? null))<figcaption>{{ $data['legende'] }}</figcaption>@endif</figure>
+        <figure class="sous-visuel">@if (\Appolo\Cms\Models\Media::cached($data['mobile_media'] ?? null))<x-illustration :id="$data['media']" :mobile="$data['mobile_media']" sizes="(max-width: 1200px) 100vw, 1170px" />@else<x-media class="shot" :id="$data['media']" sizes="(max-width: 1200px) 100vw, 1170px" />@endif@if (filled($data['legende'] ?? null))<figcaption>{{ $data['legende'] }}</figcaption>@endif</figure>
     @endif
     <x-boutons :boutons="$data['boutons'] ?? []" />
     @if (count($liens))

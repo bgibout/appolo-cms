@@ -58,6 +58,7 @@ class GrilleFonctions extends Block
                     TextInput::make('mention')->label('Mention en petit (prix…)')->maxLength(60)->helperText(fn ($get) => $get('../../style') === 'filets' ? 'Texte du lien.' : null),
                     Fields::link()->helperText('Le titre devient un lien (toute la carte, hors style « icônes »).'),
                 ]),
+            Fields::media('mobile_media', 'Version du visuel pour téléphone (facultatif)')->helperText('Avec une version pour téléphone, le visuel s\'affiche sans bordure ni ombre.'),
             Fields::row([Fields::media('media', 'Visuel sous les cartes')->helperText('Au centre des cartes en style « autour du visuel ».'), TextInput::make('legende')->label('Légende du visuel')->maxLength(160)]),
             Fields::buttons(),
             Fields::row([TextInput::make('liens_titre')->label('Titre des liens')->maxLength(80), Fields::pages('liens', 'Liens vers des pages, en pastilles')]),

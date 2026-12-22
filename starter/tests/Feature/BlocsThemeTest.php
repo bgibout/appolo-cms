@@ -286,11 +286,15 @@ class BlocsThemeTest extends TestCase
             ['type' => 'hero', 'data' => ['titre' => 'Tout voir', 'visuel' => 'image', 'ariane' => true, 'media' => $grande->id, 'mobile_media' => $petite->id, 'acces' => [['libelle' => 'Le planning', 'lien' => '#planning'], ['libelle' => 'Vide', 'lien' => '']]]],
             ['type' => 'texte_visuel', 'data' => ['titre' => 'Planning', 'cadre' => 'image', 'media' => $grande->id, 'mobile_media' => $petite->id, 'options' => ['ancre' => 'planning']]],
             ['type' => 'texte_visuel', 'data' => ['titre' => 'Sans version', 'cadre' => 'image', 'media' => $grande->id]],
+            ['type' => 'journee', 'data' => ['titre' => 'Une journée', 'moments' => [['heure' => '8 h', 'titre' => 'Au *bureau*', 'cadre' => 'image', 'media' => $grande->id, 'mobile_media' => $petite->id], ['heure' => '9 h', 'titre' => 'Sans version', 'cadre' => 'image', 'media' => $grande->id]]]],
+            ['type' => 'galerie', 'data' => ['cadre' => 'aucun', 'images' => [['media' => $grande->id, 'mobile_media' => $petite->id], ['media' => $grande->id]]]],
+            ['type' => 'grille_fonctions', 'data' => ['style' => 'cartes', 'cartes' => [['titre' => 'Une carte']], 'media' => $grande->id, 'mobile_media' => $petite->id]],
         ]]);
 
         $html = $this->get('/ecrans')->assertOk()->assertSee('class="crumbs"', false)->assertSee('<li><a href="#planning">Le planning</a></li>', false)->assertDontSee('Vide')->getContent();
-        $this->assertSame(2, substr_count($html, '<source media="(max-width: 700px)"'));
+        $this->assertSame(5, substr_count($html, '<source media="(max-width: 700px)"'));
         $this->assertSame(1, substr_count($html, 'photo-cadre'));
         $this->assertStringContainsString('id="planning"', $html);
+        $this->assertStringContainsString('<h3>Au <em class="emphase">bureau</em></h3>', $html);
     }
 }

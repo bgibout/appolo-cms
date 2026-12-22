@@ -41,7 +41,7 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 | Texte + visuel | Étiquette, titre grand ou moyen, texte, puces, étiquettes, note, boutons ; image, capture, cadre d'écran, navigateur ou encadré de prix ; disposition « rangées alternées » (plusieurs textes et visuels, surtitres numérotés) |
 | Colonnes | Une ou deux colonnes : texte, liste cochée, petit tableau de prix, questions, note, boutons, à plat ou en carte |
 | Étapes | 2 à 5 étapes numérotées avec visuel |
-| Journée heure par heure | Frise de 2 à 8 moments : heure, lieu, titre, texte, lien et écran (navigateur, téléphone, tablette ou image) |
+| Journée heure par heure | Frise de 2 à 8 moments : heure, lieu, titre, texte, lien et écran (navigateur, téléphone, tablette ou image, avec version pour téléphone) |
 | Grille de cartes | Styles icônes en mosaïque, cartes, étapes numérotées ou profils (qui, question, texte) ; 2, 3 ou 4 colonnes ; étiquette, mention, lien ; visuel, boutons et liens en pastilles sous la grille |
 | Capture annotée | Capture de l'appli avec repères numérotés (positions en %) |
 | Mur d'écrans | 2 à 6 slides dans des cadres d'écran, paysage ou portrait |
@@ -59,7 +59,7 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 | Équipe | Photo ou initiale, prénom, rôles |
 | Coordonnées | Reprises des réglages, avec boutons |
 | Vidéo | MP4 muet en boucle, image d'attente |
-| Galerie | Images en grille ou en carrousel, sans cadre ou en capture, navigateur, écran ou téléphone |
+| Galerie | Images en grille ou en carrousel, sans cadre (avec version pour téléphone) ou en capture, navigateur, écran ou téléphone |
 
 Surtitre, titre et introduction sont disponibles sur la plupart des blocs ; les options d'affichage (fond, espacement, ancre, masquage, dates) sur tous.
 

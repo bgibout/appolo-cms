@@ -21,7 +21,11 @@
                             <x-ecran :id="$img['media']" format="telephone" sizes="260px" />
                             @break
                         @default
-                            <x-media :class="$cadre === 'capture' ? 'shot' : 'plain'" :id="$img['media']" :sizes="$sizes" />
+                            @if ($cadre === 'aucun' && \Appolo\Cms\Models\Media::cached($img['mobile_media'] ?? null))
+                                <x-illustration :id="$img['media']" :mobile="$img['mobile_media']" :sizes="$sizes" />
+                            @else
+                                <x-media :class="$cadre === 'capture' ? 'shot' : 'plain'" :id="$img['media']" :sizes="$sizes" />
+                            @endif
                     @endswitch
                     @if (filled($img['legende'] ?? null))<figcaption>{{ $img['legende'] }}</figcaption>@endif
                 </figure>
