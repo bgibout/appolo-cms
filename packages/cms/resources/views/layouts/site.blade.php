@@ -26,6 +26,16 @@
     @endif
     <link rel="stylesheet" href="{{ \Appolo\Cms\Support\Assets::url('css/site.css') }}">
     <style id="cms-theme">{!! \Appolo\Cms\Support\Theme::css($theme) !!}</style>
+    @if (\Appolo\Cms\Models\Setting::get('animations'))
+    <script>
+        // Animations : classe posée avant l'affichage ; retirée si le script n'arrive pas, pour ne jamais laisser un titre masqué.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('anime');
+            setTimeout(() => { const c = document.documentElement.classList; if (!c.contains('pret')) c.remove('anime'); }, 2500);
+        }
+    </script>
+    <script src="{{ \Appolo\Cms\Support\Assets::url('js/animations.js') }}" defer></script>
+    @endif
     @foreach ($jsonLd ?? [] as $node)
     <script type="application/ld+json">{!! json_encode(['@'.'context' => 'https://schema.org'] + $node, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endforeach
@@ -39,6 +49,23 @@
     @yield('content')
 </main>
 @include('cms::partials.footer')
+@if (empty($preview) && filled(strip_tags((string) ($avertissement = \Appolo\Cms\Models\Setting::get('avertissement_texte')))))
+{{-- Avertissement à l'arrivée (Configuration › Identité) : une fois par visite, gardé dans la session du navigateur, sans cookie. --}}
+<dialog class="avertissement" id="avertissement" aria-label="Avertissement">
+    <div class="prose">{!! str($avertissement)->sanitizeHtml() !!}</div>
+    <form method="dialog"><button class="btn p" autofocus>{{ \Appolo\Cms\Models\Setting::get('avertissement_bouton') ?: 'J\'ai compris' }}</button></form>
+</dialog>
+<script>
+    (() => {
+        const d = document.getElementById('avertissement'), cle = 'cms-avertissement';
+        let vu = false;
+        try { vu = sessionStorage.getItem(cle) === '1'; } catch (_) {}
+        if (vu || typeof d.showModal !== 'function') return;
+        d.addEventListener('close', () => { try { sessionStorage.setItem(cle, '1'); } catch (_) {} });
+        setTimeout(() => d.showModal(), 500);
+    })();
+</script>
+@endif
 @if (empty($preview) && \Appolo\Cms\Models\Produit::active())
 {{-- Tiroir du panier : un ajout fait depuis une fiche s'y affiche sans quitter la page. Sans JavaScript, le formulaire mène au panier comme avant. --}}
 <dialog class="tiroir" id="tiroir-panier" aria-labelledby="tiroir-titre"><div class="tiroir-panneau" data-tiroir-contenu></div></dialog>

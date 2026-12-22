@@ -5,6 +5,7 @@ namespace Appolo\Cms\Blocks;
 use Appolo\Cms\Models\Demande;
 use Appolo\Cms\Models\Page;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -57,6 +58,8 @@ class Formulaire extends Block
                 Select::make('disposition')->label('Disposition')->options(self::DISPOSITIONS)->default('cote')->selectablePlaceholder(false),
             ]),
             Textarea::make('texte')->label('Texte d\'accompagnement')->rows(2)->maxLength(400),
+            RichEditor::make('encart')->label('Encart à côté du formulaire (adresse, e-mails…)')->toolbarButtons([['h3', 'bold', 'italic', 'link'], ['bulletList']]),
+            Fields::buttons(1),
             Fields::row([
                 TextInput::make('etapes_titre')->label('Titre au-dessus des étapes')->maxLength(80)->placeholder('Pendant la démo'),
                 TextInput::make('texte_merci')->label('Message après l\'envoi')->maxLength(200)->placeholder('Nous vous rappelons sous un jour ouvré.'),
@@ -82,6 +85,11 @@ class Formulaire extends Block
                     Toggle::make('message_replie')->label('Message replié dans « Ajouter une précision »')->helperText('Sauf pour une prise de contact.'),
                     Toggle::make('sans_mention_facultatif')->label('Ne pas écrire « (facultatif) » après les champs complémentaires'),
                 ]),
+                Fields::row([
+                    Toggle::make('sans_telephone')->label('Ne pas demander le téléphone'),
+                    Toggle::make('sans_societe')->label('Ne pas demander la structure'),
+                    Toggle::make('sans_fonction')->label('Ne pas proposer la fonction'),
+                ], 3),
                 Repeater::make('champs')->label('Champs complémentaires')->defaultItems(0)->maxItems(8)->reorderable()->collapsible()
                     ->itemLabel(fn (array $state) => filled($state['libelle'] ?? null) ? $state['libelle'] : null)
                     ->addActionLabel('Ajouter un champ')
@@ -120,6 +128,8 @@ class Formulaire extends Block
     {
         return [['type' => 'contact', 'titre' => 'Nous écrire', 'texte' => 'Une question, un projet ? Nous répondons sous un jour ouvré.',
             'telephone_obligatoire' => false, 'societe_obligatoire' => false, 'libelle_message' => 'Votre message'],
+            ['type' => 'contact', 'titre' => 'Formulaire court, avec un encart', 'sans_telephone' => true, 'sans_societe' => true, 'sans_fonction' => true,
+                'encart' => '<h3>Siège social</h3><p>1 rue de l\'Exemple<br>64000 Pau</p>', 'boutons' => [['libelle' => 'Nous rejoindre', 'lien' => '/adhesion', 'style' => 'principal']]],
             ['type' => 'devis', 'disposition' => 'pleine', 'titre' => 'Formulaire en pleine largeur', 'texte' => 'Le titre et le texte au-dessus, les champs sur trois colonnes.',
                 'champs' => [['libelle' => 'Type d\'établissement', 'type' => 'liste', 'obligatoire' => true, 'choix' => ['Bar', 'Discothèque']], ['libelle' => 'Code postal', 'type' => 'texte']]]];
     }

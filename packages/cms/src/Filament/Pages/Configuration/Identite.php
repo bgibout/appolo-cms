@@ -5,6 +5,7 @@ namespace Appolo\Cms\Filament\Pages\Configuration;
 use Appolo\Cms\Blocks\Fields;
 use Appolo\Cms\Models\Setting;
 use BackedEnum;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
@@ -43,6 +44,10 @@ class Identite extends PageDeReglages
                 TextInput::make('annee_creation')->label('Année de création')->numeric()->minValue(1900)->maxValue(2100),
                 TextInput::make('zones_desservies')->label('Zones desservies')->maxLength(500)->placeholder('Pau, Béarn, Pyrénées-Atlantiques, Nouvelle-Aquitaine')
                     ->helperText('Séparées par des virgules. Pour Google (données structurées de l\'entreprise).'),
+            ]),
+            Section::make('Avertissement à l\'arrivée')->description('Fenêtre montrée une fois par visite, sur la première page ouverte. Vide : rien ne s\'affiche.')->schema([
+                RichEditor::make('avertissement_texte')->label('Texte')->toolbarButtons([['bold', 'italic', 'link']]),
+                TextInput::make('avertissement_bouton')->label('Texte du bouton')->maxLength(40),
             ]),
             Section::make('Réseaux sociaux')->columns(2)->schema([
                 TextInput::make('linkedin')->label('LinkedIn')->url()->maxLength(255),

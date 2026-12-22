@@ -13,13 +13,20 @@
             @php($html = preg_replace('~<h2([^>]*)>(.*?)</h2>~s', '<h1$1>$2</h1>', $html, 1))
             @php($sansH1 = false)
         @endif
+        {{-- Photo de fond (option commune) : décorative, sous un voile à la couleur du fond du bloc. --}}
+        @php($fondPhoto = (bool) \Appolo\Cms\Models\Media::cached($options['fond_media'] ?? null))
         <section @class([
             'sec',
             'bloc-'.str_replace('_', '-', $block['type']),
             ['clair' => '', 'teinte' => 't', 'sombre' => 'd', 'bleu' => 'b', 'accent' => 'ac'][$options['fond'] ?? 'clair'] ?? '',
             'esp-'.($options['espacement'] ?? 'normal'),
             $class::sectionClass($data),
+            'fond-photo' => $fondPhoto,
+            'sans-anim' => ! empty($options['sans_animation']),
         ]) @if (filled($options['ancre'] ?? null)) id="{{ $options['ancre'] }}" @endif @isset($block['_i']) data-cms-bloc="{{ $block['_i'] }}" @endisset>
+            @if ($fondPhoto)
+                <div class="fp" aria-hidden="true" style="--voile: {{ max(0, min(100, (int) ($options['voile'] ?? 80))) }}%"><x-media :id="$options['fond_media']" sizes="100vw" alt="" /></div>
+            @endif
             {!! $html !!}
         </section>
     @endforeach

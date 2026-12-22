@@ -9,7 +9,7 @@ use Filament\Forms\Components\TextInput;
 /** Bandeau : titre, texte et un ou deux boutons. */
 class AppelAction extends Block
 {
-    public const STYLES = ['bandeau' => 'Bandeau coloré', 'sobre' => 'Sobre, centré', 'boutons' => 'Boutons seuls, centrés'];
+    public const STYLES = ['bandeau' => 'Bandeau coloré', 'sobre' => 'Sobre, centré', 'ligne' => 'En ligne (texte à gauche, bouton à droite)', 'boutons' => 'Boutons seuls, centrés'];
 
     public static function name(): string
     {
@@ -45,6 +45,7 @@ class AppelAction extends Block
     {
         return [
             ['style' => 'sobre', 'titre' => 'Présentation « sobre »', 'texte' => 'Centrée, sur le fond de la section.', 'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal'], ['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']]],
+            ['style' => 'ligne', 'titre' => 'Présentation « en ligne »', 'texte' => 'Texte à gauche, bouton à droite.', 'boutons' => [['libelle' => 'Nous rejoindre', 'lien' => '/demo', 'style' => 'principal']], 'options' => ['fond' => 'sombre']],
             ['style' => 'boutons', 'boutons' => [['libelle' => 'Bouton seul', 'lien' => '/demo', 'style' => 'principal']]],
         ];
     }

@@ -2,6 +2,7 @@
 
 namespace Appolo\Cms\Http\Controllers;
 
+use Appolo\Cms\Models\Guide;
 use Appolo\Cms\Models\Page;
 use Appolo\Cms\Models\Redirect;
 use Appolo\Cms\Models\Setting;
@@ -16,6 +17,16 @@ class PageController
     {
         $path = Redirect::normalize($request->getPathInfo());
         $page = Page::published()->where('path', $path)->first();
+
+        // Rubrique des guides à une autre adresse que /guides (Configuration › Rubriques).
+        if (! $page && ($racine = Guide::racine()) !== '/guides') {
+            if ($path === $racine) {
+                return app(GuideController::class)->index($request);
+            }
+            if (preg_match('#^'.preg_quote($racine, '#').'/([a-z0-9-]+)$#', $path, $m) && Guide::published()->where('slug', $m[1])->exists()) {
+                return app(GuideController::class)->show($request, $m[1]);
+            }
+        }
 
         if (! $page) {
             return Redirect::pour($request) ?? abort(404);

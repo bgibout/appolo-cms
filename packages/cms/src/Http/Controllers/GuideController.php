@@ -15,6 +15,9 @@ class GuideController
 {
     public function index(Request $request): Response
     {
+        if ($ailleurs = $this->ailleurs($request)) {
+            return $ailleurs;
+        }
         $categorie = array_key_exists((string) $request->query('categorie'), Guide::categories()) ? $request->query('categorie') : null;
         $guides = Guide::published()->when($categorie, fn ($q) => $q->where('categorie', $categorie))->latest('published_at')->get();
 
@@ -22,18 +25,28 @@ class GuideController
             'guides' => $guides,
             'categorie' => $categorie,
             'categories' => array_intersect_key(Guide::categories(), array_flip(Guide::published()->distinct()->pluck('categorie')->all())),
-            'title' => ($categorie ? Guide::categories()[$categorie].' : guides' : (Setting::get('guides_titre_seo') ?: Setting::get('guides_titre'))).' · '.Setting::siteName(),
+            'title' => ($categorie ? Guide::categories()[$categorie].' : '.mb_strtolower(Guide::rubrique()) : (Setting::get('guides_titre_seo') ?: Setting::get('guides_titre'))).' · '.Setting::siteName(),
             'description' => Setting::get('guides_description') ?: Setting::get('guides_intro'),
             // Une seule adresse indexée pour la liste : les filtres par catégorie renvoient vers /guides.
-            'canonical' => url('/guides'),
+            'canonical' => url(Guide::racine()),
             'noindex' => $categorie !== null,
             'shareImage' => Setting::get('image_partage_media'),
-            'jsonLd' => [Seo::breadcrumb([['Accueil', '/'], ['Guides', '/guides']])],
+            'jsonLd' => [Seo::breadcrumb([['Accueil', '/'], [Guide::rubrique(), Guide::racine()]])],
         ]);
     }
 
-    public function show(string $slug): Response
+    /** Rubrique à une autre adresse : /guides et /guides/{slug} y renvoient. */
+    private function ailleurs(Request $request, string $suite = ''): ?Response
     {
+        return $request->is('guides', 'guides/*') && Guide::racine() !== '/guides'
+            ? redirect(Guide::racine().$suite.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301) : null;
+    }
+
+    public function show(Request $request, string $slug): Response
+    {
+        if ($ailleurs = $this->ailleurs($request, '/'.$slug)) {
+            return $ailleurs;
+        }
         $guide = Guide::published()->where('slug', $slug)->firstOrFail();
 
         return $this->render($guide);
@@ -64,7 +77,7 @@ class GuideController
             'preview' => $preview,
             'jsonLd' => array_values(array_filter([
                 Seo::article($guide),
-                Seo::breadcrumb([['Accueil', '/'], ['Guides', '/guides'], [$guide->title, $guide->path()]]),
+                Seo::breadcrumb([['Accueil', '/'], [Guide::rubrique(), Guide::racine()], [$guide->title, $guide->path()]]),
                 Seo::faq($guide->questions()),
             ])),
         ];

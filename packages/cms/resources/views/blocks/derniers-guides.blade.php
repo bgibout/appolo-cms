@@ -5,9 +5,9 @@
         <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? 'Nos guides'" :options="$options" />
         <div class="guides">
             @foreach ($guides as $guide)
-                @include('cms::guides.carte', ['guide' => $guide])
+                @include('cms::guides.carte', ['guide' => $guide, 'extraits' => ! empty($data['extraits']), 'date' => ! empty($data['dates'])])
             @endforeach
         </div>
-        <p class="guides-all"><a href="/guides{{ filled($data['categorie'] ?? null) ? '?categorie='.$data['categorie'] : '' }}">Tous les guides →</a></p>
+        @if (empty($data['sans_lien']))<p class="guides-all"><a href="{{ \Appolo\Cms\Models\Guide::racine() }}{{ filled($data['categorie'] ?? null) ? '?categorie='.$data['categorie'] : '' }}">{{ filled($data['lien_libelle'] ?? null) ? $data['lien_libelle'] : \Appolo\Cms\Models\Guide::toutVoir() }} →</a></p>@endif
     </div>
 @endif

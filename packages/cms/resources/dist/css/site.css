@@ -1620,3 +1620,242 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .sec.d .filets p, .sec.b .filets p { color: var(--deep-muted); }
 .filets .lien-fort { font-size: 15.5px; text-decoration-thickness: 2px; }
 @media (max-width: 1000px) { .filets, .filets.c2, .filets.c4 { grid-template-columns: minmax(0, 1fr); } .filets > div, .filets > div:first-child { padding: 20px 0; border-left: 0; border-bottom: 1px solid var(--line); } }
+
+/* Photo de fond (option commune des blocs) : sous le contenu, voilée par la couleur du fond choisi. */
+.sec.fond-photo { position: relative; isolation: isolate; }
+.fp { position: absolute; inset: 0; z-index: -1; overflow: hidden; --fp: var(--bg); }
+.fp img { width: 100%; height: 100%; object-fit: cover; }
+.fp::after { content: ""; position: absolute; inset: 0; background: var(--fp); opacity: var(--voile, 80%); }
+.sec.t > .fp { --fp: var(--tint); }
+.sec.d > .fp { --fp: var(--deep); }
+.sec.b > .fp { --fp: var(--brand); }
+.sec.ac > .fp { --fp: var(--accent); }
+
+/* Haut de page « photo sur la moitié droite » : la photo touche les bords de l'écran, le titre peut mordre dessus. */
+.sec.hero.photo-moitie { position: relative; isolation: isolate; padding-block: 72px; min-height: min(calc(100vh - 90px), 860px); display: grid; align-items: center; }
+.hero.photo-moitie > .in { width: 100%; }
+.hero.photo-moitie .grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.hero.photo-moitie .grid > div:first-child { max-width: 920px; }
+.hero.photo-moitie .lede { max-width: 30rem; }
+.hero.photo-moitie .visuel { position: absolute; z-index: -1; inset: 0 0 0 50%; }
+.hero.photo-moitie .visuel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--brand)); opacity: .5; }
+.hero.photo-moitie .visuel img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 1000px) { .sec.hero.photo-moitie { min-height: 0; } .hero.photo-moitie .visuel { display: none; } }
+
+/* Point d'information posé sur une image. */
+.avec-point { position: relative; }
+.point { position: absolute; }
+.point summary { list-style: none; cursor: pointer; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font: 400 24px/1 var(--f-body); box-shadow: 0 0 0 8px color-mix(in srgb, var(--brand) 35%, transparent); }
+.point summary::-webkit-details-marker { display: none; }
+.point summary::before { content: "+"; }
+.point[open] summary::before { content: "−"; }
+.point p { position: absolute; z-index: 2; left: 0; bottom: 34px; transform: translateX(-50%); width: min(260px, 60vw); margin: 0; padding: 14px 18px; border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 14.5px; line-height: 1.5; text-align: center; box-shadow: var(--shadow); }
+
+/* Colonnes : largeurs inégales, lignes à pictogramme. */
+@media (min-width: 861px) { .cols.l-tiers-gauche { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; } .cols.l-tiers-droite { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 56px; } }
+.pictos { list-style: none; padding: 0; display: grid; gap: 22px; }
+.pictos li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 14px; align-items: center; line-height: 1.45; }
+.pictos .rond { width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: var(--brand-soft); }
+.pictos .rond img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Colonnes : liste numérotée (pastilles reliées par un filet), colonnes centrées. */
+.cols.milieu { align-items: center; }
+.numeros { list-style: none; padding: 0; display: grid; }
+.numeros li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 22px; padding-bottom: 30px; }
+.numeros li:last-child { padding-bottom: 0; }
+.numeros li:not(:last-child)::before { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--line); }
+.numeros .n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--brand); color: var(--brand-text); font-weight: 600; background: var(--bg); }
+.numeros .n .icone { width: 22px; height: 22px; }
+.numeros h3 { font-size: 18px; margin: 8px 0 6px; }
+.numeros p { margin: 0 0 6px; }
+
+/* Appel à l'action en ligne : texte à gauche, bouton à droite. */
+.cta-ligne { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px 56px; align-items: center; }
+.cta-ligne p { margin: 10px 0 0; }
+.cta-ligne .cta { margin: 0; justify-content: center; }
+@media (max-width: 860px) { .cta-ligne { grid-template-columns: minmax(0, 1fr); text-align: center; } }
+
+/* Grille tarifaire : icône, mention à la place du prix, quatre offres de front, bascule entre deux séries. */
+.plan > .icone { width: 46px; height: 46px; color: var(--brand-text); }
+.plan .mention-prix { margin: 0; color: var(--brand-text); }
+.plans.n4 { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1080px) { .plans.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .plans.n4 { grid-template-columns: minmax(0, 1fr); } }
+.bascule-choix { border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin: 0 0 40px; width: fit-content; max-width: 100%; display: flex; background: var(--bg); }
+.bascule-choix input { position: absolute; opacity: 0; pointer-events: none; }
+.bascule-choix label { padding: 10px 22px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 15px; color: var(--ink); }
+.bascule-choix input:checked + label { background: var(--brand); color: var(--brand-ink); }
+.bascule-choix input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bascule:has(.b1:checked) .s2, .bascule:has(.b2:checked) .s1 { display: none; }
+
+/* Carte ou plan bord à bord, épingles avec étiquette. */
+.sec:has(> .plan-large) { padding-block: 0; }
+.plan-cadre { position: relative; overflow: hidden; background: var(--tint); min-height: 220px; }
+.plan-dalle { position: relative; width: max(100%, 1000px); left: 50%; transform: translateX(-50%); }
+.plan-dalle > img { width: 100%; }
+.epingle { position: absolute; display: grid; justify-items: center; transform: translate(-50%, -34px); }
+.epingle .icone { width: 38px; height: 38px; fill: var(--brand); color: #fff; stroke-width: 1.2; }
+.epingle > span { padding: 5px 12px; border-radius: 6px; background: var(--bg); color: var(--ink); font-size: 14px; white-space: nowrap; box-shadow: var(--shadow); }
+.plan-large figcaption { margin: 6px 12px; font-size: 12px; text-align: right; }
+
+/* Formulaire : encart libre à côté des champs. */
+.form-wrap .encart { margin-top: 24px; }
+.form-wrap .encart h3:first-child { margin-top: 0; }
+
+/* Pied : un élément de menu « Bouton ». */
+.site-f a.btn { opacity: 1; }
+.site-f a.btn:hover { text-decoration: none; }
+
+/* Avertissement à l'arrivée sur le site. */
+.avertissement { border: 0; border-radius: var(--r); padding: clamp(24px, 5vw, 44px); width: min(720px, calc(100vw - 32px)); background: var(--bg); color: var(--ink); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .5); }
+.avertissement::backdrop { background: rgb(0 0 0 / .6); }
+.avertissement .prose p { font-size: clamp(18px, 2.4vw, 24px); line-height: 1.5; margin: 0; }
+.avertissement form { margin-top: 26px; text-align: center; }
+
+/* ── Allure « bandeaux » : titres semi-gras, bandeaux photo voilés, visuels à angles droits, liens et boutons à trait ── */
+.allure-bandeaux body { line-height: 1.75; }
+.allure-bandeaux .in { max-width: 1132px; }
+.allure-bandeaux h1, .allure-bandeaux h2, .allure-bandeaux h3 { font-weight: 600; letter-spacing: 0; color: var(--titres, inherit); }
+.allure-bandeaux :is(.sec.d, .sec.b, .site-f, .cta-band) :is(h1, h2, h3) { color: inherit; }
+:where(.allure-bandeaux) h1 { font-size: clamp(32px, 3.9vw, 54px); line-height: 1.2; }
+:where(.allure-bandeaux) h2 { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.3; }
+:where(.allure-bandeaux) h3 { font-size: 20px; line-height: 1.4; }
+.allure-bandeaux .lede { font-size: 16px; color: inherit; max-width: 68ch; }
+.allure-bandeaux .eyebrow { display: flex; align-items: center; gap: 10px; font-weight: 400; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--brand-text); margin-bottom: 8px; }
+.allure-bandeaux .eyebrow::before { content: ""; width: 15px; height: 1px; background: currentColor; }
+.allure-bandeaux .sec-head.c .eyebrow { justify-content: center; }
+.allure-bandeaux .sec { padding-block: 100px; }
+.allure-bandeaux .sec.esp-compact { padding-block: 50px; }
+.allure-bandeaux .sec.fond-photo:not(.hero) { padding-block: 80px; }
+.allure-bandeaux .sec.hero.sans-visuel { padding-block: 80px; }
+.allure-bandeaux .hero.sans-visuel .grid > div:first-child, .allure-bandeaux .hero .lede { max-width: none; }
+.allure-bandeaux .hero.sans-visuel .lede { font-size: clamp(17px, 1.6vw, 22px); margin-top: 14px; }
+/* Haut d'accueil : mots mis en valeur surlignés à la couleur principale ; ailleurs, soulignés d'une vague. */
+.allure-bandeaux .hero.photo-moitie h1 { font-weight: 700; font-size: clamp(34px, 4.6vw, 66px); line-height: 1.28; text-wrap: initial; }
+.allure-bandeaux .hero.photo-moitie .lede { max-width: 30rem; }
+.allure-bandeaux .hero.photo-moitie h1 { text-shadow: 0 1px 14px var(--titres), 0 0 3px var(--titres); }
+.allure-bandeaux .hero.photo-moitie h1 .emphase { text-shadow: none; }
+.allure-bandeaux .hero .emphase { color: var(--brand-ink); background: linear-gradient(var(--brand), var(--brand)) 0 0 / 100% 100% no-repeat; padding: .02em .16em; margin-inline: -.06em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.allure-bandeaux .sec:not(.hero) h2 .emphase { color: inherit; position: relative; display: inline-block; padding-bottom: .2em; }
+.allure-bandeaux .sec:not(.hero) h2 .emphase::after { content: ""; position: absolute; inset: auto 0 0; height: .42em; background: var(--brand); --trait: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 90' preserveAspectRatio='none'%3E%3Cpath d='M10 74C70 40 150-4 146 34 142 70 158 84 222 40 276 6 268 66 322 60 392 54 520 2 690 22' fill='none' stroke='%23000' stroke-width='21' stroke-linecap='round'/%3E%3C/svg%3E"); mask: var(--trait) center / 100% 100% no-repeat; -webkit-mask: var(--trait) center / 100% 100% no-repeat; }
+.allure-bandeaux .prose.c > h2 .emphase { display: block; width: fit-content; margin-inline: auto; }
+/* En-tête à la couleur des bandeaux, liens soulignés au survol. */
+.allure-bandeaux .site-h { backdrop-filter: none; box-shadow: 0 3px 45px rgb(0 0 0 / .15); }
+.allure-bandeaux .site-h > .in { min-height: 100px; }
+.allure-bandeaux .site-h .logo img { height: 60px; }
+.allure-bandeaux .nav { justify-content: flex-end; }
+.allure-bandeaux .nav > li > a { font-weight: 400; font-size: 15px; }
+.allure-bandeaux .nav a:hover, .allure-bandeaux .nav a[aria-current], .allure-bandeaux .nav .on > a { background: none; }
+.allure-bandeaux .nav > li > a:hover, .allure-bandeaux .nav > li > a[aria-current], .allure-bandeaux .nav > .on > a { box-shadow: none; text-decoration: underline 2px; text-underline-offset: 8px; color: inherit; }
+@media (max-width: 1000px) { .allure-bandeaux .site-h > .in { min-height: 72px; } .allure-bandeaux .site-h .logo img { height: 36px; } }
+/* Boutons : contour rose au survol, petit trait qui s'allonge. */
+.allure-bandeaux .btn { font-size: 15px; min-height: 52px; padding: 0 28px; border-width: 1px; transition: background .25s, color .25s, border-color .25s; }
+.allure-bandeaux .btn.sm { min-height: 42px; padding: 0 20px; }
+.allure-bandeaux .btn.p { border-color: var(--brand); }
+.allure-bandeaux .btn.p:not(.sm):not([type="submit"])::before { content: ""; width: 24px; height: 1px; background: currentColor; transition: width .25s; }
+.allure-bandeaux .btn.p:not(.sm):hover::before { width: 34px; }
+.allure-bandeaux .btn.p:hover { background: var(--bg); color: var(--brand-text); filter: none; box-shadow: none; }
+.allure-bandeaux :is(.sec.d, .sec.b, .site-f) .btn.p { background: #fff; color: var(--brand); border-color: #fff; }
+.allure-bandeaux :is(.sec.d, .sec.b, .site-f) .btn.p:hover { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.allure-bandeaux .lien-fleche { padding-inline: 0; color: var(--brand-text); text-decoration: underline 1px; text-underline-offset: 6px; font-weight: 400; }
+.allure-bandeaux .lien-fleche span { display: none; }
+/* Visuels à angles droits, moitié-moitié. */
+.allure-bandeaux .split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px; }
+.allure-bandeaux :is(.split, .visuel, .avec-point) img.plain { border-radius: 0; width: 100%; }
+.allure-bandeaux .cols { gap: 48px 72px; }
+@media (max-width: 900px) { .allure-bandeaux .split { grid-template-columns: minmax(0, 1fr); gap: 36px; } .allure-bandeaux .sec, .allure-bandeaux .sec.fond-photo:not(.hero) { padding-block: 60px; } }
+/* Deux bandes teintées qui se suivent n'en font qu'une. */
+.allure-bandeaux .sec.t + .sec.t { padding-top: 0; }
+/* Liens texte : titre centré, texte justifié, renvoi à droite. */
+.allure-bandeaux .liens-texte .lt { border: 0; padding: 0 5%; display: flex; flex-direction: column; }
+.allure-bandeaux .liens-texte h3 { font-size: 16px; text-align: center; color: var(--ink); text-wrap: balance; min-height: 2.8em; margin-bottom: 12px; }
+.allure-bandeaux .liens-texte a h3 > span[aria-hidden] { display: none; }
+.allure-bandeaux .liens-texte p { font-size: inherit; color: inherit; hyphens: auto; text-align: justify; }
+.allure-bandeaux .liens-texte .mention { margin-top: 18px; text-align: right; color: var(--titres); display: flex; gap: 14px; align-items: center; justify-content: flex-end; }
+.allure-bandeaux .liens-texte .mention::before { content: ""; width: 26px; height: 1px; background: currentColor; transition: width .25s; }
+.allure-bandeaux .liens-texte a:hover .mention::before { width: 40px; }
+@media (max-width: 1000px) { .allure-bandeaux .liens-texte h3 { min-height: 0; } }
+/* Offres : cartes ombrées ; celle mise en avant est à la couleur principale. */
+.allure-bandeaux .plan { border: 0; border-radius: 10px; padding: 40px 32px; box-shadow: var(--shadow); font-size: 14.5px; grid-template-rows: auto auto auto 1fr auto; }
+.allure-bandeaux .plan h3 { font-size: 30px; font-weight: 400; line-height: 1.1; color: inherit; }
+.allure-bandeaux .plan .pr { font-size: 42px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; white-space: nowrap; }
+.allure-bandeaux .plan .pr small { font-size: 15px; }
+.allure-bandeaux .plan ul { color: inherit; align-content: start; }
+.allure-bandeaux .plans.n4 .plan .pr small { display: block; }
+.allure-bandeaux .plan .btn { width: 100%; padding: 0 12px; justify-self: stretch; background: var(--brand); color: var(--brand-ink); border-color: var(--brand); border-radius: 0; min-height: 46px; }
+.allure-bandeaux .plan .btn::before { content: none !important; }
+.allure-bandeaux .plan .btn:hover { filter: brightness(.94); }
+.allure-bandeaux .plan.hl { background: var(--brand); color: var(--brand-ink); }
+.allure-bandeaux .plan.hl :is(.icone, .pr small, .mention-prix) { color: inherit; }
+.allure-bandeaux .plan.hl .btn { background: #fff; color: var(--brand); }
+@media (min-width: 1081px) and (max-width: 1300px) { .allure-bandeaux .plan { padding: 32px 22px; } .allure-bandeaux .plan .pr { font-size: 34px; } }
+.allure-bandeaux .bascule-choix label { font-weight: 400; }
+/* Articles : photo, titre, rubrique, extrait, sans cadre. */
+.allure-bandeaux .gcard { border: 0; padding: 0; background: none; }
+.allure-bandeaux .gcard img, .allure-bandeaux .gcard .vignette.ecran { border-radius: 5px; aspect-ratio: 3 / 2; }
+.allure-bandeaux .gcard h3 { font-size: 18px; }
+.allure-bandeaux .gcard small { display: none; }
+.allure-bandeaux .gcard p { color: inherit; }
+.allure-bandeaux .guides-all { text-align: center; margin-top: 50px; }
+.allure-bandeaux .guides-all a { display: inline-block; padding: 14px 28px; border-radius: var(--r-btn); background: var(--brand); color: var(--brand-ink); font-weight: 400; }
+/* Listes et formulaires au plus simple. */
+.allure-bandeaux .prose { max-width: none; }
+.allure-bandeaux .prose :is(p, li) { font-size: inherit; line-height: inherit; }
+.allure-bandeaux .prose.c { max-width: 880px; }
+.allure-bandeaux .prose h2 { font-size: 26px; }
+.allure-bandeaux .prose:not(.c) > h2.titre-bloc { font-size: clamp(26px, 2.6vw, 36px); }
+.allure-bandeaux .prose.c > h2:first-child { text-align: center; font-size: clamp(30px, 3vw, 44px); line-height: 1.4; margin-bottom: 26px; }
+.allure-bandeaux .sec.d .prose a { color: inherit; }
+.allure-bandeaux .form-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.allure-bandeaux .sec form.f { border: 0; padding: 0; background: none; border-radius: 0; }
+.allure-bandeaux .fld :is(input, select, textarea) { border-radius: 4px; background: var(--tint); padding: 14px; }
+@media (max-width: 900px) { .allure-bandeaux .form-wrap { grid-template-columns: minmax(0, 1fr); } }
+/* Pied : logo, bouton, liens soulignés. */
+.allure-bandeaux .site-f .in { grid-template-columns: 1.1fr 1fr 1fr 1.2fr; align-items: center; padding-block: 90px 28px; }
+.allure-bandeaux .site-f .brand img { height: auto; width: min(200px, 100%); }
+.allure-bandeaux .site-f h2 { font-weight: 400; font-size: 15px; letter-spacing: 0; text-transform: none; opacity: 1; color: inherit; }
+.allure-bandeaux .site-f nav { align-self: center; }
+.allure-bandeaux .site-f nav:has(.btn) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.allure-bandeaux .site-f li a:not(.btn) { text-decoration: underline 1px; text-underline-offset: 5px; opacity: 1; font-size: 16px; }
+.allure-bandeaux .site-f .legal { margin-top: 50px; }
+@media (max-width: 820px) { .allure-bandeaux .site-f .in { grid-template-columns: minmax(0, 1fr); padding-top: 60px; gap: 36px; } }
+/* Photos arrondies et ombrées, à la hauteur du texte ; voile de la couleur principale au survol. */
+.allure-bandeaux .split { align-items: stretch; }
+.allure-bandeaux .split > div:not(.photo-cadre) { align-self: center; }
+.allure-bandeaux .photo-cadre { display: block; position: relative; overflow: hidden; border-radius: 20px; box-shadow: var(--shadow); min-height: 340px; }
+.allure-bandeaux .photo-cadre > img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.allure-bandeaux .photo-cadre::after { content: ""; position: absolute; inset: 0; background: var(--brand); opacity: 0; transition: opacity .4s; }
+.allure-bandeaux .photo-cadre:hover::after { opacity: .25; }
+.allure-bandeaux .gcard .vignette { display: block; overflow: hidden; border-radius: 5px; }
+.allure-bandeaux .gcard .vignette img { transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.allure-bandeaux .gcard:hover .vignette img { transform: scale(1.1); }
+/* Titre seul sur un bandeau : trait court dessous. */
+.allure-bandeaux .sec.d .prose.c > h2:only-child { margin-bottom: 0; }
+.allure-bandeaux .sec.d .prose.c > h2:only-child::after { content: ""; display: block; width: 120px; height: 3px; margin: 26px auto 0; background: var(--brand); }
+
+/* Photo d'un texte avec visuel : cadre sans effet, sauf dans les allures qui l'emploient. */
+:where(.photo-cadre) { display: contents; }
+
+/* Flèche vers la suite de la page. */
+.vers-suite { display: grid; place-items: center; width: 52px; height: 52px; margin-top: 34px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); }
+.vers-suite svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero:has(.vers-suite) { position: relative; }
+.suite { position: absolute; bottom: 0; left: 0; scroll-margin-top: 90px; }
+
+/* Animations au défilement (réglage « animations », classe posée par la page ; voir js/animations.js). */
+.anime { scroll-behavior: smooth; }
+.anime main, .anime .site-f { overflow: clip; }
+.anime:not(.pret) .hero :is(h1, .lede, .visuel), .anime:not(.pret) .hero.photo-moitie .grid { opacity: 0; }
+.anime .mot { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .14em; margin-bottom: -.14em; }
+.anime .mot > span { display: inline-block; }
+.anime .sec:not(.hero) > .fp > img, .anime .hero.photo-moitie .visuel > img { position: absolute; top: -12%; left: 0; height: 124%; max-width: none; }
+.anime .hero.photo-moitie .visuel { overflow: hidden; transform-origin: left bottom; }
+.anime .vers-suite { animation: suite-rebond 2.4s infinite; }
+@keyframes suite-rebond { 0%, 20%, 53%, 80%, 100% { transform: none; } 40% { transform: translateY(-14px); } 65% { transform: translateY(-7px); } }
+.anime .bascule :is(.s1, .s2) { animation: bascule-entre .5s ease; }
+@keyframes bascule-entre { from { opacity: 0; } }
+/* Offre mise en avant : ondes discrètes derrière le texte. */
+.anime.allure-bandeaux .plan.hl { position: relative; isolation: isolate; overflow: hidden; }
+.anime.allure-bandeaux .plan.hl::before { content: ""; position: absolute; z-index: -1; right: -45%; top: -35%; width: 130%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 26px, currentColor 27px, transparent 28px 40px); opacity: .28; animation: ondes 14s linear infinite alternate; }
+@keyframes ondes { from { transform: scale(.75); } to { transform: scale(1.3); } }
+@media print { .anime .mot { overflow: visible; } }

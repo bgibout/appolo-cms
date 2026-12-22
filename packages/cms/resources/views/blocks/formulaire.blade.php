@@ -24,6 +24,8 @@
     <div>
         <h2>{{ \Appolo\Cms\Support\Texte::emphase(($data['titre'] ?? null) ?: $textes[0]) }}</h2>
         @if (filled($data['texte'] ?? null))<p class="lede">{{ $data['texte'] }}</p>@endif
+        @if (filled(strip_tags((string) ($data['encart'] ?? ''))))<div class="prose encart">{!! str($data['encart'])->sanitizeHtml() !!}</div>@endif
+        <x-boutons :boutons="$data['boutons'] ?? []" />
         @if (count($etapes = array_values(array_filter((array) ($data['etapes'] ?? []), 'filled'))))
             @if (filled($data['etapes_titre'] ?? null))<h3 class="next-t">{{ $data['etapes_titre'] }}</h3>@endif
             <div class="next">
@@ -62,6 +64,7 @@
                 ['telephone', $telRequis ? 'Téléphone' : 'Téléphone (facultatif)', 'tel', $telRequis, 'tel'],
                 ['societe', (($data['libelle_societe'] ?? null) ?: 'Structure').($socRequise ? '' : ' (facultatif)'), 'text', $socRequise, 'organization'],
             ] as [$name, $label, $input, $requis, $auto])
+                @continue(($name === 'telephone' && ! empty($data['sans_telephone'])) || ($name === 'societe' && ! empty($data['sans_societe'])))
                 <div @class(['fld', 'demi' => in_array($name, ['prenom', 'nom'], true), 'w' => $name === 'societe', 'err' => $err($name)])>
                     <label for="{{ $id }}-{{ $name }}">{{ $label }}</label>
                     <input id="{{ $id }}-{{ $name }}" name="{{ $name }}" type="{{ $input }}" value="{{ $old($name) }}" autocomplete="{{ $auto }}" @if ($name === 'societe' && filled($data['exemple_societe'] ?? null)) placeholder="{{ $data['exemple_societe'] }}" @endif @if ($requis) required aria-required="true" @endif @if ($err($name)) aria-invalid="true" aria-describedby="{{ $id }}-{{ $name }}-e" @endif>
@@ -108,6 +111,7 @@
             @endunless
 
             {{-- Champs facultatifs repliés : le formulaire paraît plus court, rien n'est retiré. --}}
+            @unless (! empty($data['sans_fonction']) && ! $replie)
             <details class="fld w plus" @if (filled($old('fonction')) || ($replie && filled($old('message')))) open @endif>
                 <summary>Ajouter une précision <span>({{ $replie ? 'fonction, message' : 'fonction' }})</span></summary>
                 <div class="plus-in">
@@ -120,6 +124,7 @@
                     @endif
                 </div>
             </details>
+            @endunless
             @php($lienConf = '<a href="'.e(\Appolo\Cms\Models\Page::lienConfidentialite()).'">Confidentialité</a>')
             @php($phrase = \Appolo\Cms\Models\Setting::get('formulaires_consentement'))
             <label @class(['consent', 'err' => $err('consentement')])><input type="checkbox" name="consentement" value="1" required @checked($old('consentement'))> <span>{!! filled($phrase) ? preg_replace('/Confidentialité/u', $lienConf, e($phrase), 1) : 'J\'accepte '.e(\Appolo\Cms\Support\Texte::que((string) \Appolo\Cms\Models\Setting::get('raison_sociale'))).' utilise ces informations pour me recontacter (voir la page '.$lienConf.').' !!}@if ($err('consentement'))<small class="e">{{ $err('consentement') }}</small>@endif</span></label>

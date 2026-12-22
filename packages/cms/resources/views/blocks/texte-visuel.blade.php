@@ -66,7 +66,7 @@
                     <x-media class="mini" :id="$data['incruste_media']" sizes="220px" />
                 </div>
             @else
-                <x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" />
+                <div class="photo-cadre"><x-media class="plain" :id="$data['media'] ?? null" sizes="(max-width: 900px) 100vw, 640px" /></div>
             @endif
     @endswitch
 </div>

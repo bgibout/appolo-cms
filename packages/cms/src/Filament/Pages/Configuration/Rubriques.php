@@ -30,6 +30,9 @@ class Rubriques extends PageDeReglages
     {
         return [
             Section::make('Guides')->columns(2)->schema([
+                TextInput::make('guides_nom')->label('Nom de la rubrique')->required()->maxLength(40)->helperText('Dans le fil d\'Ariane et les liens : Guides, Actualités, Blog…'),
+                TextInput::make('guides_chemin')->label('Adresse de la rubrique')->required()->prefix('/')->maxLength(60)->rule('regex:/^[a-z0-9-]+$/')
+                    ->helperText('« actualites » donne /actualites. Les adresses en /guides y renvoient.'),
                 TextInput::make('guides_titre')->label('Titre de la rubrique')->required()->maxLength(80),
                 TextInput::make('guides_auteur')->label('Auteur par défaut')->maxLength(120)->placeholder(fn () => 'L\'équipe '.Setting::siteName()),
                 Textarea::make('guides_intro')->label('Présentation de la rubrique')->rows(2)->maxLength(300)->columnSpanFull(),
