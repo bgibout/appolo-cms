@@ -69,13 +69,20 @@ class MenuResource extends Resource
                     ->helperText(fn (Get $get) => $get('type') === 'bouton' ? 'Si aucune page n\'est choisie.' : null),
                 TextInput::make('label')->label('Libellé')->maxLength(60)
                     ->required(fn (Get $get) => $get('type') !== 'page')->helperText('Vide pour une page : son titre.'),
-                TextInput::make('description')->label('Description courte')->maxLength(100)->helperText('Sous-menus Fonctionnalités et Secteurs.'),
+                TextInput::make('description')->label('Description courte')->maxLength(100)->helperText('Affichée dans les sous-menus.'),
                 Fields::icon(),
                 Toggle::make('nouvel_onglet')->label('Nouvel onglet'),
                 Toggle::make('masque')->label('Masquer'),
             ]),
         ];
+        if (! $withChildren) {
+            $fields[] = Fields::media('media', 'Image du grand menu')->helperText('Affichée à côté de la liste quand la ligne est survolée (ordinateur). Sans effet dans un sous-menu simple.');
+        }
         if ($withChildren) {
+            $fields[] = Grid::make(2)->schema([
+                Toggle::make('grand')->label('Grand menu')->live()->helperText('Menu principal : le sous-menu s\'ouvre sur toute la largeur, avec les noms en liste et l\'image de la ligne survolée. Au téléphone, il se déplie.'),
+                TextInput::make('tout_libelle')->label('Lien vers la page complète')->maxLength(60)->placeholder('Tous les secteurs')->visible(fn (Get $get) => (bool) $get('grand')),
+            ]);
             $fields[] = Repeater::make('enfants')->label('Sous-menu')->schema(self::itemSchema(false))
                 ->reorderableWithDragAndDrop()->collapsible()->collapsed()
                 ->itemLabel(fn (array $state) => self::itemLabel($state))

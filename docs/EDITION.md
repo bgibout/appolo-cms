@@ -94,6 +94,8 @@ Les données d'un bloc gardent la version de son schéma (`_v`). Ajouter un cham
 
 Six emplacements fixes : menu principal, bouton d'action de l'en-tête, trois colonnes de pied de page, barre légale. Éléments : page du site (l'adresse suit ; une page hors ligne n'apparaît pas), ancre, lien externe (nouvel onglet), bouton. Sous-menus sur un niveau, avec description courte et icône.
 
+**Grand menu** (menu principal) : cocher « Grand menu » sur un élément qui a un sous-menu. Le panneau s'ouvre sur toute la largeur, noms à gauche, image et description de la ligne survolée à droite ; l'image se choisit sur chaque sous-élément. « Lien vers la page complète » mène à la page de l'élément. Au téléphone, la rubrique se déplie sur place, sans image.
+
 ## Redirections et réglages
 
 - Redirections 301 ou 302 éditables, avec compteur de visites. Celles créées par un changement d'adresse portent la note « Changement d'adresse de la page ».

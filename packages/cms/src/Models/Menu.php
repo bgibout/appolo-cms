@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * Menu d'un emplacement fixe du site. Les éléments (JSON) pointent vers une page par son id : son adresse suit.
  * Un élément : type (page, ancre, externe, bouton), page_id, label, url, description, icone, masque, nouvel_onglet, enfants.
+ * Grand menu : `grand` et `tout_libelle` sur l'élément principal, `media` sur chaque sous-élément.
  */
 class Menu extends Model
 {
@@ -37,7 +38,7 @@ class Menu extends Model
     /**
      * Éléments prêts à afficher : masqués et pages hors ligne retirés, adresses résolues.
      *
-     * @return list<array{label: string, url: string, description: ?string, icone: ?string, bouton: bool, nouvel_onglet: bool, enfants: list<array>}>
+     * @return list<array{label: string, url: string, description: ?string, icone: ?string, media: ?int, grand: bool, tout_libelle: ?string, bouton: bool, nouvel_onglet: bool, enfants: list<array>}>
      */
     public static function resolved(string $location): array
     {
@@ -70,15 +71,19 @@ class Menu extends Model
                 'ancre' => ($page?->path ?? '').'#'.ltrim((string) ($item['url'] ?? ''), '#'),
                 default => $page?->path ?? (string) ($item['url'] ?? '#'),
             };
+            $enfants = self::resolveItems($item['enfants'] ?? [], $pages);
             $out[] = [
                 'label' => (string) (($item['label'] ?? null) ?: $page?->title),
                 'url' => $url,
                 'description' => $item['description'] ?? null,
                 'icone' => $item['icone'] ?? null,
+                'media' => filled($item['media'] ?? null) ? (int) $item['media'] : null,
+                'grand' => ! empty($item['grand']) && count($enfants) > 0,
+                'tout_libelle' => $item['tout_libelle'] ?? null,
                 'bouton' => $type === 'bouton',
                 // Un lien externe vers un autre site s'ouvre dans un nouvel onglet ; une adresse du site (/guides) non.
                 'nouvel_onglet' => ! empty($item['nouvel_onglet']) || ($type === 'externe' && preg_match('#^https?://#', $url) === 1),
-                'enfants' => self::resolveItems($item['enfants'] ?? [], $pages),
+                'enfants' => $enfants,
             ];
         }
 

@@ -23,12 +23,15 @@
             </button>
         </div>
         <nav aria-label="Menu principal" style="display:contents">
-            <ul class="nav" id="site-nav">
+            <ul @class(['nav', 'avec-grand' => collect($principal)->contains('grand', true)]) id="site-nav">
                 @foreach ($principal as $item)
-                    @php($on = $item['url'] === $current || collect($item['enfants'])->contains('url', $current))
-                    <li @class(['has-sub' => count($item['enfants']), 'on' => $on])>
+                    {{-- Une page présente aussi au premier niveau n'allume que sa propre entrée. --}}
+                    @php($on = $item['url'] === $current || (collect($item['enfants'])->contains('url', $current) && ! collect($principal)->contains('url', $current)))
+                    <li @class(['has-sub' => count($item['enfants']) && ! $item['grand'], 'grand' => $item['grand'], 'on' => $on])>
                         <a href="{{ $item['url'] }}" @if ($item['url'] === $current) aria-current="page" @endif @if ($item['nouvel_onglet']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a>
-                        @if (count($item['enfants']))
+                        @if ($item['grand'])
+                            @include('cms::partials.grand-menu', ['item' => $item, 'cle' => $loop->index, 'current' => $current])
+                        @elseif (count($item['enfants']))
                             <ul class="sub">
                                 @foreach ($item['enfants'] as $sub)
                                     <li><a href="{{ $sub['url'] }}" @if ($sub['url'] === $current) aria-current="page" @endif @if ($sub['nouvel_onglet']) target="_blank" rel="noopener" @endif>
@@ -56,6 +59,40 @@
             b.setAttribute('aria-expanded', String(open));
             b.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
         });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && h.classList.contains('open')) b.click(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && h.classList.contains('open') && ! h.querySelector('.grand.ouvert')) b.click(); });
+
+        // Grand menu : souris (survol avec un court délai), clavier et doigt (bouton), un seul ouvert à la fois.
+        const grands = [...h.querySelectorAll('.nav > .grand')], large = matchMedia('(min-width: 961px)');
+        if (! grands.length) return;
+        let delai, survole = 0;
+        const regler = (li, ouvert) => {
+            if (ouvert) grands.forEach((g) => g !== li && regler(g, false));
+            li.classList.toggle('ouvert', ouvert);
+            li.querySelector('.gm-plus').setAttribute('aria-expanded', String(ouvert));
+            // Les images ne se chargent qu'à la première ouverture, et jamais au téléphone.
+            if (ouvert && large.matches) li.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; });
+        };
+        const plusTard = (f, ms) => { clearTimeout(delai); delai = setTimeout(f, ms); };
+        grands.forEach((li) => {
+            const lien = li.querySelector(':scope > a'), plus = li.querySelector('.gm-plus'), lignes = [...li.querySelectorAll('.gm-liste > li')];
+            const activer = (l) => lignes.forEach((x) => x.classList.toggle('act', x === l));
+            li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && large.matches) plusTard(() => { if (! li.classList.contains('ouvert')) survole = Date.now(); regler(li, true); }, h.querySelector('.grand.ouvert') ? 60 : 120); });
+            li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && large.matches) plusTard(() => regler(li, false), 220); });
+            // Un clic juste après l'ouverture au survol ne doit pas refermer.
+            plus.addEventListener('click', () => { clearTimeout(delai); if (Date.now() - survole < 600) return; regler(li, ! li.classList.contains('ouvert')); });
+            // Au téléphone, toute la ligne déplie la rubrique ; sa page complète est le dernier lien.
+            lien.addEventListener('click', (e) => { if (! large.matches) { e.preventDefault(); plus.click(); } });
+            li.addEventListener('focusout', (e) => { if (large.matches && e.relatedTarget && ! li.contains(e.relatedTarget)) regler(li, false); });
+            li.addEventListener('keydown', (e) => { if (e.key === 'Escape' && li.classList.contains('ouvert')) { e.stopPropagation(); regler(li, false); plus.focus(); } });
+            let vise;
+            lignes.forEach((l) => {
+                l.addEventListener('pointerenter', () => { clearTimeout(vise); vise = setTimeout(() => activer(l), 70); });
+                l.addEventListener('pointerleave', () => clearTimeout(vise));
+                l.addEventListener('focusin', () => activer(l));
+            });
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') grands.forEach((g) => regler(g, false)); });
+        document.addEventListener('pointerdown', (e) => { if (large.matches && ! h.contains(e.target)) grands.forEach((g) => regler(g, false)); });
+        large.addEventListener('change', () => grands.forEach((g) => regler(g, false)));
     })();
 </script>
