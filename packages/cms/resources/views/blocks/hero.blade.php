@@ -17,6 +17,7 @@
             @if (count($data['preuves'] ?? []))
                 <div class="proof">@foreach ($data['preuves'] as $preuve)<span>{{ $preuve }}</span>@endforeach</div>
             @endif
+            @if (! empty($data['fleche']))<a class="vers-suite" href="#suite" aria-label="Aller à la suite de la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></a>@endif
         </div>
         @if ($visuel !== 'aucun')
             <div class="visuel">
@@ -129,3 +130,4 @@
         @endif
     </div>
 </div>
+@if (! empty($data['fleche']))<span class="suite" id="suite"></span>@endif

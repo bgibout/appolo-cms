@@ -77,6 +77,8 @@ class Setting extends Model
         'entete_sombre' => false,
         // Captures d'écran agrandies au clic (site OSCAR).
         'captures_agrandir' => false,
+        // Titres, textes et photos animés à leur arrivée à l'écran (dist/js/animations.js).
+        'animations' => false,
         // Mise en page d'un guide : « encadre » (repères dans un encadré à côté des premiers textes), « colonne » ou « article » (sommaire à côté).
         'guides_mise_en_page' => 'encadre',
         // Phrase de la case de consentement des formulaires ; vide : la phrase du CMS.

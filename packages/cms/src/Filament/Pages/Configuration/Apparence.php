@@ -62,6 +62,8 @@ class Apparence extends PageDeReglages
                     Fieldset::make('Couleurs en thème sombre')->statePath('sombre')->columns(4)->columnSpanFull()->schema(self::colorFields('sombre')),
                 ]),
             Section::make('Pages')->schema([
+                Toggle::make('animations')->label('Animer les titres et les images')
+                    ->helperText('Au défilement : titres révélés mot à mot, photos dévoilées, cartes l\'une après l\'autre, photos de fond plus lentes que la page. Rien ne bouge sur un appareil réglé pour réduire les animations. Un bloc peut en être exclu (Affichage › Sans animation).'),
                 Toggle::make('captures_agrandir')->label('Agrandir les captures au clic')
                     ->helperText('Un clic sur une capture d\'écran l\'ouvre en grand ; Échap ou un clic à côté la ferme.'),
                 Toggle::make('entete_sombre')->label('En-tête sur fond sombre')

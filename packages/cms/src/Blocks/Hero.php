@@ -65,6 +65,7 @@ class Hero extends Block
             ]),
             Textarea::make('texte')->label('Texte')->rows(3)->maxLength(500),
             Fields::buttons(),
+            Toggle::make('fleche')->label('Flèche vers la suite de la page'),
             Repeater::make('preuves')->label('Arguments courts sous les boutons')->simple(TextInput::make('texte')->required()->maxLength(60))->defaultItems(0)->maxItems(5)->addActionLabel('Ajouter un argument'),
             Fields::row([
                 Select::make('visuel')->label('Visuel')->options(self::VISUELS)->default('ecran')->live()->selectablePlaceholder(false),
@@ -158,7 +159,7 @@ class Hero extends Block
             ['surtitre' => 'Démonstration', 'titre' => 'Un titre centré, sans visuel.', 'texte' => 'Mise en page « centré ».', 'visuel' => 'aucun', 'mise_en_page' => 'centre',
                 'boutons' => [['libelle' => 'Voir les tarifs', 'lien' => '/tarifs', 'style' => 'secondaire']], 'preuves' => ['Sans engagement', 'Hébergé en France']],
             ['surtitre' => 'Bars, discothèques', 'titre' => 'Vos clients repartent en sécurité.', 'emphase' => 'Vous, en règle.', 'texte' => 'Deux photos qui se chevauchent.', 'visuel' => 'duo', 'media' => null, 'second_media' => null, 'annotation' => 'Quelques secondes, sans personnel', 'options' => ['fond' => 'sombre']],
-            ['titre' => 'Une solution *pour les particuliers*', 'texte' => 'Photo bord à bord, sur la moitié droite de l\'écran.', 'visuel' => 'moitie', 'media' => null, 'options' => ['fond' => 'sombre']],
+            ['titre' => 'Une solution *pour les particuliers*', 'texte' => 'Photo bord à bord, sur la moitié droite de l\'écran.', 'visuel' => 'moitie', 'media' => null, 'fleche' => true, 'options' => ['fond' => 'sombre']],
         ];
     }
 }

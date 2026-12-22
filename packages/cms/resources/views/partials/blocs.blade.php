@@ -22,6 +22,7 @@
             'esp-'.($options['espacement'] ?? 'normal'),
             $class::sectionClass($data),
             'fond-photo' => $fondPhoto,
+            'sans-anim' => ! empty($options['sans_animation']),
         ]) @if (filled($options['ancre'] ?? null)) id="{{ $options['ancre'] }}" @endif @isset($block['_i']) data-cms-bloc="{{ $block['_i'] }}" @endisset>
             @if ($fondPhoto)
                 <div class="fp" aria-hidden="true" style="--voile: {{ max(0, min(100, (int) ($options['voile'] ?? 80))) }}%"><x-media :id="$options['fond_media']" sizes="100vw" alt="" /></div>

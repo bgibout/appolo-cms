@@ -42,6 +42,7 @@ class Fields
             self::media('fond_media', 'Photo de fond')->columnSpan(2)->live()->helperText('Derrière le bloc, sur toute la largeur, sous un voile à la couleur du fond choisi.'),
             TextInput::make('voile')->label('Voile (%)')->numeric()->minValue(0)->maxValue(100)->default(80)->helperText('100 : la photo ne se voit plus.')->visible(fn ($get) => filled($get('fond_media'))),
             Toggle::make('titre_centre')->label('Titre de section centré'),
+            Toggle::make('sans_animation')->label('Sans animation')->helperText('Si les animations du site sont activées.'),
             Toggle::make('masque')->label('Masquer ce bloc')->helperText('Il reste dans la page, sans s\'afficher.'),
             DatePicker::make('visible_du')->label('Afficher à partir du')->native(false)->displayFormat('d/m/Y'),
             DatePicker::make('visible_au')->label('Jusqu\'au')->native(false)->displayFormat('d/m/Y')->afterOrEqual('visible_du'),

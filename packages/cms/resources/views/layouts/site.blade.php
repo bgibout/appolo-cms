@@ -26,6 +26,16 @@
     @endif
     <link rel="stylesheet" href="{{ \Appolo\Cms\Support\Assets::url('css/site.css') }}">
     <style id="cms-theme">{!! \Appolo\Cms\Support\Theme::css($theme) !!}</style>
+    @if (\Appolo\Cms\Models\Setting::get('animations'))
+    <script>
+        // Animations : classe posée avant l'affichage ; retirée si le script n'arrive pas, pour ne jamais laisser un titre masqué.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('anime');
+            setTimeout(() => { const c = document.documentElement.classList; if (!c.contains('pret')) c.remove('anime'); }, 2500);
+        }
+    </script>
+    <script src="{{ \Appolo\Cms\Support\Assets::url('js/animations.js') }}" defer></script>
+    @endif
     @foreach ($jsonLd ?? [] as $node)
     <script type="application/ld+json">{!! json_encode(['@'.'context' => 'https://schema.org'] + $node, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endforeach

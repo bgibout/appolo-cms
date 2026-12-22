@@ -111,6 +111,20 @@ class AllureBandeauxTest extends TestCase
         $this->get('/')->assertOk()->assertSee('id="avertissement"', false)->assertSee('<strong>facultative</strong>', false)->assertSee('Compris')->assertDontSee('alert(1)', false);
     }
 
+    public function test_animations_seulement_si_le_site_les_active(): void
+    {
+        $this->page('anime', [
+            ['type' => 'hero', 'data' => ['titre' => 'Un *titre*', 'visuel' => 'moitie', 'fleche' => true, 'options' => ['fond' => 'sombre']]],
+            ['type' => 'texte', 'data' => ['titre' => 'Fixe', 'contenu' => '<p>Texte</p>', 'options' => ['sans_animation' => true]]],
+        ]);
+        $this->get('/anime')->assertOk()->assertDontSee('animations.js', false)->assertSee('href="#suite"', false)->assertSee('id="suite"', false)->assertSee('sans-anim', false);
+        Setting::put(['animations' => true]);
+
+        // La page arrive entière : c'est le script qui pose l'état de départ, jamais le HTML.
+        $this->get('/anime')->assertOk()->assertSee('js/animations.js', false)->assertSee('prefers-reduced-motion', false);
+        $this->assertFileExists(base_path('../packages/cms/resources/dist/js/animations.js'));
+    }
+
     public function test_formulaire_court_sans_telephone_ni_structure(): void
     {
         Mail::fake();
