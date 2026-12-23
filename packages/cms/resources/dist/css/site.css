@@ -1953,7 +1953,9 @@ a.carte-photo:hover > img { transform: scale(1.04); }
     .act .gm-image img { animation: gm-vient .2s ease; }
   }
 }
-@media (min-width: 961px) and (max-width: 1140px) { .nav.avec-grand { gap: 0; } .nav.avec-grand > li > a { padding-inline: 6px; font-size: 14.5px; } .nav.avec-grand > .grand > a { padding-right: 0; } .gm-plus { width: 16px; } .site-h:has(.avec-grand) > .in { gap: 14px; } }
+@media (min-width: 961px) and (max-width: 1220px) { .nav.avec-grand { gap: 0; } .nav.avec-grand > li > a { padding-inline: 6px; font-size: 14.5px; } .nav.avec-grand > .grand > a { padding-right: 0; } .gm-plus { width: 16px; } .site-h:has(.avec-grand) > .in { gap: 14px; } }
+/* Tablette en paysage : six rubriques et deux boutons tiennent sur une ligne sans que les noms se touchent. */
+@media (min-width: 961px) and (max-width: 1070px) { .site-h:has(.avec-grand) > .in { gap: 14px; } .site-h:has(.avec-grand) .logo img { height: 34px; } .site-h:has(.avec-grand) .h-act { gap: 10px; } .site-h:has(.avec-grand) .h-act .btn.sm { padding-inline: 14px; font-size: 14px; } .nav.avec-grand > li > a { padding-inline: 4px; font-size: 14px; letter-spacing: -.01em; } }
 @keyframes gm-vient { from { opacity: 0; } }
 @media (max-width: 960px) {
   .nav.avec-grand { gap: 0; }
