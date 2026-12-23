@@ -41,6 +41,16 @@
                 </div>
             @endforeach
         </div>
+    @elseif ($style === 'etapes_sobres')
+        <ol class="etapes-sobres c{{ $colonnes }}">
+            @foreach ($data['cartes'] ?? [] as $c)
+                <li>
+                    <span class="n" aria-hidden="true">{{ filled($c['numero'] ?? null) ? $c['numero'] : $loop->iteration }}</span>
+                    <h3>@if (filled($c['lien'] ?? null))<a href="{{ $c['lien'] }}">{{ $c['titre'] ?? '' }}</a>@else{{ $c['titre'] ?? '' }}@endif</h3>
+                    @if (filled($c['texte'] ?? null))<p>{{ $c['texte'] }}</p>@endif
+                </li>
+            @endforeach
+        </ol>
     @elseif ($style === 'fil')
         <ol class="fil" style="--n: {{ max(1, min(5, count($data['cartes'] ?? []))) }}">
             @foreach ($data['cartes'] ?? [] as $c)

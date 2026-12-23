@@ -15,7 +15,8 @@ use Filament\Forms\Components\Toggle;
  * sur deux écrans, comme sur l'accueil de la maquette), vidéo, tableau d'exemple, carte de diagnostic (score sur 100 et points relevés, sur fond foncé)
  * ou photo carrée avec des pastilles qui débordent sur son bord droit (les étapes d'un parcours, la dernière en vert),
  * ou scène illustrée (image détourée) posée au bas du bandeau, sur une bande de sol facultative, avec une version pour téléphone,
- * ou questions : une liste de deux à six questions sous le texte, chacune ouvrant son écran (à droite, ou sous la question au téléphone), sans JavaScript,
+ * ou questions : une liste de deux à six questions sous le texte, chacune ouvrant son écran (à droite, ou sous la question au téléphone), sans JavaScript
+ * (`questions_bouton` : le lien de la question choisie devient un bouton sous la liste, pour choisir un métier, une offre…),
  * ou mosaïque de deux à quatre captures (fenêtres de navigateur ou écrans sur pied) avec une étiquette chacune, sur deux colonnes décalées.
  */
 class Hero extends Block
@@ -150,6 +151,8 @@ class Hero extends Block
                     Fields::link(),
                     Toggle::make('ouverte')->label('Affichée à l\'arrivée')->helperText('Sinon, la première.'),
                 ]),
+            Toggle::make('questions_bouton')->label('Lien de la question choisie en bouton, sous la liste')->visible(fn ($get) => $get('visuel') === 'questions')
+                ->helperText('Pour faire choisir (un métier, une offre…) puis avancer. Sinon, un lien sous l\'écran.'),
             TextInput::make('diag_note')->label('Note sous la carte')->maxLength(120)->visible(fn ($get) => $get('visuel') === 'diagnostic'),
         ];
     }
@@ -186,6 +189,8 @@ class Hero extends Block
             ['surtitre' => 'Logiciel métier', 'titre' => 'Qui est où, avec quel matériel,', 'emphase' => 'et est-ce en règle ?', 'texte' => 'Chaque question ouvre son écran.', 'visuel' => 'questions', 'options' => ['fond' => 'sombre'],
                 'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal']],
                 'questions' => [['question' => 'Est-ce à jour ?', 'sujet' => 'Contrôles', 'media' => null], ['question' => 'Qui l\'a ?', 'sujet' => 'Magasin', 'media' => null, 'libelle' => 'Voir le magasin', 'lien' => '/magasin', 'ouverte' => true], ['question' => 'Où est la preuve ?', 'sujet' => 'Dossiers', 'media' => null]]],
+            ['surtitre' => 'Essai gratuit', 'titre' => 'Quel est *votre métier ?*', 'texte' => 'Le bouton suit le choix.', 'visuel' => 'questions', 'questions_bouton' => true, 'preuves' => ['Sans carte bancaire'], 'options' => ['fond' => 'sombre'],
+                'questions' => [['question' => 'Commerce', 'sujet' => 'Boutique, restaurant', 'media' => null, 'libelle' => 'Créer mon espace commerce', 'lien' => '/demo?metier=commerce'], ['question' => 'Atelier', 'sujet' => 'Fabrication', 'media' => null, 'libelle' => 'Créer mon espace atelier', 'lien' => '/demo?metier=atelier']]],
         ];
     }
 }

@@ -34,6 +34,8 @@ class Tableau extends Block
                 Select::make('disposition')->label('Disposition')->options(['dessous' => 'Tableau sous le titre', 'cote' => 'Titre à gauche, tableau à droite'])->default('dessous')->selectablePlaceholder(false),
                 Select::make('marques')->label('Cellules « oui »')->options(['coches' => 'Coche', 'points' => 'Point plein'])->default('coches')->selectablePlaceholder(false),
             ]),
+            Select::make('presentation')->label('Présentation')->options(['cadre' => 'Tableau encadré', 'filets' => 'Lignes séparées par un filet, sans en-têtes (deux colonnes)'])->default('cadre')->selectablePlaceholder(false)
+                ->helperText('Sans en-têtes, le libellé des colonnes reste lu par les lecteurs d\'écran ; sur téléphone, le texte passe sous son libellé.'),
             Repeater::make('colonnes')->label('Colonnes')->simple(TextInput::make('libelle')->maxLength(60))->minItems(2)->maxItems(6)->addActionLabel('Ajouter une colonne')
                 ->helperText('La première colonne porte le libellé des lignes.'),
             Repeater::make('lignes')->label('Lignes')->minItems(1)->addActionLabel('Ajouter une ligne')->collapsible()
@@ -50,6 +52,8 @@ class Tableau extends Block
     public static function variants(): array
     {
         return [['titre' => 'Tableau à côté du titre, en points', 'intro' => 'Un repère, pas une limite.', 'disposition' => 'cote', 'marques' => 'points', 'colonnes' => ['Contrôle', 'BTP', 'Industrie'],
-            'lignes' => [['cellules' => ['Levage', 'oui', 'oui'], 'lien' => '/tarifs'], ['cellules' => ['Véhicules', 'oui', 'non']]]]];
+            'lignes' => [['cellules' => ['Levage', 'oui', 'oui'], 'lien' => '/tarifs'], ['cellules' => ['Véhicules', 'oui', 'non']]]],
+            ['titre' => 'Lignes à filets', 'intro' => 'Une réponse par ligne.', 'disposition' => 'cote', 'presentation' => 'filets', 'colonnes' => ['Votre choix', 'Ce qui se passe'],
+                'lignes' => [['cellules' => ['Vous continuez', 'Vos données restent en place.']], ['cellules' => ['Vous arrêtez', 'Aucune démarche.']]]]];
     }
 }

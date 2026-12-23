@@ -15,7 +15,7 @@ use Filament\Forms\Components\TextInput;
  */
 class GrilleFonctions extends Block
 {
-    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage', 'portes' => 'Deux portes (grandes cartes avec photo)', 'filets' => 'Colonnes séparées par un filet', 'ecrans' => 'Cartes avec un écran sur fond pâle', 'fil' => 'Suite d\'événements, avec un état (3 à 5)'];
+    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'etapes_sobres' => 'Étapes numérotées, sans cadre', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage', 'portes' => 'Deux portes (grandes cartes avec photo)', 'filets' => 'Colonnes séparées par un filet', 'ecrans' => 'Cartes avec un écran sur fond pâle', 'fil' => 'Suite d\'événements, avec un état (3 à 5)'];
 
     /** Styles où chaque carte a une icône. */
     public const AVEC_ICONE = ['icones', 'portraits', 'autour', 'decalees'];
@@ -50,7 +50,7 @@ class GrilleFonctions extends Block
                 ->schema([
                     Fields::icon()->visible(fn ($get) => in_array($get('../../style'), [...self::AVEC_ICONE, null], true)),
                     Fields::media('media', 'Photo')->visible(fn ($get) => in_array($get('../../style'), ['portraits', 'portes', 'ecrans'], true)),
-                    TextInput::make('numero')->label('Numéro')->maxLength(4)->visible(fn ($get) => in_array($get('../../style'), ['cartes', 'etapes'], true)),
+                    TextInput::make('numero')->label('Numéro')->maxLength(4)->visible(fn ($get) => in_array($get('../../style'), ['cartes', 'etapes', 'etapes_sobres'], true)),
                     TextInput::make('surtitre')->label(fn ($get) => $get('../../style') === 'profils' ? 'Qui' : 'Surtitre')->maxLength(60)->visible(fn ($get) => in_array($get('../../style'), ['profils', 'portes', 'ecrans', 'fil'], true)),
                     TextInput::make('citation')->label('Question ou citation')->maxLength(120)->visible(fn ($get) => $get('../../style') === 'profils'),
                     TextInput::make('titre')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Qui (sous la bulle)' : 'Titre')->maxLength(80)->required(fn ($get) => $get('../../style') !== 'profils')->visible(fn ($get) => $get('../../style') !== 'profils'),
@@ -102,6 +102,9 @@ class GrilleFonctions extends Block
             ['titre' => 'Style « étapes numérotées »', 'style' => 'etapes', 'colonnes' => 3, 'cartes' => [
                 ['numero' => '01', 'titre' => 'Recenser', 'texte' => 'Importez votre parc.'], ['numero' => '02', 'titre' => 'Planifier', 'texte' => 'Chaque contrôle a sa date.'], ['numero' => '03', 'titre' => 'Prouver', 'texte' => 'Les rapports sont classés.'],
             ], 'boutons' => [['libelle' => 'Demander une démo', 'lien' => '/demo', 'style' => 'principal']]],
+            ['titre' => 'Style « étapes numérotées, sans cadre »', 'style' => 'etapes_sobres', 'colonnes' => 3, 'cartes' => [
+                ['titre' => 'Vous créez votre compte', 'texte' => 'Deux minutes.'], ['titre' => 'Vous choisissez', 'texte' => 'La liste est déjà remplie.'], ['titre' => 'Vous essayez', 'texte' => 'Avec vos données.'],
+            ]],
             ['titre' => 'Style « liens texte »', 'style' => 'liens', 'colonnes' => 3, 'cartes' => [
                 ['titre' => 'Sites web', 'texte' => 'Vitrines, catalogues et refontes.', 'lien' => '/sites-web'], ['titre' => 'Applications', 'texte' => 'Web et mobiles, sur iOS et Android.', 'lien' => '/applications'],
                 ['titre' => 'Logiciels métier', 'texte' => 'Plateformes et outils internes.', 'lien' => '/logiciels'],

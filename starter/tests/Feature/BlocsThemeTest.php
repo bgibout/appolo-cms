@@ -306,6 +306,27 @@ class BlocsThemeTest extends TestCase
         $this->assertSame(1, substr_count($html, ' checked>'));
     }
 
+    public function test_hero_a_questions_avec_bouton_sous_la_liste(): void
+    {
+        $questions = [['question' => 'BTP', 'libelle' => 'Créer mon espace BTP', 'lien' => 'https://appli.test/essai?metier=btp'], ['question' => 'Industrie', 'lien' => '/industrie']];
+        $this->page([['type' => 'hero', 'data' => ['titre' => 'Quel métier ?', 'visuel' => 'questions', 'questions_bouton' => true, 'questions' => $questions]]]);
+
+        $this->get('/essai')->assertOk()->assertSee('class="qst a-bouton"', false)->assertDontSee('lien-fort', false)
+            ->assertSee('<p class="qst-b"><a class="btn p" href="https://appli.test/essai?metier=btp">Créer mon espace BTP</a></p>', false)
+            ->assertSee('<a class="btn p" href="/industrie">Continuer</a>', false);
+    }
+
+    public function test_etapes_sans_cadre_et_tableau_a_filets(): void
+    {
+        $this->page([
+            ['type' => 'grille_fonctions', 'data' => ['style' => 'etapes_sobres', 'cartes' => [['titre' => 'Compte'], ['titre' => 'Choix', 'numero' => 'B']]]],
+            ['type' => 'tableau', 'data' => ['presentation' => 'filets', 'colonnes' => ['Votre choix', 'Suite'], 'lignes' => [['cellules' => ['Vous arrêtez', 'Aucune démarche.']]]]],
+        ]);
+
+        $this->get('/essai')->assertOk()->assertSee('<ol class="etapes-sobres c3">', false)->assertSee('<span class="n" aria-hidden="true">1</span>', false)->assertSee('<span class="n" aria-hidden="true">B</span>', false)
+            ->assertSee('class="compare a-filets"', false)->assertSee('<th scope="col">Votre choix</th>', false);
+    }
+
     public function test_image_pour_telephone_et_acces_rapides(): void
     {
         [$grande, $petite] = array_map(fn ($n) => Media::create(['uuid' => (string) Str::uuid(), 'name' => $n, 'original_name' => $n.'.png', 'type' => 'image', 'mime' => 'image/png', 'size' => 10, 'width' => 800, 'height' => 600]), ['ordinateur', 'telephone']);

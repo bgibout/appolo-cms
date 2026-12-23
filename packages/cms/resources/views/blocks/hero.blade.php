@@ -18,14 +18,16 @@
                 @php($questions = array_values(array_filter($data['questions'] ?? [], fn ($q) => filled($q['question'] ?? null))))
                 @php($ouverte = max(0, (int) collect($questions)->search(fn ($q) => ! empty($q['ouverte']))))
                 @php($groupe = 'questions-'.substr(md5(json_encode($questions)), 0, 8))
-                <fieldset class="qst" aria-label="Choisissez une question pour voir l'écran qui y répond">
+                @php($enBouton = ! empty($data['questions_bouton']))
+                <fieldset @class(['qst', 'a-bouton' => $enBouton]) aria-label="Faites un choix pour voir l'écran correspondant">
                     @foreach ($questions as $i => $q)
                         <div class="qst-l">
                             <label><input type="radio" name="{{ $groupe }}" @checked($i === $ouverte)><b>{{ $q['question'] }}</b>@if (filled($q['sujet'] ?? null)) <small>{{ $q['sujet'] }}</small>@endif</label>
                             <figure class="qst-e">
                                 <x-illustration :id="$q['media'] ?? null" :mobile="$q['mobile_media'] ?? null" :eager="$i === $ouverte" />
-                                @if (filled($q['lien'] ?? null))<figcaption><a class="lien-fort" href="{{ $q['lien'] }}">{{ $q['libelle'] ?? 'En savoir plus' }}</a></figcaption>@endif
+                                @if (! $enBouton && filled($q['lien'] ?? null))<figcaption><a class="lien-fort" href="{{ $q['lien'] }}">{{ $q['libelle'] ?? 'En savoir plus' }}</a></figcaption>@endif
                             </figure>
+                            @if ($enBouton && filled($q['lien'] ?? null))<p class="qst-b"><a class="btn p" href="{{ $q['lien'] }}">{{ $q['libelle'] ?? 'Continuer' }}</a></p>@endif
                         </div>
                     @endforeach
                 </fieldset>
