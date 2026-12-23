@@ -279,6 +279,24 @@ class BlocsThemeTest extends TestCase
         $this->assertSame($btp->id, References::pourImport()->blocs($portable)[0]['data']['illustrees'][0]['page']);
     }
 
+    public function test_hero_a_questions_et_cartes_a_ecran(): void
+    {
+        $this->page([
+            ['type' => 'hero', 'data' => ['titre' => 'Qui est où ?', 'visuel' => 'questions', 'questions' => [
+                ['question' => 'Est-ce à jour ?', 'sujet' => 'Contrôles'], ['question' => 'Qui l\'a ?', 'libelle' => 'Voir le magasin', 'lien' => '/magasin', 'ouverte' => true], ['question' => '']]]],
+            ['type' => 'grille_fonctions', 'data' => ['style' => 'ecrans', 'cartes' => [['surtitre' => 'Équiper', 'titre' => 'Qui a quoi', 'mention' => 'Pro', 'lien' => '/magasin']]]],
+            ['type' => 'grille_fonctions', 'data' => ['style' => 'fil', 'cartes' => [['titre' => 'Rappel', 'etiquette' => 'Bientôt'], ['titre' => 'Signalé', 'etiquette' => 'Expirée', 'statut' => 'late']]]],
+        ]);
+
+        $html = $this->get('/essai')->assertOk()->assertSee('hero avec-questions', false)->assertDontSee('class="visuel"', false)
+            ->assertSee('<a class="lien-fort" href="/magasin">Voir le magasin</a>', false)
+            ->assertSee('<h3><a href="/magasin">Qui a quoi</a></h3>', false)
+            ->assertSee('<span class="etat soon">Bientôt</span>', false)->assertSee('<span class="etat late">Expirée</span>', false)->getContent();
+        $this->assertSame(2, substr_count($html, 'type="radio"'));
+        $this->assertMatchesRegularExpression('~checked><b>Qui l&#039;a~', $html);
+        $this->assertSame(1, substr_count($html, ' checked>'));
+    }
+
     public function test_image_pour_telephone_et_acces_rapides(): void
     {
         [$grande, $petite] = array_map(fn ($n) => Media::create(['uuid' => (string) Str::uuid(), 'name' => $n, 'original_name' => $n.'.png', 'type' => 'image', 'mime' => 'image/png', 'size' => 10, 'width' => 800, 'height' => 600]), ['ordinateur', 'telephone']);

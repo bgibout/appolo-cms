@@ -9,12 +9,13 @@ use Filament\Forms\Components\TextInput;
 
 /**
  * De 3 à 12 cartes : icône, titre, texte, lien. Styles sans cadre : liens texte (titre fléché et texte) et lignes séparées par un filet.
+ * Écrans : image d'écran sur fond pâle, coupée en bas, puis surtitre, titre et texte. Fil : une suite d'événements en colonnes, chacun avec son état coloré.
  * Styles illustrés : cartes photo en hauteur (photo, icône et titre en bas), cartes autour du visuel du bloc (moitié à gauche,
  * moitié à droite), cartes ombrées décalées en hauteur, et bulles de témoignage (la première en avant, entre les deux suivantes).
  */
 class GrilleFonctions extends Block
 {
-    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage', 'portes' => 'Deux portes (grandes cartes avec photo)', 'filets' => 'Colonnes séparées par un filet'];
+    public const STYLES = ['icones' => 'Icônes en mosaïque', 'cartes' => 'Cartes', 'etapes' => 'Étapes numérotées', 'profils' => 'Profils (qui, question, texte)', 'liens' => 'Liens texte, sans cadre', 'lignes' => 'Lignes séparées par un filet', 'portraits' => 'Cartes photo en hauteur', 'autour' => 'Autour du visuel (au centre)', 'decalees' => 'Cartes décalées en hauteur', 'bulles' => 'Bulles de témoignage', 'portes' => 'Deux portes (grandes cartes avec photo)', 'filets' => 'Colonnes séparées par un filet', 'ecrans' => 'Cartes avec un écran sur fond pâle', 'fil' => 'Suite d\'événements, avec un état (3 à 5)'];
 
     /** Styles où chaque carte a une icône. */
     public const AVEC_ICONE = ['icones', 'portraits', 'autour', 'decalees'];
@@ -48,13 +49,14 @@ class GrilleFonctions extends Block
                 ->itemLabel(fn (array $state) => $state['titre'] ?? $state['citation'] ?? null)->collapsible()->cloneable()->reorderable()
                 ->schema([
                     Fields::icon()->visible(fn ($get) => in_array($get('../../style'), [...self::AVEC_ICONE, null], true)),
-                    Fields::media('media', 'Photo')->visible(fn ($get) => in_array($get('../../style'), ['portraits', 'portes'], true)),
+                    Fields::media('media', 'Photo')->visible(fn ($get) => in_array($get('../../style'), ['portraits', 'portes', 'ecrans'], true)),
                     TextInput::make('numero')->label('Numéro')->maxLength(4)->visible(fn ($get) => in_array($get('../../style'), ['cartes', 'etapes'], true)),
-                    TextInput::make('surtitre')->label(fn ($get) => $get('../../style') === 'portes' ? 'Surtitre' : 'Qui')->maxLength(60)->visible(fn ($get) => in_array($get('../../style'), ['profils', 'portes'], true)),
+                    TextInput::make('surtitre')->label(fn ($get) => $get('../../style') === 'profils' ? 'Qui' : 'Surtitre')->maxLength(60)->visible(fn ($get) => in_array($get('../../style'), ['profils', 'portes', 'ecrans', 'fil'], true)),
                     TextInput::make('citation')->label('Question ou citation')->maxLength(120)->visible(fn ($get) => $get('../../style') === 'profils'),
                     TextInput::make('titre')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Qui (sous la bulle)' : 'Titre')->maxLength(80)->required(fn ($get) => $get('../../style') !== 'profils')->visible(fn ($get) => $get('../../style') !== 'profils'),
                     Textarea::make('texte')->label(fn ($get) => $get('../../style') === 'bulles' ? 'Texte de la bulle' : 'Texte')->rows(2)->maxLength(400)->columnSpanFull(),
                     TextInput::make('etiquette')->label('Étiquette après le titre')->maxLength(40)->placeholder('Début 2027'),
+                    Select::make('statut')->label('Couleur de l\'étiquette')->options(Hero::STATUTS)->default('soon')->selectablePlaceholder(false)->visible(fn ($get) => $get('../../style') === 'fil'),
                     TextInput::make('mention')->label('Mention en petit (prix…)')->maxLength(60)->helperText(fn ($get) => $get('../../style') === 'filets' ? 'Texte du lien.' : null),
                     Fields::link()->helperText('Le titre devient un lien (toute la carte, hors style « icônes »).'),
                 ]),
@@ -90,6 +92,12 @@ class GrilleFonctions extends Block
             ]],
             ['titre' => 'Style « colonnes séparées par un filet »', 'style' => 'filets', 'colonnes' => 3, 'cartes' => [
                 ['titre' => 'Levage', 'texte' => 'Nacelles, grues, chariots.', 'mention' => 'Suivi des VGP', 'lien' => '/vgp'], ['titre' => 'Véhicules', 'texte' => 'Utilitaires et camions.', 'mention' => 'Suivi de la flotte', 'lien' => '/flotte'], ['titre' => 'Équipes', 'texte' => 'Titres et formations.'],
+            ]],
+            ['titre' => 'Style « écrans sur fond pâle »', 'style' => 'ecrans', 'colonnes' => 3, 'cartes' => [
+                ['surtitre' => 'Contrôler', 'titre' => 'Vos échéances tenues', 'texte' => 'Un rappel avant chaque date.', 'mention' => 'Toutes les formules', 'lien' => '/controles'], ['surtitre' => 'Équiper', 'titre' => 'Qui a quoi', 'texte' => 'Remise et retour signés.', 'mention' => 'Pro'], ['surtitre' => 'Planifier', 'titre' => 'La bonne équipe', 'texte' => 'Les absences sont visibles.'],
+            ]],
+            ['titre' => 'Style « suite d\'événements »', 'style' => 'fil', 'options' => ['fond' => 'sombre'], 'cartes' => [
+                ['surtitre' => 'Contrôles', 'titre' => 'Le rappel part', 'texte' => 'Avant l\'échéance.', 'etiquette' => 'Dans 30 jours', 'statut' => 'soon'], ['surtitre' => 'Planning', 'titre' => 'La personne est signalée', 'texte' => 'Avant l\'affectation.', 'etiquette' => 'Expirée', 'statut' => 'late'], ['surtitre' => 'Partout', 'titre' => 'C\'est renouvelé', 'texte' => 'Une seule saisie.', 'etiquette' => 'En règle', 'statut' => 'ok'],
             ]],
             ['titre' => 'Style « étapes numérotées »', 'style' => 'etapes', 'colonnes' => 3, 'cartes' => [
                 ['numero' => '01', 'titre' => 'Recenser', 'texte' => 'Importez votre parc.'], ['numero' => '02', 'titre' => 'Planifier', 'texte' => 'Chaque contrôle a sa date.'], ['numero' => '03', 'titre' => 'Prouver', 'texte' => 'Les rapports sont classés.'],

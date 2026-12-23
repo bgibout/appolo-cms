@@ -35,14 +35,14 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 
 | Bloc | Usage et variantes |
 |---|---|
-| Hero | Haut de page, titre principal (H1) avec fin mise en valeur, étiquette, 2 boutons, arguments ; visuel : aucun (avec fil d'Ariane possible), image légendée (avec version pour téléphone), cadre d’écran, téléphones, éditeur diffusé, vidéo, tableau d'exemple (échéances) ; accès rapides (ligne de liens vers les parties de la page) ; texte à gauche, à droite ou centré |
+| Hero | Haut de page, titre principal (H1) avec fin mise en valeur, étiquette, 2 boutons, arguments ; visuel : aucun (avec fil d'Ariane possible), image légendée (avec version pour téléphone), cadre d’écran, téléphones, éditeur diffusé, vidéo, tableau d'exemple (échéances), questions (deux à six, un clic sur chacune affiche son écran) ; accès rapides (ligne de liens vers les parties de la page) ; texte à gauche, à droite ou centré |
 | Réassurance | 1 à 6 arguments courts avec icône |
 | Texte | Texte riche ; présentation « encadré » avec un ton (information, réussite, attention, neutre) |
 | Texte + visuel | Étiquette, titre grand ou moyen, texte, puces, étiquettes, note, boutons ; image, capture, cadre d'écran, navigateur ou encadré de prix ; disposition « rangées alternées » (plusieurs textes et visuels, surtitres numérotés) |
 | Colonnes | Une ou deux colonnes : texte, liste cochée, petit tableau de prix, questions, note, boutons, à plat ou en carte |
 | Étapes | 2 à 5 étapes numérotées avec visuel |
 | Journée heure par heure | Frise de 2 à 8 moments : heure, lieu, titre, texte, lien et écran (navigateur, téléphone, tablette ou image, avec version pour téléphone) |
-| Grille de cartes | Styles icônes en mosaïque, cartes, étapes numérotées ou profils (qui, question, texte) ; 2, 3 ou 4 colonnes ; étiquette, mention, lien ; visuel, boutons et liens en pastilles sous la grille |
+| Grille de cartes | Styles icônes en mosaïque, cartes, étapes numérotées, profils (qui, question, texte), cartes avec un écran sur fond pâle ou suite d'événements avec un état coloré ; 2, 3 ou 4 colonnes ; étiquette, mention, lien ; visuel, boutons et liens en pastilles sous la grille |
 | Capture annotée | Capture de l'appli avec repères numérotés (positions en %) |
 | Mur d'écrans | 2 à 6 slides dans des cadres d'écran, paysage ou portrait |
 | Liens vers des pages | Pages choisies ou sous-pages d'une page, plus des liens libres ; cartes avec visuel (image de partage), cartes avec résumé (résumé court de la page, sinon description SEO) ou pastilles, grandes cartes illustrées (image, accroche et texte de lien propres à chaque page) |

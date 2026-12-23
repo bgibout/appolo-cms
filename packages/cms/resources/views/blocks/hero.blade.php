@@ -13,13 +13,30 @@
             @if (filled($data['surtitre'] ?? null))<p class="eyebrow">{{ $data['surtitre'] }}</p>@endif
             <h1>{{ \Appolo\Cms\Support\Texte::emphase($data['titre'] ?? '') }}@if (filled($data['emphase'] ?? null)) <em class="emphase">{{ $data['emphase'] }}</em>@endif</h1>
             @if (filled($data['texte'] ?? null))<p class="lede">{{ $data['texte'] }}</p>@endif
+            @if ($visuel === 'questions')
+                {{-- Des boutons radio : une seule question ouverte, au clavier comme à la souris, et sans JavaScript. --}}
+                @php($questions = array_values(array_filter($data['questions'] ?? [], fn ($q) => filled($q['question'] ?? null))))
+                @php($ouverte = max(0, (int) collect($questions)->search(fn ($q) => ! empty($q['ouverte']))))
+                @php($groupe = 'questions-'.substr(md5(json_encode($questions)), 0, 8))
+                <fieldset class="qst" aria-label="Choisissez une question pour voir l'écran qui y répond">
+                    @foreach ($questions as $i => $q)
+                        <div class="qst-l">
+                            <label><input type="radio" name="{{ $groupe }}" @checked($i === $ouverte)><b>{{ $q['question'] }}</b>@if (filled($q['sujet'] ?? null)) <small>{{ $q['sujet'] }}</small>@endif</label>
+                            <figure class="qst-e">
+                                <x-illustration :id="$q['media'] ?? null" :mobile="$q['mobile_media'] ?? null" :eager="$i === $ouverte" />
+                                @if (filled($q['lien'] ?? null))<figcaption><a class="lien-fort" href="{{ $q['lien'] }}">{{ $q['libelle'] ?? 'En savoir plus' }}</a></figcaption>@endif
+                            </figure>
+                        </div>
+                    @endforeach
+                </fieldset>
+            @endif
             <x-boutons :boutons="$data['boutons'] ?? []" />
             @if (count($data['preuves'] ?? []))
                 <div class="proof">@foreach ($data['preuves'] as $preuve)<span>{{ $preuve }}</span>@endforeach</div>
             @endif
             @if (! empty($data['fleche']))<a class="vers-suite" href="#suite" aria-label="Aller à la suite de la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></a>@endif
         </div>
-        @if ($visuel !== 'aucun')
+        @if (! in_array($visuel, ['aucun', 'questions'], true))
             <div class="visuel">
                 @switch($visuel)
                     @case('ecran')

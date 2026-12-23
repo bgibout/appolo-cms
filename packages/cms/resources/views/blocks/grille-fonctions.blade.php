@@ -28,6 +28,30 @@
                 </div>
             @endforeach
         </div>
+    @elseif ($style === 'ecrans')
+        <div class="g-ecrans c{{ $colonnes }}">
+            @foreach ($data['cartes'] ?? [] as $c)
+                <div class="g-ecran">
+                    {{-- Image très large (affiche de vidéo, photo) : montrée en entier, sans fond pâle. --}}
+                    @if ($vue = \Appolo\Cms\Models\Media::cached($c['media'] ?? null))<div @class(['g-vue', 'pleine' => $vue->height && $vue->width / $vue->height > 1.6])><x-media :id="$c['media']" sizes="(max-width: 700px) 90vw, 360px" alt="" /></div>@endif
+                    @if (filled($c['surtitre'] ?? null))<p class="eyebrow">{{ $c['surtitre'] }}</p>@endif
+                    <h3>@if (filled($c['lien'] ?? null))<a href="{{ $c['lien'] }}">{{ $c['titre'] ?? '' }}</a>@else{{ $c['titre'] ?? '' }}@endif@if (filled($c['etiquette'] ?? null)) <span class="etiq">{{ $c['etiquette'] }}</span>@endif</h3>
+                    @if (filled($c['texte'] ?? null))<p>{{ $c['texte'] }}</p>@endif
+                    @if (filled($c['mention'] ?? null))<p class="mention">{{ $c['mention'] }}</p>@endif
+                </div>
+            @endforeach
+        </div>
+    @elseif ($style === 'fil')
+        <ol class="fil" style="--n: {{ max(1, min(5, count($data['cartes'] ?? []))) }}">
+            @foreach ($data['cartes'] ?? [] as $c)
+                <li>
+                    @if (filled($c['surtitre'] ?? null))<small>{{ $c['surtitre'] }}</small>@endif
+                    <h3>@if (filled($c['lien'] ?? null))<a href="{{ $c['lien'] }}">{{ $c['titre'] ?? '' }}</a>@else{{ $c['titre'] ?? '' }}@endif</h3>
+                    @if (filled($c['texte'] ?? null))<p>{{ $c['texte'] }}</p>@endif
+                    @if (filled($c['etiquette'] ?? null))<span class="etat {{ $c['statut'] ?? 'soon' }}">{{ $c['etiquette'] }}</span>@endif
+                </li>
+            @endforeach
+        </ol>
     @elseif ($style === 'portraits')
         <div class="portraits c{{ $colonnes }}">
             @foreach ($data['cartes'] ?? [] as $c)
