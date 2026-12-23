@@ -1,4 +1,4 @@
-{{-- Liens vers des pages : cartes avec visuel (style d'origine), cartes avec résumé, pastilles ou grandes cartes illustrées. --}}
+{{-- Liens vers des pages : cartes avec visuel (style d'origine), cartes avec résumé, liste sobre, pastilles ou grandes cartes illustrées. --}}
 @php($style = $data['style'] ?? 'visuels')
 @php($items = $style === 'illustrees' ? \Appolo\Cms\Blocks\CartesSecteurs::illustrees($data) : \Appolo\Cms\Blocks\CartesSecteurs::items($data))
 @if (count($items))
@@ -25,6 +25,9 @@
                 @break
             @case('resumes')
                 <div class="hub">@foreach ($items as $l)<a href="{{ $l['url'] }}"><b>{{ $l['label'] }}</b>@if (filled($l['resume']))<span>{{ $l['resume'] }}</span>@endif</a>@endforeach</div>
+                @break
+            @case('liste')
+                <ul class="liste-pages">@foreach ($items as $l)<li><a href="{{ $l['url'] }}"><b>{{ $l['label'] }}</b><span>{{ $l['resume'] }}</span></a></li>@endforeach</ul>
                 @break
             @default
                 <div class="sectors">

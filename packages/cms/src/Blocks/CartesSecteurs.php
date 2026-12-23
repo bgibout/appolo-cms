@@ -11,11 +11,12 @@ use Filament\Forms\Components\Toggle;
 
 /**
  * Cartes vers des pages choisies : titre, image de partage et description de chaque page reprises automatiquement.
+ * Présentation « liste sobre » : une ligne par page, titre et résumé court, entre deux filets.
  * Présentation « grandes cartes illustrées » : chaque page a son image, une accroche et son texte de lien, choisis dans le bloc.
  */
 class CartesSecteurs extends Block
 {
-    public const STYLES = ['visuels' => 'Cartes avec visuel', 'resumes' => 'Cartes avec résumé', 'pastilles' => 'Pastilles', 'illustrees' => 'Grandes cartes illustrées'];
+    public const STYLES = ['visuels' => 'Cartes avec visuel', 'resumes' => 'Cartes avec résumé', 'liste' => 'Liste sobre, une ligne par page', 'pastilles' => 'Pastilles', 'illustrees' => 'Grandes cartes illustrées'];
 
     public static function name(): string
     {
@@ -123,6 +124,7 @@ class CartesSecteurs extends Block
         return [
             ['surtitre' => 'Voir aussi', 'titre' => 'Présentation « pastilles »', 'style' => 'pastilles', 'pages' => [], 'autres' => [['libelle' => 'Tarifs', 'lien' => '/tarifs'], ['libelle' => 'Démonstration', 'lien' => '/demo'], ['libelle' => 'Guides', 'lien' => '/guides']]],
             ['titre' => 'Présentation « cartes avec résumé »', 'style' => 'resumes', 'pages' => [], 'autres' => [['libelle' => 'Tarifs', 'lien' => '/tarifs'], ['libelle' => 'Guides', 'lien' => '/guides']]],
+            ['titre' => 'Présentation « liste sobre »', 'style' => 'liste', 'pages' => [], 'autres' => [['libelle' => 'Tarifs', 'lien' => '/tarifs'], ['libelle' => 'Démonstration', 'lien' => '/demo'], ['libelle' => 'Guides', 'lien' => '/guides']]],
             ['titre' => 'Présentation « grandes cartes illustrées »', 'style' => 'illustrees', 'colonnes' => 2, 'vedette' => false, 'illustrees' => []],
         ];
     }

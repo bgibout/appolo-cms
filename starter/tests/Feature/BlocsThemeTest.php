@@ -269,6 +269,15 @@ class BlocsThemeTest extends TestCase
             ->assertSee('tab-cote', false)->assertSee('pt-oui', false)->assertSee('<a href="/btp">Levage</a>', false);
     }
 
+    public function test_liste_sobre_de_pages(): void
+    {
+        $btp = Page::create(['title' => 'BTP', 'slug' => 'btp', 'status' => 'publiee', 'blocks' => [], 'seo' => ['resume' => 'Résumé du BTP']]);
+        $brouillon = Page::create(['title' => 'Pas en ligne', 'slug' => 'pas-en-ligne', 'status' => 'brouillon', 'blocks' => []]);
+        $this->page([['type' => 'cartes_secteurs', 'data' => ['style' => 'liste', 'pages' => [$btp->id, $brouillon->id], 'autres' => [['libelle' => 'Tarifs', 'lien' => '/tarifs']]]]]);
+
+        $this->get('/essai')->assertOk()->assertSee('<ul class="liste-pages"><li><a href="/btp"><b>BTP</b><span>Résumé du BTP</span></a></li><li><a href="/tarifs"><b>Tarifs</b><span></span></a></li></ul>', false)->assertDontSee('Pas en ligne');
+    }
+
     public function test_les_pages_des_cartes_illustrees_suivent_dans_le_paquet(): void
     {
         $btp = $this->page([], ['title' => 'BTP', 'slug' => 'btp']);
