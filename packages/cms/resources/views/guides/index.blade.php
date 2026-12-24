@@ -9,11 +9,14 @@
                 <h1>{{ $categorie ? $categories[$categorie] ?? \Appolo\Cms\Models\Guide::rubrique() : \Appolo\Cms\Models\Setting::get('guides_titre') }}</h1>
                 @if (filled($intro = \Appolo\Cms\Models\Setting::get('guides_intro')))<p class="lede">{{ $intro }}</p>@endif
             </div>
-            @if (count($categories) > 1)
+            @if (count($categories) > 1 || $rangees->isNotEmpty())
                 <ul class="cats" aria-label="Catégories">
                     <li><a href="{{ \Appolo\Cms\Models\Guide::racine() }}" @if (! $categorie) aria-current="true" @endif>{{ \Appolo\Cms\Models\Guide::rubrique() === 'Guides' ? 'Tous les guides' : 'Tout voir' }}</a></li>
-                    @foreach ($categories as $k => $v)
+                    @foreach (count($categories) > 1 ? $categories : [] as $k => $v)
                         <li><a href="{{ \Appolo\Cms\Models\Guide::racine() }}?categorie={{ $k }}" @if ($categorie === $k) aria-current="true" @endif>{{ $v }}</a></li>
+                    @endforeach
+                    @foreach ($rangees as $p)
+                        <li><a href="{{ $p->path }}">{{ $p->title }}</a></li>
                     @endforeach
                 </ul>
             @endif

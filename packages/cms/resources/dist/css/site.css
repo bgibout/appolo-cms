@@ -2071,3 +2071,98 @@ a.carte-photo:hover > img { transform: scale(1.04); }
 .etat.late { color: var(--no); background: color-mix(in srgb, var(--no) 12%, var(--bg)); }
 .etat.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--bg)); }
 @media (max-width: 900px) { .fil { grid-template-columns: minmax(0, 1fr); } .fil li, .fil li:first-child { padding: 18px 0; border-left: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent); } }
+
+/* Tutoriels : sommaire à filets avec aperçu, lecteur et chapitres, étapes avec captures. */
+.sec [hidden] { display: none !important; }
+.bloc-tutoriel, .bloc-tutoriels { overflow-x: clip; }
+:is(.bloc-tutoriel, .bloc-tutoriels) .sec-head { margin-bottom: 32px; }
+.tu-choix button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; }
+.tu-choix button:hover { border-color: var(--brand-text); }
+.tu-choix button[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.tu-choix .cats { margin-bottom: 14px; }
+.tu-choix p { color: var(--muted); margin: 0 0 36px; }
+.tu-liste { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px); }
+.tu-groupe + .tu-groupe { margin-top: 44px; }
+.tu-groupe h2 { font-size: 24px; line-height: 1.2; margin: 0 0 12px; }
+.tu-groupe ol, .tu-chap ol, .tu-etapes { list-style: none; margin: 0; padding: 0; }
+.tu-groupe li { margin: 0; border-top: 1px solid var(--line); }
+.tu-groupe li:last-child { border-bottom: 1px solid var(--line); }
+.tu-groupe a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 16px 12px 16px 8px; color: inherit; text-decoration: none; }
+.tu-groupe a.vu { background: var(--accent-soft); color: var(--ink); }
+.tu-groupe img { display: none; }
+.tu-groupe .n { font: 700 17px/1.4 var(--f-display); color: var(--brand-text); font-variant-numeric: tabular-nums; }
+.tu-groupe .x b { display: block; font: 700 18px/1.35 var(--f-display); }
+.tu-groupe .x span { display: block; color: var(--muted); font-size: 15.5px; line-height: 1.5; margin-top: 2px; }
+.tu-groupe .m { text-align: right; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tu-groupe .m small { display: block; color: var(--muted); font-size: 13.5px; }
+.tu-colle { position: sticky; top: 110px; }
+.tu-colle img { width: 100%; height: auto; display: block; border-radius: var(--r); box-shadow: var(--shadow); }
+.tu-colle p { font: 700 20px/1.3 var(--f-display); margin: 20px 0 6px; }
+.tu-colle a, .tu-voir, .tu-avant a, .tu-lier a { color: var(--brand-text); font-weight: 600; }
+.tu-faits { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted); font-size: 15.5px; margin: -12px 0 32px; }
+.tu-lecteur { display: grid; grid-template-columns: minmax(0, 1fr) 300px; background: var(--deep); color: var(--deep-ink); border-radius: var(--r); overflow: hidden; }
+.tu-lecteur.seul { grid-template-columns: minmax(0, 1fr); }
+.tu-ecran { position: relative; aspect-ratio: 16 / 9; align-self: center; }
+.tu-ecran > a { display: block; height: 100%; color: inherit; }
+.tu-ecran img, .tu-ecran iframe { width: 100%; height: 100%; display: block; border: 0; object-fit: cover; }
+.tu-jouer { position: absolute; left: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px 0 16px; border-radius: var(--r-btn, 8px); background: var(--deep); color: var(--deep-ink); font: 700 17px/1.2 var(--f-body); }
+.tu-jouer svg { width: 26px; height: 26px; color: var(--accent); }
+.tu-ecran > a:hover .tu-jouer { outline: 2px solid var(--accent); }
+.tu-chap { position: relative; display: flex; flex-direction: column; }
+.tu-chap h2 { font-size: 18px; color: inherit; margin: 0; padding: 16px 18px 10px; }
+.tu-chap ol { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-bottom: 10px; }
+.tu-chap li { margin: 0; }
+.tu-chap :is(a, p) { display: grid; grid-template-columns: 46px 1fr; min-height: 44px; margin: 0; align-items: center; font-size: 15px; line-height: 1.35; padding: 7px 18px; color: inherit; text-decoration: none; }
+.tu-chap span { color: var(--deep-muted); font-variant-numeric: tabular-nums; }
+.tu-chap a:hover { background: color-mix(in srgb, var(--deep-ink) 9%, transparent); }
+.tu-chap a[aria-current] { background: color-mix(in srgb, var(--deep-ink) 14%, transparent); font-weight: 700; }
+.tu-chap a[aria-current] span { color: var(--accent); }
+.tu-note { color: var(--muted); font-size: 14.5px; margin: 12px 0 0; }
+.tu-avant { margin: 40px 0 0; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 8px 40px; border-block: 1px solid var(--line); padding: 26px 0; }
+.tu-avant h2 { font-size: 22px; margin: 0; }
+.tu-avant p { margin: 0; max-width: 68ch; }
+.tu-gros { font-size: clamp(28px, 3.2vw, 38px); line-height: 1.12; margin: 72px 0 12px; }
+.tu-etapes { counter-reset: tuto; }
+.tu-etapes > li { counter-increment: tuto; margin: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px clamp(28px, 5vw, 72px); align-items: center; padding: 40px 0; border-bottom: 1px solid var(--line); }
+.tu-etapes > li.sans { grid-template-columns: minmax(0, 1fr); }
+.tu-etapes h3 { display: flex; gap: 14px; font-size: 23px; line-height: 1.25; margin: 0 0 14px; }
+.tu-etapes h3::before { content: counter(tuto); color: var(--brand-text); }
+.tu-etapes ul { list-style: disc; margin: 0 0 10px; padding-left: 20px; display: grid; gap: 8px; }
+.tu-etapes ul li { margin: 0; }
+.tu-etapes ul li::marker { color: var(--brand-text); }
+.tu-etapes img { width: 100%; height: auto; display: block; border-radius: var(--r); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tu-voir { display: inline-flex; align-items: center; min-height: 44px; font-size: 15.5px; text-decoration: underline; text-underline-offset: 4px; }
+.tu-cas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 72px); }
+.tu-cas > div { border-top: 1px solid var(--line); padding: 24px 0 16px; }
+.tu-cas h3 { font-size: 20px; margin: 0 0 8px; }
+.tu-cas p { margin: 0 0 4px; }
+.tu-voisins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(28px, 5vw, 72px); margin-top: 64px; }
+.tu-voisins a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; align-items: center; color: inherit; text-decoration: none; }
+.tu-voisins .suivant { grid-column: 2; }
+.tu-voisins img { width: 100%; height: auto; border-radius: 10px; display: block; }
+.tu-voisins small { display: block; color: var(--muted); font-size: 14px; }
+.tu-voisins b { font: 700 18px/1.3 var(--f-display); }
+.tu-voisins a:hover b { color: var(--brand-text); }
+.tu-lier { margin: 44px 0 0; color: var(--muted); }
+:is(.bloc-tutoriel, .bloc-tutoriels) :is(a, button, ol):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tu-lecteur :is(a, ol):focus-visible { outline-offset: -3px; }
+@media (max-width: 1000px) { .tu-lecteur { grid-template-columns: minmax(0, 1fr); } .tu-chap ol { flex: none; max-height: 260px; } }
+@media (max-width: 860px) {
+  .tu-liste { grid-template-columns: minmax(0, 1fr); }
+  .tu-apercu { display: none; }
+  .tu-groupe a { grid-template-columns: 120px minmax(0, 1fr); align-items: start; gap: 6px 16px; padding: 18px 0; }
+  .tu-groupe a.vu { background: none; color: inherit; }
+  .tu-groupe img { display: block; width: 100%; height: auto; border-radius: 8px; grid-row: 1 / 3; }
+  .tu-groupe .n { display: none; }
+  .tu-groupe .m { text-align: left; color: var(--muted); font-size: 14px; white-space: normal; }
+  .tu-groupe .m small { display: inline; margin-left: 10px; }
+  .tu-avant { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .tu-etapes > li, .tu-cas, .tu-voisins { grid-template-columns: minmax(0, 1fr); }
+  .tu-etapes > li { padding: 30px 0; }
+  .tu-voisins .suivant { grid-column: auto; }
+  .tu-gros { margin-top: 52px; }
+  .tu-lecteur { margin-inline: -16px; border-radius: 0; }
+  .tu-jouer { left: 14px; bottom: 14px; min-height: 46px; font-size: 16px; }
+}

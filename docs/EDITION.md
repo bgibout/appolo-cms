@@ -59,6 +59,8 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 | Équipe | Photo ou initiale, prénom, rôles |
 | Coordonnées | Reprises des réglages, avec boutons |
 | Vidéo | MP4 muet en boucle, image d'attente ; pour une vidéo avec voix ou musique, bouton « Activer le son » (la vidéo repart alors du début) |
+| Tutoriel | Vidéo YouTube avec ses chapitres (rien n'est demandé à YouTube avant le clic), « avant de commencer », étapes numérotées avec captures et passage de la vidéo, cas particuliers, liens. Dans les textes : `**libellé**` en gras, `[texte](/adresse)` pour un lien. Balisé pour Google (VideoObject) si l'image et la date de publication sont remplies |
+| Sommaire de tutoriels | Groupes de pages qui portent un bloc Tutoriel, dans l'ordre de découverte, et choix par métier facultatif. Titre, résumé, image, durée et condition d'accès sont lus dans chaque page ; le numéro du tuto et ses voisins viennent du sommaire de la page parente. Une page à l'adresse « guides/tutos » est rangée sous la rubrique Guides et proposée avec ses catégories |
 | Galerie | Images en grille ou en carrousel, sans cadre (avec version pour téléphone) ou en capture, navigateur, écran ou téléphone |
 
 Surtitre, titre et introduction sont disponibles sur la plupart des blocs ; les options d'affichage (fond, espacement, ancre, masquage, dates) sur tous.

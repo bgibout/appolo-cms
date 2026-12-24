@@ -38,6 +38,8 @@ class Catalogue
         Equipe::class,
         Coordonnees::class,
         Video::class,
+        Tutoriel::class,
+        Tutoriels::class,
         Galerie::class,
     ];
 

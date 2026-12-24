@@ -25,6 +25,7 @@ class GuideController
             'guides' => $guides,
             'categorie' => $categorie,
             'categories' => array_intersect_key(Guide::categories(), array_flip(Guide::published()->distinct()->pluck('categorie')->all())),
+            'rangees' => Guide::pagesRangees(),
             'title' => ($categorie ? Guide::categories()[$categorie].' : '.mb_strtolower(Guide::rubrique()) : (Setting::get('guides_titre_seo') ?: Setting::get('guides_titre'))).' · '.Setting::siteName(),
             'description' => Setting::get('guides_description') ?: Setting::get('guides_intro'),
             // Une seule adresse indexée pour la liste : les filtres par catégorie renvoient vers /guides.
@@ -47,9 +48,10 @@ class GuideController
         if ($ailleurs = $this->ailleurs($request, '/'.$slug)) {
             return $ailleurs;
         }
-        $guide = Guide::published()->where('slug', $slug)->firstOrFail();
+        $guide = Guide::published()->where('slug', $slug)->first();
 
-        return $this->render($guide);
+        // Une page peut être rangée sous la rubrique (« /guides/tutos ») ; sinon redirection enregistrée ou 404.
+        return $guide ? $this->render($guide) : app(PageController::class)->show($request);
     }
 
     /** Aperçu d'un guide, publié ou non, par lien signé (bouton « Aperçu » de l'admin). */

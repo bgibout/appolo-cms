@@ -87,7 +87,10 @@ class Seo
             array_unshift($trail, [$p->title, $p->path]);
         }
 
-        return [['Accueil', '/'], ...$trail];
+        // Page rangée sous la rubrique des guides (« /guides/tutos ») : la rubrique fait partie du chemin.
+        $rubrique = str_starts_with($trail[0][1], Guide::racine().'/') ? [[Guide::rubrique(), Guide::racine()]] : [];
+
+        return [['Accueil', '/'], ...$rubrique, ...$trail];
     }
 
     public static function article(Guide $guide): array

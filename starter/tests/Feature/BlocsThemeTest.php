@@ -359,4 +359,28 @@ class BlocsThemeTest extends TestCase
         $this->assertStringContainsString('id="planning"', $html);
         $this->assertStringContainsString('<h3>Au <em class="emphase">bureau</em></h3>', $html);
     }
+
+    public function test_tutoriels_sommaire_et_page_sous_la_rubrique_des_guides(): void
+    {
+        $affiche = Media::create(['uuid' => (string) Str::uuid(), 'name' => 'Affiche', 'original_name' => 'a.jpg', 'type' => 'image', 'mime' => 'image/jpeg', 'size' => 10, 'width' => 1280, 'height' => 720]);
+        $sommaire = Page::create(['title' => 'Tutos', 'slug' => 'guides/tutos', 'status' => 'publiee', 'blocks' => []]);
+        $pages = collect(['premier' => '4:39', 'deuxieme' => '3:21', 'brouillon' => '1:00'])->map(fn ($duree, $slug) => Page::create([
+            'title' => ucfirst($slug), 'slug' => $slug, 'parent_id' => $sommaire->id, 'status' => $slug === 'brouillon' ? 'brouillon' : 'publiee', 'seo' => ['resume' => "Résumé $slug"],
+            'blocks' => [['type' => 'tutoriel', 'data' => ['titre' => "Tuto $slug", 'intro' => 'En bref.', 'youtube' => 'https://www.youtube.com/watch?v=GPOCgXgi12s&t=3s', 'duree' => $duree, 'media' => $affiche->id, 'publie_le' => '2026-12-24',
+                'chapitres' => "0:00 Introduction\nligne ignorée\n1:29 Ouvrir", 'avant' => 'Voyez [la suite](/tarifs) <script>x</script> [non](javascript:alert)',
+                'etapes' => [['titre' => 'Ouvrez', 'temps' => '1:29', 'texte' => "Cliquez sur **Ouvrir**.\n\nPuis fermez.", 'media' => $affiche->id]], 'cas' => [['titre' => 'Rien ne se passe', 'texte' => 'Attendez.']]]]],
+        ]));
+        $sommaire->update(['blocks' => [['type' => 'tutoriels', 'data' => ['titre' => 'Pas à pas', 'groupes' => [['titre' => 'Démarrer', 'pages' => $pages->pluck('id')->all()]], 'parcours' => [['titre' => 'Magasinier', 'pages' => [$pages['deuxieme']->id]]], 'lien' => 'https://www.youtube.com/playlist?list=x']]]]);
+
+        $this->get('/guides/tutos')->assertOk()->assertSee('<h1>Pas à pas</h1>', false)->assertSee('<a href="/guides">Guides</a>', false)->assertSee('Résumé premier')->assertSee("4 min\u{00A0}39", false)->assertDontSee('Résumé brouillon')
+            ->assertSee('Les 2 tutos')->assertSee('Magasinier')->assertSee('Tout regarder sur YouTube');
+        $html = $this->get('/guides/tutos/premier')->assertOk()->assertSee('<h1>Tuto premier</h1>', false)->assertSee('Tuto 1 sur 2')->assertSee('Tuto suivant')->assertDontSee('Tuto précédent')
+            ->assertSee('<b>Ouvrir</b>', false)->assertSee('<a href="/tarifs">la suite</a>', false)->assertDontSee('<script>x</script>', false)->assertDontSee('href="javascript', false)
+            ->assertSee('data-t="89"', false)->assertSee('"@type":"VideoObject"', false)->assertSee('"duration":"PT4M39S"', false)->assertSee('"name":"Guides"', false)->getContent();
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringNotContainsString('<iframe', $html);
+        $this->assertStringNotContainsString('ligne ignorée', $html);
+        $this->get('/guides')->assertOk()->assertSee('<li><a href="/guides/tutos">Tutos</a></li>', false);
+        $this->get('/guides/inconnu')->assertNotFound();
+    }
 }

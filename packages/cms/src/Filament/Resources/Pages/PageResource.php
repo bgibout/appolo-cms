@@ -76,14 +76,14 @@ class PageResource extends Resource
                         TextInput::make('slug')->label('Adresse')->maxLength(120)
                             ->prefix(fn (Get $get) => ($get('parent_id') && ($parent = Page::find($get('parent_id')))) ? $parent->path.'/' : '/')
                             ->required(fn (Get $get) => ! $get('is_home'))->hidden(fn (Get $get) => (bool) $get('is_home'))
-                            ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/')
                             ->rule(fn (Get $get, ?Page $record) => function (string $attribute, $value, \Closure $fail) use ($get, $record) {
                                 $page = new Page(['slug' => $value, 'parent_id' => $get('parent_id')]);
                                 if (Page::where('path', $page->computePath())->when($record, fn ($q) => $q->whereKeyNot($record->id))->exists()) {
                                     $fail('Une autre page a déjà cette adresse.');
                                 }
                             })
-                            ->helperText('Minuscules et tirets. Si vous la changez, l\'ancienne adresse est redirigée automatiquement.'),
+                            ->helperText('Minuscules et tirets (« guides/tutos » range la page sous une rubrique). Si vous la changez, l\'ancienne adresse est redirigée automatiquement.'),
                     ]),
                     Builder::make('blocks')->label('Blocs')->hiddenLabel()
                         ->blocks(fn (?Model $record) => Catalogue::builderBlocks($record?->blocks))

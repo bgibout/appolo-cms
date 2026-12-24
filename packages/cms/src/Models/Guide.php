@@ -78,6 +78,12 @@ class Guide extends Model
         return '/'.(preg_match('/^[a-z0-9-]+$/', $chemin) ? $chemin : 'guides');
     }
 
+    /** Pages en ligne rangées directement sous la rubrique (« /guides/tutos »), proposées avec ses catégories. */
+    public static function pagesRangees(): Collection
+    {
+        return Page::published()->where('path', 'like', self::racine().'/%')->where('path', 'not like', self::racine().'/%/%')->orderBy('path')->get();
+    }
+
     /** Nom de la rubrique, dans le fil d'Ariane et les liens. */
     public static function rubrique(): string
     {
