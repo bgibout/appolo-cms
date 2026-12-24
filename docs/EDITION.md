@@ -58,7 +58,7 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 | Derniers guides | Derniers guides publiés, d'une catégorie ou de toutes ; rien n'est affiché sans guide en ligne |
 | Équipe | Photo ou initiale, prénom, rôles |
 | Coordonnées | Reprises des réglages, avec boutons |
-| Vidéo | MP4 muet en boucle, image d'attente |
+| Vidéo | MP4 muet en boucle, image d'attente ; pour une vidéo avec voix ou musique, bouton « Activer le son » (la vidéo repart alors du début) |
 | Galerie | Images en grille ou en carrousel, sans cadre (avec version pour téléphone) ou en capture, navigateur, écran ou téléphone |
 
 Surtitre, titre et introduction sont disponibles sur la plupart des blocs ; les options d'affichage (fond, espacement, ancre, masquage, dates) sur tous.

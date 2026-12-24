@@ -47,6 +47,20 @@ class BlocsThemeTest extends TestCase
             ->assertDontSee('inter-latin.woff2', false);
     }
 
+    public function test_bouton_du_son_d_une_video(): void
+    {
+        $video = Media::create(['uuid' => (string) Str::uuid(), 'name' => 'film', 'original_name' => 'film.mp4', 'type' => 'video', 'mime' => 'video/mp4', 'size' => 10]);
+        $bloc = fn (array $data) => ['type' => 'video', 'data' => ['media' => $video->id] + $data];
+
+        $this->page([$bloc([])]);
+        $this->get('/essai')->assertOk()->assertSee('muted loop autoplay', false)->assertDontSee('video-son', false);
+
+        $this->page([$bloc(['son' => true]), $bloc(['son' => true])], ['slug' => 'sonore']);
+        $r = $this->get('/sonore')->assertOk()->assertSee('muted loop autoplay', false)->assertSee('Activer le son', false);
+        $this->assertSame(2, substr_count($r->getContent(), 'class="video-son"'));
+        $this->assertSame(1, substr_count($r->getContent(), 'Bouton du son'));
+    }
+
     public function test_entete_pleine_largeur_des_pages_sans_visuel(): void
     {
         $this->page([['type' => 'hero', 'data' => ['titre' => 'Bonjour', 'visuel' => 'aucun']], ['type' => 'texte', 'data' => ['titre' => 'Suite', 'contenu' => '<p>Texte.</p>']]]);
