@@ -341,6 +341,21 @@ class BlocsThemeTest extends TestCase
             ->assertSee('class="compare a-filets"', false)->assertSee('<th scope="col">Votre choix</th>', false);
     }
 
+    public function test_grille_tarifaire_en_tableau(): void
+    {
+        $this->page([['type' => 'grille_tarifaire', 'data' => ['titre' => 'Prix', 'presentation' => 'tableau', 'libelle_lignes' => 'Taille', 'note' => '<p>Prix HT.</p>',
+            'offres' => [['nom' => 'Base'], ['nom' => 'Plus', 'accroche' => 'Pour <b>tous</b>', 'mise_en_avant' => true]],
+            'lignes' => [['libelle' => "Jusqu'à 100", 'prix' => ['59 €', '129 €']], ['libelle' => 'Incomplet', 'prix' => []], ['libelle' => 'Au-delà', 'prix' => ['Sur devis']]]]]]);
+
+        $this->get('/essai')->assertOk()->assertDontSee('class="plans', false)
+            ->assertSee('<th scope="col">Taille</th>', false)
+            ->assertSee('<th scope="col" class="hl">Plus <small>Pour &lt;b&gt;tous&lt;/b&gt;</small></th>', false)
+            ->assertSee('<td class="">59 €</td><td class="hl">129 €</td>', false)
+            ->assertSee('<td class="">–</td><td class="hl">–</td>', false)
+            ->assertSee('<tr class="commun"><th scope="row">Au-delà</th><td colspan="2">Sur devis</td></tr>', false)
+            ->assertSee('Prix HT.', false);
+    }
+
     public function test_image_pour_telephone_et_acces_rapides(): void
     {
         [$grande, $petite] = array_map(fn ($n) => Media::create(['uuid' => (string) Str::uuid(), 'name' => $n, 'original_name' => $n.'.png', 'type' => 'image', 'mime' => 'image/png', 'size' => 10, 'width' => 800, 'height' => 600]), ['ordinateur', 'telephone']);

@@ -4,12 +4,13 @@ namespace Appolo\Cms\Blocks;
 
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 
-/** Offres : nom, prix, unité, mention HT, liste, bouton, mise en avant. */
+/** Offres : nom, prix, unité, mention HT, liste, bouton, mise en avant. En cartes, ou en tableau (une colonne par offre, une ligne par palier). */
 class GrilleTarifaire extends Block
 {
     public static function name(): string
@@ -32,7 +33,16 @@ class GrilleTarifaire extends Block
         return [
             Fields::row([TextInput::make('surtitre')->label('Surtitre')->maxLength(80), TextInput::make('titre')->label('Titre de section')->maxLength(140)]),
             Textarea::make('intro')->label('Introduction')->rows(2)->maxLength(300),
+            Select::make('presentation')->label('Présentation')->options(['cartes' => 'Une carte par offre', 'tableau' => 'Tableau : une colonne par offre, une ligne par palier'])->default('cartes')->selectablePlaceholder(false)
+                ->helperText('En tableau, seuls le nom, l\'accroche et la mise en avant des offres servent ; les prix se saisissent dans « Paliers du tableau ».'),
             self::offres('offres', 'Offres')->minItems(1),
+            Section::make('Paliers du tableau')->compact()->collapsed()->schema([
+                TextInput::make('libelle_lignes')->label('Titre de la première colonne')->maxLength(40)->placeholder('Ressources suivies'),
+                Repeater::make('lignes')->label('Paliers')->defaultItems(0)->addActionLabel('Ajouter un palier')->itemLabel(fn (array $state) => $state['libelle'] ?? null)->collapsible()->schema([
+                    TextInput::make('libelle')->label('Palier')->required()->maxLength(60)->placeholder('Jusqu\'à 100'),
+                    Repeater::make('prix')->label('Prix, dans l\'ordre des offres')->simple(TextInput::make('valeur')->maxLength(40))->grid(3)->maxItems(4)->addActionLabel('Ajouter un prix')->helperText('Un seul prix : il vaut pour toutes les offres (« Sur devis »).'),
+                ]),
+            ]),
             Section::make('Deux tarifs au choix (annuel ou mensuel, par exemple)')->compact()->collapsed()->schema([
                 Fields::row([TextInput::make('onglet_1')->label('Nom de la première série')->maxLength(40)->placeholder('Paiement annuel'), TextInput::make('onglet_2')->label('Nom de la seconde série')->maxLength(40)->placeholder('Mensuel')]),
                 self::offres('offres_2', 'Offres de la seconde série')->defaultItems(0)->helperText('Avec les deux noms et au moins une offre ici, le visiteur passe d\'une série à l\'autre par une bascule.'),
@@ -71,6 +81,10 @@ class GrilleTarifaire extends Block
         ], 'offres_2' => [
             ['nom' => 'Niveau 1', 'icone' => 'graine', 'mention_prix' => 'Disponible en paiement annuel seulement', 'liste' => ['Badge de partenaire']],
             ['nom' => 'Niveau 2', 'icone' => 'plante', 'prix' => '30 €', 'unite' => 'TTC / mois', 'ht' => false, 'mise_en_avant' => true, 'liste' => ['Kit de communication'], 'bouton_libelle' => 'Choisir', 'bouton_lien' => '/offre-3'],
+        ]], ['titre' => 'Un prix selon la taille', 'presentation' => 'tableau', 'libelle_lignes' => 'Éléments suivis', 'note' => '<p>Prix hors taxes, par mois.</p>', 'offres' => [
+            ['nom' => 'Base', 'accroche' => 'Pour démarrer'], ['nom' => 'Avancée', 'accroche' => 'Pour les équipes', 'mise_en_avant' => true], ['nom' => 'Complète', 'accroche' => 'Pour les groupes'],
+        ], 'lignes' => [
+            ['libelle' => 'Jusqu\'à 100', 'prix' => ['50 €', '100 €', '150 €']], ['libelle' => 'Jusqu\'à 1 000', 'prix' => ['400 €', '600 €', '1 000 €']], ['libelle' => 'Au-delà', 'prix' => ['Sur devis']],
         ]]];
     }
 }

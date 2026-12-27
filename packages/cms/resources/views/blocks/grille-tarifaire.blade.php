@@ -1,6 +1,8 @@
 <div class="in">
     <x-tete :surtitre="$data['surtitre'] ?? null" :titre="$data['titre'] ?? null" :intro="$data['intro'] ?? null" :options="$options" />
-    @if (filled($data['onglet_1'] ?? null) && filled($data['onglet_2'] ?? null) && count($data['offres_2'] ?? []))
+    @if (($data['presentation'] ?? 'cartes') === 'tableau')
+        @include('cms::blocks.grille-tarifaire.tableau')
+    @elseif (filled($data['onglet_1'] ?? null) && filled($data['onglet_2'] ?? null) && count($data['offres_2'] ?? []))
         {{-- Bascule entre deux séries d'offres, sans JavaScript : deux boutons radio, la série non choisie est masquée. --}}
         @php($id = 'tarifs-'.substr(md5(json_encode($data)), 0, 8))
         <div class="bascule">

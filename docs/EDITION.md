@@ -47,7 +47,7 @@ Chaque bloc a un exemple et ses variantes sur la page « Démonstration des bloc
 | Mur d'écrans | 2 à 6 slides dans des cadres d'écran, paysage ou portrait |
 | Liens vers des pages | Pages choisies ou sous-pages d'une page, plus des liens libres ; cartes avec visuel (image de partage), cartes avec résumé (résumé court de la page, sinon description SEO) ou pastilles, grandes cartes illustrées (image, accroche et texte de lien propres à chaque page) |
 | Chiffres clés | 2 à 4 chiffres avec source |
-| Grille tarifaire | Offres avec accroche, prix HT ou « Sur devis », liste, bouton, mise en avant, note sous la grille |
+| Grille tarifaire | En cartes, ou en tableau (une colonne par offre, une ligne par palier). Offres avec accroche, prix HT ou « Sur devis », liste, bouton, mise en avant, note sous la grille |
 | Options et modules | Lignes avec prix ou « Sur devis » |
 | Tableau comparatif | Colonnes et lignes libres ; « oui » s'affiche en coche ou en point plein ; introduction, titre à côté du tableau, lien par ligne |
 | FAQ | Questions/réponses avec balisage FAQPage |

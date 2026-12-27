@@ -295,6 +295,35 @@ figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; text-align:
 @media (max-width: 560px) { .mod { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Tableau comparatif ──────────────────────────────── */
+/* Grille tarifaire en tableau : une colonne par offre ; sur téléphone, trois offres tiennent sans défilement. */
+.grille-prix { --fond: var(--bg); --fond-2: var(--tint); overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--fond); color: var(--ink); }
+.sec.t .grille-prix { --fond: var(--tint); --fond-2: var(--bg); }
+.grille-prix table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.grille-prix th, .grille-prix td { padding: 17px 28px; font-size: 18px; text-align: right; }
+.grille-prix th:first-child { width: 34%; text-align: left; font-weight: 500; }
+.grille-prix thead th { padding-block: 26px 20px; vertical-align: bottom; font: 800 23px/1.2 var(--f-display); }
+.grille-prix thead th:first-child { font: 500 16px/1.4 var(--f-body); color: var(--muted); }
+.grille-prix thead small { display: block; margin-top: 4px; font: 500 14px/1.4 var(--f-body); color: var(--muted); letter-spacing: 0; }
+.grille-prix tbody tr { border-top: 1px solid var(--line); }
+.grille-prix td { font-weight: 700; white-space: nowrap; }
+.grille-prix .hl { background: color-mix(in srgb, var(--brand-soft) 60%, var(--fond)); }
+.grille-prix thead .hl { box-shadow: inset 0 4px 0 var(--brand-text); }
+.grille-prix .commun th, .grille-prix .commun td { background: var(--fond-2); }
+.grille-prix .commun td { text-align: center; font-weight: 500; color: var(--muted); }
+@media (max-width: 640px) {
+  .grille-prix th, .grille-prix td { padding: 14px 7px; font-size: 14px; font-variant-numeric: normal; }
+  .grille-prix th:first-child { width: auto; padding-left: 14px; font-size: 13px; white-space: nowrap; }
+  .grille-prix th:last-child, .grille-prix td:last-child { padding-right: 14px; }
+  .grille-prix thead th { padding-block: 18px 12px; font-size: 15px; letter-spacing: -.01em; }
+  .grille-prix thead th:first-child { font-size: 12px; white-space: normal; }
+  .grille-prix thead small { display: none; }
+}
+@media (max-width: 359px) {
+  .grille-prix th, .grille-prix td { padding-inline: 4px; font-size: 12.5px; }
+  .grille-prix th:first-child { padding-left: 9px; font-size: 12px; }
+  .grille-prix th:last-child, .grille-prix td:last-child { padding-right: 9px; }
+  .grille-prix thead th { font-size: 13px; }
+}
 .compare { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); color: var(--ink); }
 .compare table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 15px; }
 .compare th, .compare td { padding: 14px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
